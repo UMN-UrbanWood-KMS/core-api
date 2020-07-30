@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <meta name="description" content=""/>
+    <meta name="author" content=""/>
+
+    <title>CLT Knowledge Database</title>
+
+    <!-- Bootstrap core CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.css"/>
+    <style>
+        tbody.collapse.in {
+            display: table-row-group;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar  fixed-top navbar-expand-lg navbar-light bg-light">
+    <a class="navbar-brand" href="#">CLT Knowledge Database</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav">
+            <li class="nav-item active">
+                <a class="nav-link" href="#">Home <span class="sr-only">(current)</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">About</a>
+            </li>
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    Dropdown
+                </a>
+                <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <a class="dropdown-item" href="#">About</a>
+                    <a class="dropdown-item" href="#">Connect</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item" href="#">Something else here</a>
+                </div>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link disabled" href="#">Disabled</a>
+            </li>
+        </ul>
+        <form class="form-inline my-2 my-lg-0">
+            <input id="myInput" class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search"/>
+            <button class="btn btn-outline-success my-2 my-sm-0" type="submit">Search</button>
+        </form>
+    </div>
+</nav>
+
+    <!-- Static navbar -->
+
+    <!-- Main component for a primary marketing message or call to action -->
+
+   <div class="container">
+    <br/><br/><br/><br/>
+    <h5>Found 47 links matching your search criteria</h5>
+    <table class="table">
+        <tbody id="myTable">
+            <tr th:each="link : ${links}">
+                <td>
+                    <div>
+                        <a th:href="${link.linkURL}" th:text="${link.linkTitle}"/><br/>
+                        <span class="text-success" th:text="${link.linkURL}"></span><br/>
+                        <span class="text-muted" th:text="${link.authors}"></span><br/>
+                        <span class="text-muted" th:text="${link.category}+${' . '}+${link.year}"></span><br/>
+                        <span class="text-secondary" th:text="${link.synopsis}"></span>
+b
+                    </div>
+                </td>
+<!--
+
+                <td th:text="${link.synopsis}">2.41</td>
+                <td th:text="${link.authors}">yes</td>
+                <td th:text="${link.category}">yes</td>
+                <td th:text="${link.year}">yes</td>-->
+            </tr>
+        </tbody>
+    </table>
+   </div>
+<!-- /container -->
+<!-- Bootstrap core JavaScript
+================================================== -->
+<!-- Placed at the end of the document so the pages load faster -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<!-- Popper JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.3/js/bootstrap.js"></script>
+<script>
+    $(document).ready(function(){
+        $("#myInput").on("keyup", function() {
+            var value = $(this).val().toLowerCase();
+            $("#myTable tr").filter(function() {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+            });
+        });
+    });
+</script>
+<!-- IE10 viewport hack for Surface/desktop Windows 8 bug -->
+</body>
+</html>

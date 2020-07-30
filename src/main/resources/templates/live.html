@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="utf-8"/>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+        <!-- Global site tag (gtag.js) - Google Analytics -->
+        <script async="true" src="https://www.googletagmanager.com/gtag/js?id=UA-122809638-1"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'UA-122809638-1');
+        </script>
+        <title>CLT Knowledge Databases</title>
+        <!-- Bootstrap core CSS -->
+
+        <link rel="stylesheet" href="/css/bootstrap.css"  media="screen"/>
+        <link rel="stylesheet" href="/css/live.css" media="screen"/>
+        <link rel="stylesheet" href="/css/bootstrap-select.css"  media="screen"/>
+    </head>
+    <body>
+        <nav class="navbar  fixed-top navbar-expand-lg navbar-dark" style="background-color: #2F4F60;">
+            <a class="navbar-brand" href="#"><strong>CLT</strong> Knowledge Database</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <br/>
+                <form action="#" th:action="@{/}" th:object="${search}" class="form-inline my-2 my-lg-0">
+                    <input id="search" name="search" th:value="${prevSearch}"  class="form-control mr-sm-2 mt-2" type="search" placeholder="Search" aria-label="Search"/>
+                    <select  class="selectpicker mr-sm-2 mt-2" id="category"  name="category" multiple="true" data-live-search="true" actionsBox="true" >
+                        <option th:selected="${#arrays.contains(prevCategory, 'market')}" value="market">Markets</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'economics')}" value="economics">Economics/Costs</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'caseStudy')}" value="caseStudy">Case Study/Projects</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'commercial')}" value="commercial">Commercial/Company Information</option>
+
+                        <option th:selected="${#arrays.contains(prevCategory, 'tallBuildings')}" value="tallBuildings">Tall Buildings</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'design')}" value="design">Design/Architectural aspects</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'standards')}" value="standards">Standards/Building code</option>
+
+                        <option th:selected="${#arrays.contains(prevCategory, 'seismic')}" value="seismic">Seismic Performance</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'firePerformance')}" value="firePerformance">Fire Performance</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'mechanicalPerformance')}" value="mechanicalPerformance">Mechanical Performance</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'connectors')}" value="connectors">Connectors</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'bonding')}" value="bonding">Bonding/Adhesives</option>
+
+
+                        <option th:selected="${#arrays.contains(prevCategory, 'vibration')}" value="vibration">Vibration/Acoustic Performance</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'moisture')}" value="moisture">Moisture/Durability</option>
+
+                        <option th:selected="${#arrays.contains(prevCategory, 'rawMaterials')}" value="rawMaterials">Raw Materials</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'alternative')}" value="alternative">Alternative/Hybrid Configurations</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'environmental')}" value="environmental">Environmental Performance</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'general')}" value="general">General Information</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'other')}" value="other">Others</option>
+                    </select>
+               <!--     <script>
+                        $('#category').selectpicker("render");
+                    </script>
+-->
+                    <select class="selectpicker mr-sm-2 mt-2" id="linktype" name="linktype" multiple="true" data-live-search="true" actionsBox="true" >
+                        <option th:selected="${#arrays.contains(prevLinkType,'Journal Article')}" value="Journal Article">Journal Article</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Magazine/Newspaper Article')}" value="Magazine/Newspaper Article">Magazine/Newspaper Article</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Conference Paper')}" value="Conference Paper">Conference Paper</option>
+                        <option th:selected="${#arrays.contains(prevLinkType,'Presentation')}" value="Presentation">Presentation</option>
+                        <option th:selected="${#arrays.contains(prevLinkType,'Brochure/Product Sheet')}" value="Brochure/Product Sheet">Brochure/Product Sheet</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Thesis/Dissertation')}" value="Thesis/Dissertation">Thesis/Dissertation</option>
+                        <option th:selected="${#arrays.contains(prevLinkType,'Standard')}" value="Standard">Standard</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Report')}" value="Report">Report</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Web Page')}" value="Web Page">Web Page</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Book/Book Section')}" value="Book/Book Section">Book/Book Section</option>
+                        <option th:selected="${#arrays.contains(prevLinkType,'Others')}" value="Others">Others</option>
+                    </select>
+
+               <!--     <script>
+                        $('#linktype').selectpicker("render");
+                    </script>-->
+                    <select class="form-control mr-sm-2 mt-2" id="sort" name="sort" >
+                        <option th:selected="${prevSort == ''}" value="">Sort By Relevance</option>
+                        <option th:selected="${prevSort == 'year,desc'}" value="year,desc">Year (recent first)</option>
+                        <option th:selected="${prevSort == 'year,asc'}" value="year,asc">Year (oldest first)</option>
+                    </select>
+                    <input type="hidden" name="sort" value="lastExplored,desc"/>
+
+                    <button class="btn btn-success mx-1 mt-2" type="submit" >search</button>
+                    <button class="btn btn-secondary mx-1 mt-2" id="resetBtn">reset</button>
+                </form>
+                <div class="navbar-collapse">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <a id="signup" class="nav-link" href="#">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="contact" class="nav-link" href="#">Contact</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+       <div class="container">
+        <br/><br/><br/><br/><br/>
+        <h5>Found  <span th:text="${totallinks}"></span> links matching your search criteria</h5>
+        <table class="table">
+            <tbody id="myTable">
+                <tr th:each="link : ${page.content}">
+                    <td>
+                        <div>
+                            <a target="_blank" th:href="${link.linkURL}" th:text="${link.linkTitle}"/><br/>
+                            <span class="text-success" th:text="${ #strings.length(link.linkURL)> 50 ? #strings.substring(link.linkURL,0,50) : link.linkURL}+${'...'}"></span>
+                            <span class="text-muted" th:text="${'['}+${link.category}+${']'}"></span><span class="text-muted" th:text="${' ['}+${link.linkType}+${'] '}"></span><span class="text-muted" th:text="${link.year} != null ? ${link.year} : '' "></span>
+                            <br/>
+                            <span class="text-muted" th:text="${link.authors}"></span><br/>
+                            <span class="text-secondary" th:text="${ #strings.length(link.synopsis)> 500 ? #strings.substring(link.synopsis,0,500) : link.synopsis}+${'...'}"></span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+       </div>
+        <center>
+            <span class="text-muted" th:text="${'Showing '}+${(page.size*page.number)+1}+${'-'}+${(page.size*page.number)+page.numberOfElements}+${' out of '}+${page.totalElements}+${' links'}"></span><br/><br/>
+            <div class="btn-group">
+                <a th:if="${page.first == false}" class="btn btn-outline-primary" th:href="@{/(size=${page.size}, page=${ 0 }, search=${prevSearch}, category=${prevCategory}, linktype=${prevLinkType}, sort=${prevSort})}">First</a>
+                <a th:if="${page.first == false}" class="btn btn-outline-primary" th:href="@{/(size=${page.size}, page=${(page.number)-1}, search=${prevSearch}, category=${prevCategory}, linktype=${prevLinkType}, sort=${prevSort})}">Prev</a>
+                <a th:if="${page.last == false}"  class="btn btn-outline-primary" th:href="@{/(size=${page.size}, page=${(page.number)+1}, search=${prevSearch}, category=${prevCategory}, linktype=${prevLinkType}, sort=${prevSort})}">Next</a>
+                <a th:if="${page.last == false}"  class="btn btn-outline-primary" th:href="@{/(size=${page.size}, page=${ page.totalPages -1 }, search=${prevSearch}, category=${prevCategory}, linktype=${prevLinkType}, sort=${prevSort})}">Last</a>
+            </div><br/><br/>
+            <p><span class="text-muted" th:text="${'© Regents of the University of Minnesota. All rights reserved.'}"></span></p>
+        </center><br/>
+        <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">About</h5>
+                    </div>
+                    <div class="modal-body text-justify" id="myModalBody">Lorem ipsum</div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="contactModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <!-- Content here -->
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="contactModalLabel">Contact Us</h5>
+                    </div>
+                    <div class="modal-body text-justify" id="contactModalBody">
+                        <p class="form-text text-muted">Please use the form below to let us know any question, comment, or suggestion. Your email is just for communication purposes and we will never share it with any third party.</p>
+                        <form action="" id="contactForm" method="post">
+                            <div class="form-group">
+                                <label for="name">Name *</label>
+                                <input type="name" th:value="${name}" class="form-control" id="name" placeholder="Your Name" name="name" required="true"/>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" th:value="${email}" name="email" class="form-control" id="email" aria-describedby="emailHelp" placeholder="Enter email"/>
+                                <!--<small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>-->
+                            </div>
+                            <div class="form-group">
+                                <label for="subject" >Subject</label>
+                                <select class="form-control" name="subject" id="subject">
+                                    <option value="none">Choose a subject</option>
+                                    <option value="General feedback">General feedback</option>
+                                    <option value="Report a problem">Report a problem</option>
+                                    <option value="Suggest a new link">Suggest a new link</option>
+                                    <option value="Question">Question</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="message">Message *</label>
+                                <textarea th:value="${message}" name="message" class="form-control" maxlength="1024" id="message" rows="6"></textarea>
+                                <small id="messageHelp" class="form-text text-muted"><span id="rchars">1024</span> Character(s) Remaining</small>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                <button type="submit" id="submitMessage" class="btn btn-primary">Submit</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <!-- /container -->
+    <!-- Bootstrap core JavaScript
+    ================================================== -->
+    <!-- Placed at the end of the document so the pages load faster -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <!-- Popper JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+        <script src="/js/bootstrap-select.min.js"></script>
+
+    <script th:src="@{/js/live.js}"></script>
+    <!-- IE10 viewport hack for Surface/desktop Windows 8 bug -->
+    </body>
+</html>
