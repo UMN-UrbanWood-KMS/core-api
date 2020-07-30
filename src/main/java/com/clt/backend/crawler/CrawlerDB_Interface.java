@@ -265,7 +265,7 @@ public class CrawlerDB_Interface {
         // Don't store referrer linkage for links from the seed file. ie: the fact that it
         // was referred to by the seed file is meaningless for us.
         if (sourceID <=0 || destID <=0) {
-            System.out.print("ERROR Store InformationLink SourceID = "+ sourceID+"  destID = "+destID+"\r\n");
+            System.out.print("ERROR Store KnowledgeBase SourceID = "+ sourceID+"  destID = "+destID+"\r\n");
             ErrorLog.WriteErrMsg(null, "URL not available! ", sourceID, "StoreReferrerLink (Error) Attempt to create null or error referrer link for:",
                         (sourceID + " ---> " + destID), true);
             return true;    // Just ignore the seed and don't raise an error
@@ -280,7 +280,7 @@ public class CrawlerDB_Interface {
                 st.execute();
                 st.close();
             } catch (Exception e) {
-                System.out.print("ERROR during InformationLink data insert!\r\n");
+                System.out.print("ERROR during KnowledgeBase data insert!\r\n");
                 System.out.print("General Exception: " + e.getMessage()+"\r\n");
 
                 ErrorLog.WriteErrMsg(e, "URL not available! ", sourceID, "StoreReferrerLink (Error) Unable to create a referrer link for:",
@@ -321,8 +321,8 @@ public class CrawlerDB_Interface {
             }
             st.close();
         } catch (Exception ignore) {
-            //System.out.println("referrerLinkExists: Error, Search failed for existing InformationLink");
-            //ErrorLog.WriteErrMsg(e, " ", 0, "referrerLinkExists: (Error) Search failed for existing InformationLink", " ");
+            //System.out.println("referrerLinkExists: Error, Search failed for existing KnowledgeBase");
+            //ErrorLog.WriteErrMsg(e, " ", 0, "referrerLinkExists: (Error) Search failed for existing KnowledgeBase", " ");
             isDuplicate = false;
         }
 
@@ -366,8 +366,8 @@ public class CrawlerDB_Interface {
                     exists = true;
                 st.close();
             } catch (Exception ignore) {
-                //System.out.println("referrerLinkExists: Error, Search failed for existing InformationLink");
-                //ErrorLog.WriteErrMsg(e, " ", 0, "referrerLinkExists: (Error) Search failed for existing InformationLink", " ");
+                //System.out.println("referrerLinkExists: Error, Search failed for existing KnowledgeBase");
+                //ErrorLog.WriteErrMsg(e, " ", 0, "referrerLinkExists: (Error) Search failed for existing KnowledgeBase", " ");
             }
         
             if (!exists) {
@@ -423,9 +423,9 @@ public class CrawlerDB_Interface {
     /*
      *   method: deleteInfoLink
      * modified: 08-November-2018
-     *  purpose: Removes the InformationLink record indicated by the LinkID argument.
+     *  purpose: Removes the KnowledgeBase record indicated by the LinkID argument.
      *           This method also calls the deleteKeywordLinkage and deleteReferrerLinkage
-     *           methods to delete records associated with the specified InformationLink
+     *           methods to delete records associated with the specified KnowledgeBase
      *           record.
      */
     public void deleteInfoLink(int linkID) {
@@ -442,7 +442,7 @@ public class CrawlerDB_Interface {
             // do nothing
         } catch (Exception e) {
             ErrorLog.WriteErrMsg(e, null, linkID, "deleteInfoLink (ERROR) General exception encountered while deleting",
-                        "InformationLink record for specified linkID!", true);
+                        "KnowledgeBase record for specified linkID!", true);
         } // try / catch
         
        
@@ -725,7 +725,7 @@ public class CrawlerDB_Interface {
         CLTDataLink link = new CLTDataLink(linkID);
         
         String linkQuery = "Select linkURL, mainURL, linkTitle, discovered, lastExplored," +
-                                    "keywordCount, languageCode, countryCode, status, level, " +
+                                    "keywordCount, status, level, " +
                                     "category, synopsis, authors, keywords, goLive, linkType," +
                                     "isRelevant, year from InformationLink where linkID = ?";
         
@@ -740,26 +740,24 @@ public class CrawlerDB_Interface {
                     link.setDiscovered(rs.getDate(4));
                     link.setLastExplored(rs.getDate(5));
                     link.setKeywordCount(rs.getInt(6));
-                    link.setLanguageCode(rs.getInt(7));
-                    link.setCountryCode(rs.getInt(8));
-                    link.setStatus(rs.getInt(9));
-                    link.setLevel(rs.getInt(10));
-                    link.setCategory(rs.getString(11));
-                    link.setSynopsis(rs.getString(12));
-                    link.setAuthors(rs.getString(13));
-                    link.setKeywords(rs.getString(14));
-                    link.setGoLive(rs.getBoolean(15));
-                    link.setLinkType(rs.getString(16));
-                    link.setIsRelevant(rs.getBoolean(17));
-                    link.setYear(rs.getString(18));
+                    link.setStatus(rs.getInt(7));
+                    link.setLevel(rs.getInt(8));
+                    link.setCategory(rs.getString(9));
+                    link.setSynopsis(rs.getString(10));
+                    link.setAuthors(rs.getString(11));
+                    link.setKeywords(rs.getString(12));
+                    link.setGoLive(rs.getBoolean(13));
+                    link.setLinkType(rs.getString(14));
+                    link.setIsRelevant(rs.getBoolean(15));
+                    link.setYear(rs.getString(16));
                 } else {
                     link = null; // if failed to find link by linkID, set the datalink to null
                 }
                 st.close();
             } catch (Exception e) {
-                System.out.println("LoadDataLink Error: Search failed for existing InformationLink");
+                System.out.println("LoadDataLink Error: Search failed for existing KnowledgeBase");
                 ErrorLog.WriteErrMsg(e, " ", linkID, "LoadDataLink: (Error) Search and data load failed ",
-                                    "for existing InformationLink", true);
+                                    "for existing KnowledgeBase", true);
             }
         
         return link;

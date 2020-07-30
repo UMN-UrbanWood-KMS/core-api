@@ -1,7 +1,7 @@
 /*
  *    class: CLTDataLink
  * modified: 20-April-2017
- *  purpose: Storage and manipulation class for InformationLink data elements. The
+ *  purpose: Storage and manipulation class for KnowledgeBase data elements. The
  *           main reason for the the creation of this class was to facilitate 
  *           arbitration between an existing link and a data update, be it from a 
  *           manual update via the excel interface, or from the crawler revisiting a
@@ -16,8 +16,6 @@ public class CLTDataLink {
     int linkID;
     int level;
     int status;
-    int countryCode;
-    int languageCode;
     int keywordCount;
     String mainURL;
     String linkURL;
@@ -38,8 +36,6 @@ public class CLTDataLink {
         this.linkID = ID;
         this.level = 0;
         this.status = 0;
-        this.countryCode = 0;
-        this.languageCode = 0;
         this.keywordCount = 0;
         this.linkURL= null;
         this.mainURL = null;
@@ -61,8 +57,6 @@ public class CLTDataLink {
         this.linkID = -1;
         this.level = 0;
         this.status = 0;
-        this.countryCode = 0;
-        this.languageCode = 0;
         this.keywordCount = 0;
         this.linkURL= null;
         this.mainURL = null;
@@ -83,7 +77,7 @@ public class CLTDataLink {
     public void printDataLink() {
         System.out.print("-----------------------------------------------------------------\r\n");
         System.out.format("LinkID: %d  Status: %3d isLive?: %B   is Relevant?: %B\r\n", linkID, status, goLive, isRelevant);
-        System.out.format("KeywordCount: %3d   linkLevel: %2d  CountryCode: %3d languageCode: %3d\r\n", keywordCount, level, countryCode, languageCode);
+        System.out.format("KeywordCount: %3d   linkLevel: %2d \r\n", keywordCount, level);
         System.out.format("Discovered: %s   Last Explored: %s\r\n", discovered, lastExplored);
         System.out.format("Year Publised: %4s   Category: %s   Type: %s\r\n", year, category, linkType);
         System.out.format("mainURL: %s\r\n", mainURL);
@@ -105,14 +99,6 @@ public class CLTDataLink {
     
     public int getStatus() {
         return this.status;
-    }
-    
-    public int getCountryCode() {
-        return this.countryCode;
-    }
-    
-    public int getLanguageCode() {
-        return this.languageCode;
     }
     
     public int getKeywordCount() {
@@ -185,14 +171,6 @@ public class CLTDataLink {
     
     public void setStatus(int s) {
         this.status = s;
-    }
-    
-    public void setCountryCode(int code) {
-        this.countryCode = code;
-    }
-    
-    public void setLanguageCode(int code) {
-       this.languageCode = code;
     }
     
     public void setKeywordCount(int count) {

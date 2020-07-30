@@ -1,5 +1,5 @@
 /**
- *Storage and manipulation class for InformationLink data elements. The
+ *Storage and manipulation class for KnowledgeBase data elements. The
  *           main reason for the the creation of this class was to facilitate 
  *           arbitration between an existing link and a data update, be it from a 
  *           manual update via the excel interface, or from the crawler revisiting a
@@ -28,8 +28,8 @@ import java.sql.Date;
 
 @Indexed
 @Entity
-@Table(name = "InformationLink")
-public class InformationLink implements Serializable {
+@Table(name = "KnowledgeBase")
+public class KnowledgeBase implements Serializable {
 
     @Id
     private int linkID;
@@ -47,14 +47,11 @@ public class InformationLink implements Serializable {
     @Field
     private String authors;
     private String keywords;
-    private String downloadPath;
-    private Integer referrerID;
+    private String secondaryCategory;
     private Date discovered;
     private Date lastExplored;
     @Field
     private Integer keywordCount;
-    private Integer languageCode;  // hibernate can't set primitive types to NULL
-    private Integer countryCode;
     private Integer status;
     private Integer level;
     @Field
@@ -65,14 +62,13 @@ public class InformationLink implements Serializable {
     private Boolean isRelevant;
     
     /*
-    private InformationLink() {
+    private KnowledgeBase() {
     }
     
-    public InformationLink(int ID) {
+    public KnowledgeBase(int ID) {
         this.linkID = ID;
         this.level = 0;
         this.status = 0;
-        this.countryCode = 0;
         this.languageCode = 0;
         this.keywordCount = 0;
         this.linkURL= null;
@@ -94,7 +90,7 @@ public class InformationLink implements Serializable {
     public void printInformationLink() {
         System.out.print("-----------------------------------------------------------------\r\n");
         System.out.format("LinkID: %d  Status: %3d isLive?: %B   is Relevant?: %B\r\n", linkID, status, goLive, isRelevant);
-        System.out.format("KeywordCount: %3d   linkLevel: %2d  CountryCode: %3d languageCode: %3d\r\n", keywordCount, level, countryCode, languageCode);
+        System.out.format("KeywordCount: %3d   linkLevel: %2d \r\n", keywordCount, level);
         System.out.format("Discovered: %s   Last Explored: %s\r\n", discovered, lastExplored);
         System.out.format("Year Publised: %4s   Category: %s   Type: %s\r\n", year, category, linkType);
         System.out.format("mainURL: %s\r\n", mainURL);
@@ -130,21 +126,6 @@ public class InformationLink implements Serializable {
         this.status = status;
     }
 
-
-    public Integer getCountryCode() {
-        return this.countryCode;
-    }
-    public void setCountryCode(Integer countryCode) {
-        this.countryCode = countryCode;
-    }
-
-
-    public Integer getLanguageCode() {
-        return this.languageCode;
-    }
-    public void setLanguageCode(Integer languageCode) {
-        this.languageCode = languageCode;
-    }
 
     public Integer getKeywordCount() {
         return this.keywordCount;
@@ -250,21 +231,12 @@ public class InformationLink implements Serializable {
     }
 
 
-    public String getdownloadPath(){
-        return this.downloadPath;
+    public String getSecondaryCategory(){
+        return this.secondaryCategory;
     }
-    public void setdownloadPath(String path) {
-        this.downloadPath = path;
+    public void setSecondaryCategory(String secondaryCategory) {
+        this.secondaryCategory = secondaryCategory;
     }
-
-
-    public Integer getreferrerID() {
-        return this.referrerID;
-    }
-    public void setreferrerID(Integer id) {
-        this.referrerID = id;
-    }
-
 
     public Boolean getgoLive(){
         return this.goLive;

@@ -3,8 +3,8 @@ package com.clt.restlayer.controller;
 
 import com.clt.backend.crawler.CrawlerThreadManager;
 import com.clt.backend.crawler.HibernateDataInjector;
-import com.clt.restlayer.model.InformationLink;
-import com.clt.restlayer.dao.InformationLink_Repository;
+import com.clt.restlayer.model.KnowledgeBase;
+import com.clt.restlayer.dao.KnowledgeBase_Repository;
 import com.clt.restlayer.dao.ErrorLogRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class MainController {
 
 	@Autowired
-    private InformationLink_Repository InfoLinkRespository;
+    private KnowledgeBase_Repository InfoLinkRespository;
 
 	@Autowired
 	private ErrorLogRepository errorLogRepository;
@@ -34,7 +34,7 @@ public class MainController {
 
 	@GetMapping(path="/omar")
 	public @ResponseBody
-    Iterable<InformationLink> OmarsPapers() {
+    Iterable<KnowledgeBase> OmarsPapers() {
         return InfoLinkRespository.OmarsPapers();
 	}
 
@@ -202,7 +202,7 @@ public class MainController {
 
 	@GetMapping(path="/all")
 	public @ResponseBody
-    Iterable<InformationLink> AllPapers(Pageable pageable) {
+    Iterable<KnowledgeBase> AllPapers(Pageable pageable) {
 		return InfoLinkRespository.AllPapers(pageable);
 	}
 

@@ -1,7 +1,7 @@
 /**
  * Experimental class to provide the Spring Application context such that beans can be
  * referenced from non-Spring classes. This is needed to be able to use the spring methods
- * for storing InformationLink and Error records, such that they are automatically indexed
+ * for storing KnowledgeBase and Error records, such that they are automatically indexed
  * and visible via the Spring interface.
  *
  * This is based the methodology discussed at:

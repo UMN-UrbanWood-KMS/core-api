@@ -57,9 +57,6 @@ package com.clt.backend.crawler;
 
 import com.clt.backend.binaryClassifier.BinaryFilteredClassifer;
 import com.clt.backend.classifier.CltFilteredClassifier;
-import com.clt.backend.crawler.HibernateDataInjector;
-import com.clt.backend.crawler.CrawlerStatus;
-import com.clt.restlayer.model.InformationLink;
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.ParseContext;
@@ -85,7 +82,6 @@ import java.net.URL;
 import java.net.HttpURLConnection;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Calendar;
 
@@ -96,9 +92,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
-
-import com.clt.restlayer.dao.InformationLink_Repository;
-import com.clt.restlayer.model.InformationLink;
 //import org.springframework.beans.factory.annotation.Autowired;
 
 
@@ -657,7 +650,7 @@ public class CLT_Spider extends Thread {
         boolean junkLink=false;
         int matchKeywordCount=0, linkCount=0;
         int [] matchingKeywordID = new int[control.getMAX_KEYWORDS()];
-        int storedLinkID=-20, referrerID;
+        int storedLinkID=-20;
         Document doc=null;
         String pdfBody;
         String title="", category=null, bodyText="", synopsis="";
@@ -843,7 +836,7 @@ public class CLT_Spider extends Thread {
         if (url.isResource() ) {
             //System.out.println("Starting resource interceptor...");
             this.statusMonitor.appendToProcessLog("Starting resource interceptor...\n");
-            if (!resourceInterceptor(url, linkID, level, isSeededLink, -1, update,
+            if (!resourceInterceptor(url, linkID, level, isSeededLink, update,
                     excelData, adminOveride)){
                 this.statusMonitor.appendToErrorLog("Error encountered in resourceInterceptor!\n");
                 this.statusMonitor.appendToErrorLog("Processing continuing...\n");
@@ -1076,8 +1069,6 @@ public class CLT_Spider extends Thread {
                      * Loop through the links found on this web site.
                      */
 
-                    referrerID = storedLinkID;
-
                     /*
                      * Convert the JSoup Element list to a proper String ArrayList -- the same storage container
                      * as used for links discovered in the chrome pdf file. Allows use of same code to process
@@ -1122,7 +1113,7 @@ public class CLT_Spider extends Thread {
                                 if (linkURL.isResource()) {     // PDF or other information resource
                                    CourtesyPause();
                                    if (!resourceInterceptor(linkURL, -1, level+1,
-                                           isSeededLink, referrerID, update, excelData, adminOveride)) {
+                                           isSeededLink, update, excelData, adminOveride)) {
                                        //System.out.print("Error handling resource at: " + linkURL+"\r\n");
                                        this.statusMonitor.appendToProcessLog("Error handling resource at: " + linkURL+"\n");
                                        ErrorLog.WriteErrMsg(null, linkURL.path(), linkID,
@@ -1142,9 +1133,9 @@ public class CLT_Spider extends Thread {
                                                null, todaysDate, null, null, 0, STATUS_UNEXPLORED,
                                                1, null, null, -1, null, false, false);
 
-                                   if (storedLinkID > 1 && !isSeededLink && referrerID > 1) {// error condition is 0 or -1
-                                       crawlerDB.storeReferrerLink(referrerID, storedLinkID); // source, Destination
-                                   }
+//                                   if (storedLinkID > 1 && !isSeededLink ) {// error condition is 0 or -1
+//                                       crawlerDB.storeReferrerLink(referrerID, storedLinkID); // source, Destination
+//                                   }
 
                                    linkCount++;
                                 } // Internal/External referenced link
@@ -1345,17 +1336,17 @@ public class CLT_Spider extends Thread {
             }
 
             this.dataInjector.saveLink(linkID, url.main(), url.path(), title,synopsis, level,
-                    resourcePath, discoverDate,  exploreDate, keywordCount, status,
+                    null, discoverDate,  exploreDate, keywordCount, status,
                     keywordList, authors, category, goLive, isRelevant,type, year);
 
         } catch (Exception e) {
-            this.statusMonitor.appendToProcessLog("ERROR during InformationLink data insert!\n");
+            this.statusMonitor.appendToProcessLog("ERROR during KnowledgeBase data insert!\n");
             this.statusMonitor.appendToProcessLog("General Exception: " + e.getMessage()+"\n");
 
             e.printStackTrace();
 
             ErrorLog.WriteErrMsg(e, urlToStore, linkID, "StoreInformationLink (Error) Exception encountered during",
-                    "InformationLink data insert!", true);
+                    "KnowledgeBase data insert!", true);
             return -1;
         } // try/catch
 
@@ -1517,8 +1508,7 @@ public class CLT_Spider extends Thread {
      *           keywords are found or not.  This prevents the crawler from running
      *           the UMN VM out of memory.
      */
-    public boolean resourceInterceptor(spiderURL url, int linkID, int level, boolean isSeededLink,
-                                       int referrerID, boolean update, ExcelImport excelData, boolean adminOveride)
+    public boolean resourceInterceptor(spiderURL url, int linkID, int level, boolean isSeededLink, boolean update, ExcelImport excelData, boolean adminOveride)
     {
         Date todaysDate;
         PreparedStatement st;
@@ -1592,7 +1582,7 @@ public class CLT_Spider extends Thread {
                     this.statusMonitor.appendToProcessLog("   was processing URL: "+url.path());
 
                     return false;
-                } // update InformationLink try/catch
+                } // update KnowledgeBase try/catch
                 return true;
             } // update
 
@@ -1685,7 +1675,7 @@ public class CLT_Spider extends Thread {
                         if (linkURL.isResource()) {     // PDF or other information resource
                             CourtesyPause();
                             if (!resourceInterceptor(linkURL, -1, level+1,
-                                    isSeededLink, referrerID, update, excelData, adminOveride)) {
+                                    isSeededLink, update, excelData, adminOveride)) {
                                 //System.out.print("Error handling resource at: " + linkURL+"\r\n");
                                 this.statusMonitor.appendToProcessLog("Error handling resource at: " + linkURL+"\n");
                                 ErrorLog.WriteErrMsg(null, linkURL.path(), linkID,
@@ -1697,9 +1687,9 @@ public class CLT_Spider extends Thread {
                                   null, todaysDate, null, null, 0, STATUS_UNEXPLORED,
                                   1, null, null, -1, null, false, false);
 
-                            if (storedLinkID > 1 && !isSeededLink && referrerID > 1) {// error condition is 0 or -1
-                                crawlerDB.storeReferrerLink(referrerID, storedLinkID); // source, Destination
-                            }
+//                            if (storedLinkID > 1 && !isSeededLink) {// error condition is 0 or -1
+//                                crawlerDB.storeReferrerLink(storedLinkID); // source, Destination
+//                            }
                         } // Internal/External referenced link
                     } // malformed & Valid URL test
                     this.statusMonitor.reportAliveStatus();
@@ -1736,9 +1726,9 @@ public class CLT_Spider extends Thread {
 
                     return false;
                 } else {
-                    if (!isSeededLink && referrerID > 1 && storedLinkID > 1) {
-                        crawlerDB.storeReferrerLink(referrerID, storedLinkID);
-                    }
+//                    if (!isSeededLink && referrerID > 1 && storedLinkID > 1) {
+//                        crawlerDB.storeReferrerLink(referrerID, storedLinkID);
+//                    }
 
                     if (update)
                         crawlerDB.deleteKeywordLinkage(storedLinkID);

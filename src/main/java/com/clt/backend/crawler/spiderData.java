@@ -232,7 +232,7 @@ public class spiderData {
     /*
      *   method: buildKeywordList
      * modified: 17-January-2107
-     *  purpose: Builds the text keyword list that is stored in the InformationLink
+     *  purpose: Builds the text keyword list that is stored in the KnowledgeBase
      *           table and displayed in summary text for user queries.
      */
     public String buildKeywordList(int [] keyID, int KeywordCount) {

@@ -35,8 +35,7 @@ public class DB_Stats {
         String allLinks = "select count(linkID) from InformationLink where mainURL = ?";
         String keywordLinks = "select count(linkID) from InformationLink where mainURL = ? " +
                    "and keywordCount > 0";
-        String ResourceLinks = "select count(linkID) from InformationLink where mainURL = ? " +
-                   "and downloadPath >''";
+        String ResourceLinks = "select count(linkID) from InformationLink where mainURL = ? ";
         String JunkLinks = "select count(linkID) from InformationLink where mainURL = ? " +
                    "and (status = 0 or status = 5)";
         String ErrorLinks ="select count(linkID) from InformationLink where mainURL = ? " +

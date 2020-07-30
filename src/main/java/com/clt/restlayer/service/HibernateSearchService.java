@@ -1,6 +1,6 @@
 package com.clt.restlayer.service;
 
-import com.clt.restlayer.model.InformationLink;
+import com.clt.restlayer.model.KnowledgeBase;
 import org.apache.lucene.search.Sort;
 import org.apache.lucene.search.SortField;
 import org.hibernate.search.jpa.FullTextQuery;
@@ -37,7 +37,7 @@ public class HibernateSearchService {
     public Page sentenceSearch (String searchTerm, String category, String linkType, Pageable pageable){
 
         FullTextEntityManager fullTextEntityManager = Search.getFullTextEntityManager(entityManager);
-        QueryBuilder qb = fullTextEntityManager.getSearchFactory().buildQueryBuilder().forEntity(InformationLink.class).get();
+        QueryBuilder qb = fullTextEntityManager.getSearchFactory().buildQueryBuilder().forEntity(KnowledgeBase.class).get();
 
         org.apache.lucene.search.Query keywordQuery = qb.range().onField("keywordCount").above(0).excludeLimit().createQuery();
 
@@ -57,7 +57,7 @@ public class HibernateSearchService {
                 .must(linkTypeQuery)
                 .must(luceneQuery).createQuery();
 
-        javax.persistence.Query jpaQuery = fullTextEntityManager.createFullTextQuery(booleanQuery, InformationLink.class);
+        javax.persistence.Query jpaQuery = fullTextEntityManager.createFullTextQuery(booleanQuery, KnowledgeBase.class);
 
 
         int startIndex = pageable.getOffset();
@@ -78,25 +78,25 @@ public class HibernateSearchService {
             ((FullTextQuery) jpaQuery).setSort(new Sort(lastExploredSortField));
         }
 
-        List<InformationLink> informationLinkList = null;
+        List<KnowledgeBase> knowledgeBaseList = null;
         try{
-            informationLinkList = jpaQuery.getResultList();
+            knowledgeBaseList = jpaQuery.getResultList();
         }catch(NoResultException e){
             // Didn't find anything
         }
 
-        return new PageImpl(informationLinkList, pageable, total);
+        return new PageImpl(knowledgeBaseList, pageable, total);
 
         //Executing the Search
-     /*   List<InformationLink> informationLinkList = null;
+     /*   List<KnowledgeBase> knowledgeBaseList = null;
         try{
-            informationLinkList = jpaQuery.getResultList();
+            knowledgeBaseList = jpaQuery.getResultList();
         }catch(NoResultException e){
             // Didn't find anything
         }
-        Iterator<InformationLink> iterator = informationLinkList.iterator();
+        Iterator<KnowledgeBase> iterator = knowledgeBaseList.iterator();
         while(iterator.hasNext()){
-            InformationLink link = iterator.next();
+            KnowledgeBase link = iterator.next();
             if(link.getKeywordCount()==0 || link.getSynopsis() == null || link.getgoLive() == false){
                 iterator.remove();
             }else if (!link.getCategory().equals(category) && !category.equals("all")){
@@ -108,6 +108,6 @@ public class HibernateSearchService {
 
 
 
-        //return informationLinkList;
+        //return knowledgeBaseList;
     }
 }

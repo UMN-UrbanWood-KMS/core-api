@@ -3,8 +3,8 @@ package com.clt.restlayer.controller;
 import com.clt.backend.crawler.CrawlerThreadManager;
 import com.clt.backend.crawler.HibernateDataInjector;
 import com.clt.restlayer.dao.ErrorLogRepository;
-import com.clt.restlayer.dao.InformationLink_Repository;
-import com.clt.restlayer.model.InformationLink;
+import com.clt.restlayer.dao.KnowledgeBase_Repository;
+import com.clt.restlayer.model.KnowledgeBase;
 import com.clt.restlayer.model.LinkCount;
 import org.junit.After;
 import org.junit.Assert;
@@ -54,7 +54,7 @@ public class AdminConsoleControllerTest {
     private AdminConsoleController adminConsoleController_actual = new AdminConsoleController();
 
     @MockBean
-    private InformationLink_Repository informationLink_repository;
+    private KnowledgeBase_Repository knowledgeBase_repository;
 
     @MockBean
     private ErrorLogRepository errorLogRepository;
@@ -93,15 +93,15 @@ public class AdminConsoleControllerTest {
     }
 
     /**
-     * Method: updateInformationLink(@PathVariable("id") int linkId, @RequestBody InformationLink link)
+     * Method: updateInformationLink(@PathVariable("id") int linkId, @RequestBody KnowledgeBase link)
      */
     @Test
     public void testUpdateInformationLink() throws Exception {
         //TODO: Test goes here...
-        InformationLink link = new InformationLink();
+        KnowledgeBase link = new KnowledgeBase();
         link.setMainURL("www.dumyUrl.com");
 
-        ResponseEntity<?> response =  new ResponseEntity<InformationLink>(link, HttpStatus.OK);
+        ResponseEntity<?> response =  new ResponseEntity<KnowledgeBase>(link, HttpStatus.OK);
 
         BDDMockito.willReturn(response).given(adminConsoleController).updateInformationLink(20, link);
         Assert.assertEquals(response, adminConsoleController.updateInformationLink(20, link));
@@ -122,7 +122,7 @@ public class AdminConsoleControllerTest {
         //Given
         int mode = 1; int option = 2;
         CrawlerThreadManager ctm = CrawlerThreadManager.getInstance();
-        HibernateDataInjector dataInjector = new HibernateDataInjector(informationLink_repository, errorLogRepository);
+        HibernateDataInjector dataInjector = new HibernateDataInjector(knowledgeBase_repository, errorLogRepository);
 
         ctm.addThread(mode, option, " ", dataInjector);
 
@@ -160,7 +160,7 @@ public class AdminConsoleControllerTest {
         //Initiating Thread Manager
         int mode = 1; int option = 2;
         CrawlerThreadManager ctm = CrawlerThreadManager.getInstance();
-        HibernateDataInjector dataInjector = new HibernateDataInjector(informationLink_repository, errorLogRepository);
+        HibernateDataInjector dataInjector = new HibernateDataInjector(knowledgeBase_repository, errorLogRepository);
 
         //4 Crawlers already started.
         ctm.addThread(mode, option, " ", dataInjector);
@@ -177,7 +177,7 @@ public class AdminConsoleControllerTest {
     public void testStartCrawlerRobustness() throws Exception {
 
         CrawlerThreadManager ctm = CrawlerThreadManager.getInstance();
-        HibernateDataInjector dataInjector = new HibernateDataInjector(informationLink_repository, errorLogRepository);
+        HibernateDataInjector dataInjector = new HibernateDataInjector(knowledgeBase_repository, errorLogRepository);
 
         int i = 0 ;
 

@@ -1,12 +1,10 @@
 package com.clt.backend.crawler;
 
 import com.clt.restlayer.model.CrawlerThread;
-import com.clt.restlayer.dao.InformationLink_Repository;
-import com.clt.backend.crawler.HibernateDataInjector;
 
 import com.aylien.textapi.TextAPIClient;
 import org.apache.cxf.jaxrs.client.WebClient;
-import java.lang.ProcessBuilder.*;
+
 import java.util.ArrayList;
 import java.util.List;
 

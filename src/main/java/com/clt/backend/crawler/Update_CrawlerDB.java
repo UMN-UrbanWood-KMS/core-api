@@ -66,7 +66,7 @@ public class Update_CrawlerDB {
         boolean isRelevant;
        
         String getUpdateLinks = "select linkID, linkURL from InformationLink "
-	    +"where status=10 and downloadPath =''";
+	    +"where status=10";
         String updateLink = "Update InformationLink set abstract=?, isRelevant=? "+
                 "where linkID = ?";
 	
@@ -103,7 +103,7 @@ public class Update_CrawlerDB {
         }  catch(Exception e) {
             System.out.println("ERROR during Information Link Update");
             System.out.println("General Exception: " + e.getMessage());
-            ErrorLog.WriteErrMsg(e, "", 0, "Error: Exception raised durin InformationLink update", 
+            ErrorLog.WriteErrMsg(e, "", 0, "Error: Exception raised durin KnowledgeBase update",
                                  "using Aylien API key sentence extractor",  true);
         } // try/catch block 
     } // URL_Exclude_Search
@@ -168,7 +168,7 @@ public class Update_CrawlerDB {
         }  catch(Exception e) {
             System.out.println("ERROR during Information Link Update");
             System.out.println("General Exception: " + e.getMessage());
-            ErrorLog.WriteErrMsg(e, "", 0, "Error: Exception raised during InformationLink update", 
+            ErrorLog.WriteErrMsg(e, "", 0, "Error: Exception raised during KnowledgeBase update",
                                  "using duplicate url search and destroy",  true);
         } // try/catch block 
         
@@ -214,7 +214,7 @@ public class Update_CrawlerDB {
         }  catch(Exception e) {
             System.out.println("ERROR during Information Link Update");
             System.out.println("General Exception: " + e.getMessage());
-            ErrorLog.WriteErrMsg(e, "", 0, "Error: Exception raised during InformationLink update", 
+            ErrorLog.WriteErrMsg(e, "", 0, "Error: Exception raised during KnowledgeBase update",
                                  "using duplicate url search and destroy",  true);
         } // try/catch block 
     } // RemoveURLDirectives
@@ -281,7 +281,7 @@ public class Update_CrawlerDB {
         }  catch(Exception e) {
             System.out.println("ERROR during Information Link Update");
             System.out.println("General Exception: " + e.getMessage());
-            ErrorLog.WriteErrMsg(e, "", 0, "Error: Exception raised during InformationLink update", 
+            ErrorLog.WriteErrMsg(e, "", 0, "Error: Exception raised during KnowledgeBase update",
                                  "using duplicate url search and destroy",  true);
         } // try/catch block 
         

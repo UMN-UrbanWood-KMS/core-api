@@ -5,7 +5,7 @@
 
 package com.clt.restlayer.dao;
 
-//import hello.InformationLink;
+//import hello.KnowledgeBase;
 
 import com.clt.restlayer.model.CategoryCounts;
 import com.clt.restlayer.model.KeywordCounts;

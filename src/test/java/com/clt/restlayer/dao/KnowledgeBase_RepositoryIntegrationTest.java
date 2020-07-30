@@ -1,6 +1,6 @@
 package com.clt.restlayer.dao;
 
-import com.clt.restlayer.model.InformationLink;
+import com.clt.restlayer.model.KnowledgeBase;
 import com.clt.restlayer.model.Keywordlinkage;
 import com.clt.restlayer.model.Referrertrack;
 import org.junit.Test;
@@ -17,25 +17,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @RunWith(SpringRunner.class)
 @DataJpaTest
-public class InformationLink_RepositoryIntegrationTest {
+public class KnowledgeBase_RepositoryIntegrationTest {
 
     @Autowired
     private TestEntityManager entityManager;
 
     @Autowired
-    private InformationLink_Repository informationLink_repository;
+    private KnowledgeBase_Repository knowledgeBase_repository;
 
     @Test
     public void findLinkByMainUrlTest(){
 
         //Given
-        InformationLink link = new InformationLink();
+        KnowledgeBase link = new KnowledgeBase();
         link.setMainURL("www.google.com");
         entityManager.persist(link);
         entityManager.flush();
 
         //when
-        List<InformationLink> found = informationLink_repository.getInformationLinkByMainURL("www.google.com");
+        List<KnowledgeBase> found = knowledgeBase_repository.getInformationLinkByMainURL("www.google.com");
 
         //then
         assertThat(found.get(0).getMainURL()).isEqualTo(link.getMainURL());
@@ -45,7 +45,7 @@ public class InformationLink_RepositoryIntegrationTest {
     public void getLivePapersTest(){
 
         //given
-        InformationLink relevantLink = new InformationLink();
+        KnowledgeBase relevantLink = new KnowledgeBase();
         relevantLink.setLinkID(1);
         relevantLink.setCategory("market");
         relevantLink.setKeywordCount(1);
@@ -53,7 +53,7 @@ public class InformationLink_RepositoryIntegrationTest {
         relevantLink.setGoLive(true);
         relevantLink.setIsRelevant(true);
 
-        InformationLink relevantLink_withZeroKeywordCount = new InformationLink();
+        KnowledgeBase relevantLink_withZeroKeywordCount = new KnowledgeBase();
         relevantLink_withZeroKeywordCount.setLinkID(2);
         relevantLink_withZeroKeywordCount.setCategory("market");
         relevantLink_withZeroKeywordCount.setKeywordCount(0);
@@ -61,7 +61,7 @@ public class InformationLink_RepositoryIntegrationTest {
         relevantLink_withZeroKeywordCount.setGoLive(true);
         relevantLink_withZeroKeywordCount.setIsRelevant(true);
 
-        InformationLink irrelevantLink = new InformationLink();
+        KnowledgeBase irrelevantLink = new KnowledgeBase();
         irrelevantLink.setLinkID(3);
         irrelevantLink.setCategory("market");
         irrelevantLink.setKeywordCount(1);
@@ -69,7 +69,7 @@ public class InformationLink_RepositoryIntegrationTest {
         irrelevantLink.setGoLive(true);
         irrelevantLink.setIsRelevant(false);
 
-        InformationLink goLiveFalse = new InformationLink();
+        KnowledgeBase goLiveFalse = new KnowledgeBase();
         goLiveFalse.setLinkID(4);
         goLiveFalse.setCategory("market");
         goLiveFalse.setKeywordCount(1);
@@ -84,7 +84,7 @@ public class InformationLink_RepositoryIntegrationTest {
         entityManager.flush();
 
         //when
-        List<InformationLink> found = informationLink_repository.getLivePapers();
+        List<KnowledgeBase> found = knowledgeBase_repository.getLivePapers();
 
         //then
         assertThat(found.size()).isEqualTo(1);
@@ -97,7 +97,7 @@ public class InformationLink_RepositoryIntegrationTest {
     public void getNotLivePapersTest(){
 
         //given
-        InformationLink notLiveLink= new InformationLink();
+        KnowledgeBase notLiveLink= new KnowledgeBase();
         notLiveLink.setLinkID(1);
         notLiveLink.setCategory("market");
         notLiveLink.setKeywordCount(1);
@@ -108,7 +108,7 @@ public class InformationLink_RepositoryIntegrationTest {
         entityManager.flush();
 
         //when
-        List<InformationLink> found = informationLink_repository.getNotLivePapers();
+        List<KnowledgeBase> found = knowledgeBase_repository.getNotLivePapers();
         //then
         assertThat(found.size()).isEqualTo(1);
         if(found.size()!=0){
@@ -120,14 +120,14 @@ public class InformationLink_RepositoryIntegrationTest {
     public void getAllJunkPapersTest() {
 
         //given
-        InformationLink junkLink = new InformationLink();
+        KnowledgeBase junkLink = new KnowledgeBase();
         junkLink.setLinkID(1);
         junkLink.setCategory("market");
         junkLink.setKeywordCount(1);
         junkLink.setMainURL("www.isJunk.com");
         junkLink.setIsRelevant(false);
 
-        InformationLink junkLink_NoKeywordCount = new InformationLink();
+        KnowledgeBase junkLink_NoKeywordCount = new KnowledgeBase();
         junkLink_NoKeywordCount.setLinkID(2);
         junkLink_NoKeywordCount.setCategory("market");
         junkLink_NoKeywordCount.setKeywordCount(0);
@@ -135,7 +135,7 @@ public class InformationLink_RepositoryIntegrationTest {
         junkLink_NoKeywordCount.setIsRelevant(false);
 
 
-        InformationLink isJunk_NullCategory= new InformationLink();
+        KnowledgeBase isJunk_NullCategory= new KnowledgeBase();
         isJunk_NullCategory.setLinkID(3);
         isJunk_NullCategory.setCategory(null);
         isJunk_NullCategory.setKeywordCount(0);
@@ -148,7 +148,7 @@ public class InformationLink_RepositoryIntegrationTest {
         entityManager.flush();
 
         //when
-        List<InformationLink> found = informationLink_repository.getAllJunkPapers();
+        List<KnowledgeBase> found = knowledgeBase_repository.getAllJunkPapers();
 
         //then
         assertThat(found.size()).isEqualTo(1);
@@ -164,7 +164,7 @@ public class InformationLink_RepositoryIntegrationTest {
         //given
         List<Integer> linksToBedeleted = new ArrayList<Integer>();
 
-        InformationLink link1 = new InformationLink();
+        KnowledgeBase link1 = new KnowledgeBase();
         link1.setLinkID(1);
         link1.setMainURL("www.linkID_1.com");
         link1.setCategory("market");
@@ -173,7 +173,7 @@ public class InformationLink_RepositoryIntegrationTest {
 
         linksToBedeleted.add(link1.getLinkID());
 
-        InformationLink link2 = new InformationLink();
+        KnowledgeBase link2 = new KnowledgeBase();
         link2.setLinkID(2);
         link2.setMainURL("www.linkID_2.com");
         link2.setCategory("market");
@@ -183,7 +183,7 @@ public class InformationLink_RepositoryIntegrationTest {
 
         //Not deleting linkID 2
 
-        InformationLink link3 = new InformationLink();
+        KnowledgeBase link3 = new KnowledgeBase();
         link3.setLinkID(3);
         link3.setMainURL("www.linkID_3.com");
         link3.setCategory("market");
@@ -192,7 +192,7 @@ public class InformationLink_RepositoryIntegrationTest {
 
         linksToBedeleted.add(link3.getLinkID());
 
-        InformationLink link4 = new InformationLink();
+        KnowledgeBase link4 = new KnowledgeBase();
         link4.setLinkID(4);
         link4.setMainURL("www.linkID_4.com");
         link4.setCategory("market");
@@ -201,7 +201,7 @@ public class InformationLink_RepositoryIntegrationTest {
 
         linksToBedeleted.add(link4.getLinkID());
 
-        InformationLink link5 = new InformationLink();
+        KnowledgeBase link5 = new KnowledgeBase();
         link5.setLinkID(5);
         link5.setMainURL("www.linkID_5.com");
         link5.setCategory("market");
@@ -218,11 +218,11 @@ public class InformationLink_RepositoryIntegrationTest {
         entityManager.flush();
 
         //when
-        informationLink_repository.deleteInformationLinkByLinkIDs(linksToBedeleted);
+        knowledgeBase_repository.deleteInformationLinkByLinkIDs(linksToBedeleted);
 
         //then
         //Only linkID_2 should exist in the database as all others were deleted.
-        List<InformationLink> found = informationLink_repository.getAllPapers();
+        List<KnowledgeBase> found = knowledgeBase_repository.getAllPapers();
         assertThat(found.size()).isEqualTo(1);
         if(found.size()!=0){
             assertThat(found.get(0).getMainURL()).isEqualTo("www.linkID_2.com");
@@ -245,10 +245,10 @@ public class InformationLink_RepositoryIntegrationTest {
         entityManager.flush();
 
         //when
-        informationLink_repository.deleteFromReferrerTrack(100);
+        knowledgeBase_repository.deleteFromReferrerTrack(100);
 
         //then
-        List<Referrertrack> found = informationLink_repository.getAllReferrerTracks();
+        List<Referrertrack> found = knowledgeBase_repository.getAllReferrerTracks();
         assertThat(found.size()).isEqualTo(0);
     }
 
@@ -267,10 +267,10 @@ public class InformationLink_RepositoryIntegrationTest {
         entityManager.flush();
 
         //when
-        informationLink_repository.deleteFromkeywordlinkage(100);
+        knowledgeBase_repository.deleteFromkeywordlinkage(100);
 
         //then
-        List<Keywordlinkage> found = informationLink_repository.getAllKeywordLinkage();
+        List<Keywordlinkage> found = knowledgeBase_repository.getAllKeywordLinkage();
         assertThat(found.size()).isEqualTo(0);
     }
 }

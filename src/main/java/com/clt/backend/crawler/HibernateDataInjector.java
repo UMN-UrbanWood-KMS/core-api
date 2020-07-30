@@ -1,7 +1,7 @@
 package com.clt.backend.crawler;
 
-import com.clt.restlayer.dao.InformationLink_Repository;
-import com.clt.restlayer.model.InformationLink;
+import com.clt.restlayer.dao.KnowledgeBase_Repository;
+import com.clt.restlayer.model.KnowledgeBase;
 import com.clt.restlayer.dao.ErrorLogRepository;
 import com.clt.restlayer.model.ErrorLog;
 
@@ -11,11 +11,11 @@ import java.sql.Date;
 
 public class HibernateDataInjector {
 
-    private InformationLink_Repository informationLinkRepository;
+    private KnowledgeBase_Repository informationLinkRepository;
     private ErrorLogRepository errorLogRepository;
 
     @Autowired
-    public HibernateDataInjector(InformationLink_Repository infoLink_repository,
+    public HibernateDataInjector(KnowledgeBase_Repository infoLink_repository,
                                  ErrorLogRepository errorLog_repository){
         this.informationLinkRepository = infoLink_repository;
         this.errorLogRepository = errorLog_repository;
@@ -23,13 +23,13 @@ public class HibernateDataInjector {
 
 
     public void saveLink(int linkID, String mainURL, String url, String title,
-                        String synopsis, int level, String resourcePath,
+                        String synopsis, int level, String secondaryCategory,
                         Date discovered, Date explored, int keywordCount,
                         int status, String keywords, String authors,
                         String category, boolean goLive, boolean isRelevant,
                         String type, String year ){
 
-        InformationLink infoLink = new InformationLink();
+        KnowledgeBase infoLink = new KnowledgeBase();
 
         infoLink.setLinkID(linkID);
         infoLink.setMainURL(mainURL);
@@ -43,7 +43,7 @@ public class HibernateDataInjector {
         infoLink.setLinkTitle(title);
         infoLink.setSynopsis(synopsis);
         infoLink.setLevel(level);
-        infoLink.setdownloadPath(resourcePath);
+        infoLink.setSecondaryCategory(secondaryCategory);
         infoLink.setCategory(category);
         infoLink.setGoLive(goLive);
         infoLink.setIsRelevant(isRelevant);
@@ -72,7 +72,7 @@ public class HibernateDataInjector {
 
 
     public void updateLinkStatus(int linkID, Date explored, int status) {
-        InformationLink infoLink = new InformationLink();
+        KnowledgeBase infoLink = new KnowledgeBase();
 
         infoLink.setLinkID(linkID);
         infoLink.setStatus(status);

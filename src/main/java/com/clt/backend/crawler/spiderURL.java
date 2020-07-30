@@ -648,7 +648,7 @@ public class spiderURL {
         Date todaysDate = new Date(calendar.getTime().getTime());
         
         String statusQuery = "Select status, discovered, (to_Days(?)- to_days(discovered)) " +
-                             "from InformationLink where linkID = ?";
+                             "from KnowledgeBase where linkID = ?";
 		
         try {
             st = connection.prepareStatement(statusQuery);

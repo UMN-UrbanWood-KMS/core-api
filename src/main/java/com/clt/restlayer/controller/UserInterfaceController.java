@@ -1,9 +1,9 @@
 package com.clt.restlayer.controller;
 
 import com.clt.restlayer.dao.ContactMessageRepository;
-import com.clt.restlayer.dao.InformationLink_Repository;
+import com.clt.restlayer.dao.KnowledgeBase_Repository;
 import com.clt.restlayer.model.ContactMessage;
-import com.clt.restlayer.model.InformationLink;
+import com.clt.restlayer.model.KnowledgeBase;
 import com.clt.restlayer.service.HibernateSearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -26,7 +26,7 @@ import java.util.stream.IntStream;
 public class UserInterfaceController {
 
     @Autowired
-    private InformationLink_Repository InfoLinkRespository;
+    private KnowledgeBase_Repository InfoLinkRespository;
 
     @Autowired
     private ContactMessageRepository contactMessageRepository;
@@ -67,8 +67,8 @@ public class UserInterfaceController {
         String[] defCategoryArray = {};
         category = (category == null? defCategoryArray : category);
         linktype = (linktype == null? defCategoryArray : linktype);
-        List<InformationLink> searchResults;
-        Page<InformationLink> page = null;
+        List<KnowledgeBase> searchResults;
+        Page<KnowledgeBase> page = null;
         if(query==null || query==""){
             if(category.length >0 && linktype.length>0){
                 page = InfoLinkRespository.AllPapers_bothFilters(pageable, linktype, category);

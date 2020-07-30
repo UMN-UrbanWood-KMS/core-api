@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 public class AdminConsoleController {
 
     @Autowired
-    private InformationLink_Repository infoLinkRespository;
+    private KnowledgeBase_Repository infoLinkRespository;
 
     @Autowired
     private KeywordsRepository keywordsRepository;
@@ -67,7 +67,7 @@ public class AdminConsoleController {
     //get all papers that are
     @GetMapping(path = "/info")
     public @ResponseBody
-    List<InformationLink> getLinks(@RequestParam(value = "option") String option) {
+    List<KnowledgeBase> getLinks(@RequestParam(value = "option") String option) {
         if (option.equals("new")) {
             return infoLinkRespository.getNotLivePapers();
         } else if (option.equals("live")) {
@@ -81,7 +81,7 @@ public class AdminConsoleController {
     //get all papers that are
     @GetMapping(path = "/infoPaginated")
     public @ResponseBody
-    List<InformationLink> getLinks(@RequestParam(value = "option") String option, Pageable pageable) {
+    List<KnowledgeBase> getLinks(@RequestParam(value = "option") String option, Pageable pageable) {
         if (option.equals("new")) {
             return infoLinkRespository.getNotLivePapersPaginated(pageable);
         } else if (option.equals("live")) {
@@ -95,8 +95,8 @@ public class AdminConsoleController {
     //----------Update the Information Link---------------------
 
     @RequestMapping(value = "/info/{id}", method = RequestMethod.PUT)
-    public ResponseEntity<InformationLink> updateInformationLink(@PathVariable("id") int linkId, @RequestBody InformationLink link) {
-        InformationLink currentLink = infoLinkRespository.findOne(linkId);
+    public ResponseEntity<KnowledgeBase> updateInformationLink(@PathVariable("id") int linkId, @RequestBody KnowledgeBase link) {
+        KnowledgeBase currentLink = infoLinkRespository.findOne(linkId);
         if (currentLink == null) {
             return new ResponseEntity(HttpStatus.NOT_FOUND);
         }
@@ -129,7 +129,7 @@ public class AdminConsoleController {
             currentLink.setIsRelevant(link.getIsRelevant());
         }
         infoLinkRespository.save(currentLink);
-        return new ResponseEntity<InformationLink>(currentLink, HttpStatus.OK);
+        return new ResponseEntity<KnowledgeBase>(currentLink, HttpStatus.OK);
     }
 
     //API to add a single URL to the database
@@ -187,12 +187,12 @@ public class AdminConsoleController {
     @RequestMapping(value = "/bulkupdate", method = RequestMethod.PUT)
     public ResponseEntity<?> bulkUpdateGoLive(@RequestBody Integer[] keywordIds, @RequestParam(value = "option") String option) {
         for (int i = 0; i < keywordIds.length; i++) {
-            InformationLink currentLink = infoLinkRespository.findOne(keywordIds[i]);
+            KnowledgeBase currentLink = infoLinkRespository.findOne(keywordIds[i]);
             boolean status = option.equals("live") ? true : false;
             currentLink.setGoLive(status);
             infoLinkRespository.save(currentLink);
         }
-        return new ResponseEntity<InformationLink>(HttpStatus.OK);
+        return new ResponseEntity<KnowledgeBase>(HttpStatus.OK);
     }
 
     //---------to update relevant status in bulk
@@ -200,12 +200,12 @@ public class AdminConsoleController {
     @RequestMapping(value = "/bulkrelevancechange", method = RequestMethod.PUT)
     public ResponseEntity<?> bulkRelevanceChange(@RequestBody Integer[] linkIds){
         for(int i = 0; i < linkIds.length; i++){
-            InformationLink currentLink = infoLinkRespository.findOne(linkIds[i]);
+            KnowledgeBase currentLink = infoLinkRespository.findOne(linkIds[i]);
             //Cuurently making them junk
             currentLink.setIsRelevant(false);
             infoLinkRespository.save(currentLink);
         }
-        return new ResponseEntity<InformationLink>(HttpStatus.OK);
+        return new ResponseEntity<KnowledgeBase>(HttpStatus.OK);
     }
 
     //-------------Call to get link statistics
@@ -287,7 +287,7 @@ public class AdminConsoleController {
     @RequestMapping(value = "/excludedurls", method = RequestMethod.POST)
     public ResponseEntity<?> addExcludedUrl(@RequestBody ExcludedUrl excludedurl) {
         try {
-            List<InformationLink> links = infoLinkRespository.getInformationLinkByLinkURL(excludedurl.getURL());
+            List<KnowledgeBase> links = infoLinkRespository.getInformationLinkByLinkURL(excludedurl.getURL());
             //delete from keywordlinkage and referrer track.
             safeDeleteFromInfolink(links);
             excludedUrlRepository.save(excludedurl);
@@ -326,7 +326,7 @@ public class AdminConsoleController {
     @RequestMapping(value = "/excludedsites", method = RequestMethod.POST)
     public ResponseEntity<?> addExcludedSites(@RequestBody String excludedSite) {
         try {
-            List<InformationLink> links = infoLinkRespository.getInformationLinkByMainURL(excludedSite);
+            List<KnowledgeBase> links = infoLinkRespository.getInformationLinkByMainURL(excludedSite);
             //delete from keywordlinkage and referrer track.
             safeDeleteFromInfolink(links);
             excludedSiteRepository.save(new ExcludedSite(excludedSite));
@@ -481,7 +481,7 @@ public class AdminConsoleController {
         return new ResponseEntity(HttpStatus.OK);
     }
 
-    private void safeDeleteFromInfolink(List<InformationLink> links) {
+    private void safeDeleteFromInfolink(List<KnowledgeBase> links) {
         List<Integer> idList = new ArrayList<>();
         links.forEach((link) -> {
             infoLinkRespository.deleteFromReferrerTrack(link.getLinkID());
