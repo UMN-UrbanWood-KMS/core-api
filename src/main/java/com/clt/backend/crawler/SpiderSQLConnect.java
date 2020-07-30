@@ -21,11 +21,11 @@ public class SpiderSQLConnect
 
     @Value("${spring.datasource.url}")
     //private static String URL = "jdbc:mysql://localhost:3306/mini_clt_schema";
-    public static final String URL = "jdbc:mysql://cfans-oaespino-crawler.cafqkrtnkxou.us-west-2.rds.amazonaws.com/cfans_oaespino_crawler";
+    public static final String URL = "jdbc:mysql://cfans-oaespino-urbanwood.cafqkrtnkxou.us-west-2.rds.amazonaws.com/cfans_oaespino_urbanwood";
 
     @Value("${spring.datasource.user}")
     //private static String USER="mini";
-    public static final String USER = "cfansoaespinocrawler";
+    public static final String USER = "cfansoaespinourbanwood";
 
     @Value("${spring.datasource.password}")
     //private static String PASSWORD="mini";
