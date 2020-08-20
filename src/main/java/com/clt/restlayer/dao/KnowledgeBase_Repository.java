@@ -80,7 +80,7 @@ public interface KnowledgeBase_Repository extends CrudRepository<KnowledgeBase, 
     //All the APIs needed for the old UI
 
     //Get All papers ( No pagination for old UI )
-    @Query("SELECT link from KnowledgeBase link where link.category is not null and link.keywordCount > 0 and link.isRelevant = true order by link.lastExplored desc")
+    @Query("SELECT link from KnowledgeBase link where link.category is not null and link.keywordCount > 0 and link.isRelevant = true order by link.lastExplored desc, link.linkID desc")
     List<KnowledgeBase> getAllPapers();
 
     @Query("SELECT link from KnowledgeBase link where link.category is not null and link.keywordCount > 0 and link.isRelevant = true and link.goLive = false order by link.lastExplored desc")
@@ -92,6 +92,12 @@ public interface KnowledgeBase_Repository extends CrudRepository<KnowledgeBase, 
     @Query("SELECT link from KnowledgeBase link where link.category is not null and link.keywordCount > 0 and link.isRelevant = false order by link.lastExplored desc")
     @Cacheable("junk")
     List<KnowledgeBase> getAllJunkPapers();
+
+    @Query("select link.isRelevant, count(link.linkID) as counts from KnowledgeBase link where link.keywordCount > 0 and link.isRelevant is not null group by link.isRelevant")
+    List<CountsByRelevance> getCountsByRelevance();
+
+    @Query("select link.goLive, count(link.linkID) as counts from KnowledgeBase link where link.keywordCount > 0 and link.isRelevant = true group by link.goLive")
+    List<CountsByLive> getCountsByLive();
 
     // New APIs
 
