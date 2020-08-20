@@ -211,8 +211,8 @@ public class CrawlerDB_Interface {
         int LinkID = 0, UpdateLinkID;
         Statement st;
         String startTransaction = "START TRANSACTION";
-        String query = "SELECT linkID FROM TrackLinkID FOR UPDATE";
-        String update = "update TrackLinkID set linkID = ? where linkID = ?";
+        String query = "SELECT id FROM KnowledgeBaseIdTrack FOR UPDATE";
+        String update = "update KnowledgeBaseIdTrack set id = ? where id = ?";
         String commitTransaction = "COMMIT";
 
         try {
@@ -242,7 +242,7 @@ public class CrawlerDB_Interface {
             System.out.print("General Exception: " + e.getMessage()+"\r\n");
 
             ErrorLog.WriteErrMsg(e, "URL not available! ", 0,
-                    "getNewLinkID (Error) Unable to create new linkID!", " ", true);
+                    "getNewLinkID (Error) Unable to create new id!", " ", true);
         }
 
         return LinkID;

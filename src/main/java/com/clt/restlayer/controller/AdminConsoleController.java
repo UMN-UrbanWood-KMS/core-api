@@ -1,8 +1,10 @@
 package com.clt.restlayer.controller;
 
 //import com.clt.restlayer.dao.ExcludedUrlRepository;
+import com.clt.backend.crawler.CrawlerDB_Interface;
 import com.clt.backend.crawler.CrawlerThreadManager;
 import com.clt.backend.crawler.HibernateDataInjector;
+import com.clt.backend.crawler.SpiderSQLConnect;
 import com.clt.restlayer.dao.*;
 //import com.clt.restlayer.model.ExcludedUrl;
 import com.clt.restlayer.model.*;
@@ -22,6 +24,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -63,6 +66,11 @@ public class AdminConsoleController {
 
     @Autowired
     private RelevantCountByCategoryByUrlRepository relevantCountByCategoryByUrlRepository;
+
+    SpiderSQLConnect dBase = new SpiderSQLConnect();
+    Connection connection = dBase.dbConnect();
+
+    CrawlerDB_Interface crawlerDB = new CrawlerDB_Interface(dBase, connection, null);
 
     //get all papers that are
     @GetMapping(path = "/info")
@@ -135,17 +143,26 @@ public class AdminConsoleController {
     //API to add a single URL to the database
     @RequestMapping(value = "/singleurlupload", method = RequestMethod.POST)
     public @ResponseBody
-    String addSingleUrl(@RequestBody String url) {
-        try {
-            CrawlerThreadManager ctm = CrawlerThreadManager.getInstance();
-            HibernateDataInjector dataInjector = new HibernateDataInjector(infoLinkRespository, errorLogRepositoy);
-            return ctm.addThread(4, 0, url, dataInjector);
+    KnowledgeBase addSingleUrl(@RequestBody KnowledgeBase knowledgeBase) {
+        int linkId = crawlerDB.getNewLinkID();
+        System.out.println(linkId);
+        knowledgeBase.setLinkID(linkId);
+        return infoLinkRespository.save(knowledgeBase);
+    }
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            return e.getMessage();
-            //Spomt   : Do something with your custom class
+    //API to add a single URL to the database
+    @RequestMapping(value = "/multipleurlupload", method = RequestMethod.POST)
+    public @ResponseBody
+    int[] addSingleUrl(@RequestBody KnowledgeBase[] knowledgeBases) {
+        int[] linkIds = new int[knowledgeBases.length];
+        for (int i=0; i<linkIds.length; i++) {
+            int linkId = crawlerDB.getNewLinkID();
+            System.out.println(linkId);
+            knowledgeBases[i].setLinkID(linkId);
+            infoLinkRespository.save(knowledgeBases[i]);
+            linkIds[i] = linkId;
         }
+        return linkIds;
     }
 
     // Adding links via Excel File upload :
@@ -214,9 +231,31 @@ public class AdminConsoleController {
     public @ResponseBody
     LinkCount getAllLinkCount() {
         LinkCount linkCount = new LinkCount();
-        linkCount.setAllLinks(infoLinkRespository.getAllPapers().size());
-        linkCount.setLiveLinks(infoLinkRespository.getLivePapers().size());
-        linkCount.setNewLinks(infoLinkRespository.getNotLivePapers().size());
+        int relevantLinkCount = 0;
+        int junkLinkCount = 0;
+        List<CountsByRelevance> countsByRelevance = infoLinkRespository.getCountsByRelevance();
+        for (CountsByRelevance row: countsByRelevance) {
+            if (row.getIsRelevant() == false) {
+                junkLinkCount = row.getCounts();
+            } else if (row.getIsRelevant() == true) {
+                relevantLinkCount = row.getCounts();
+            }
+        }
+        linkCount.setAllLinks(relevantLinkCount);
+        linkCount.setJunkLinks(junkLinkCount);
+
+        List<CountsByLive> countsByLive = infoLinkRespository.getCountsByLive();
+        int liveLinks = 0;
+        int notLiveLinks = 0;
+        for (CountsByLive row: countsByLive) {
+            if (row.getGoLive()) {
+                liveLinks = row.getCounts();
+            } else if (!row.getGoLive()) {
+                notLiveLinks = row.getCounts();
+            }
+        }
+        linkCount.setLiveLinks(liveLinks);
+        linkCount.setNewLinks(notLiveLinks);
         return linkCount;
     }
 
