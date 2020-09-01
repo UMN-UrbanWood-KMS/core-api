@@ -131,18 +131,19 @@
                 <artifactId>jsoup</artifactId>
                 <version>1.9.2</version>
             </dependency>
+        <!-- We no longer run the weka-based classifier so this is no longer used
+                    <dependency>
+                        <groupId>nz.ac.waikato.cms.weka</groupId>
+                        <artifactId>weka-stable</artifactId>
+                        <version>3.8.0</version>
+                    </dependency>
 
-            <dependency>
-                <groupId>nz.ac.waikato.cms.weka</groupId>
-                <artifactId>weka-stable</artifactId>
-                <version>3.8.0</version>
-            </dependency>
-
-            <dependency>
-                <groupId>com.aylien.textapi</groupId>
-                <artifactId>client</artifactId>
-                <version>0.6.0</version>
-            </dependency>
+                    <dependency>
+                        <groupId>com.aylien.textapi</groupId>
+                        <artifactId>client</artifactId>
+                        <version>0.6.0</version>
+                    </dependency>
+        -->
 
             <!-- https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml -->
             <dependency>
@@ -165,7 +166,11 @@
                 <version>4.0.1</version>
             </dependency>
 
-
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>2.6</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.apache.httpcomponents</groupId>
