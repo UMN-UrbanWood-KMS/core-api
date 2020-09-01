@@ -4,7 +4,7 @@ package com.clt.restlayer.controller;
 import com.clt.backend.crawler.CrawlerDB_Interface;
 import com.clt.backend.crawler.CrawlerThreadManager;
 import com.clt.backend.crawler.HibernateDataInjector;
-import com.clt.backend.crawler.SpiderSQLConnect;
+import com.clt.backend.crawler.mysqlConnect;
 import com.clt.restlayer.dao.*;
 //import com.clt.restlayer.model.ExcludedUrl;
 import com.clt.restlayer.model.*;
@@ -67,7 +67,7 @@ public class AdminConsoleController {
     @Autowired
     private RelevantCountByCategoryByUrlRepository relevantCountByCategoryByUrlRepository;
 
-    SpiderSQLConnect dBase = new SpiderSQLConnect();
+    mysqlConnect dBase = new mysqlConnect();
     Connection connection = dBase.dbConnect();
 
     CrawlerDB_Interface crawlerDB = new CrawlerDB_Interface(dBase, connection, null);
