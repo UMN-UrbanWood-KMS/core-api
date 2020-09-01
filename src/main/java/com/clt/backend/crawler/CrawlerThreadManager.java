@@ -14,15 +14,15 @@ public class CrawlerThreadManager {
 
     private static int MAX_CRAWLER_THREADS = 4;
 
-    CrawlerStatus[] crawlerStatus;
-    CLT_Spider[]  crawlerThread;
+    StatusMonitor[] crawlerStatus;
+    Spider[]  crawlerThread;
     boolean active[];
     int crawlerCount = 0;
 
 
     public CrawlerThreadManager() {
-        crawlerStatus = new CrawlerStatus[MAX_CRAWLER_THREADS];
-        crawlerThread = new CLT_Spider[MAX_CRAWLER_THREADS];
+        crawlerStatus = new StatusMonitor[MAX_CRAWLER_THREADS];
+        crawlerThread = new Spider[MAX_CRAWLER_THREADS];
         active = new boolean[MAX_CRAWLER_THREADS];
         crawlerCount = 0;
         System.out.println("thread manager instance created!");
@@ -45,18 +45,6 @@ public class CrawlerThreadManager {
          int i;
 
          checkThreadStatus();
-
-         /*
-          * Test to make sure that crawler can connect to aylien,
-          */
-         try {
-             TextAPIClient client = new TextAPIClient(" f6e5b506", "d6bd68f7e2045b9959ed9fc7f53942d1");
-             TextAPIClient.RateLimits RL = client.getRateLimits();
-         } catch (Exception e) {
-             return("Unable to start new Crawler! Unable to contact Aylien API!");
-         }
-
-         System.out.println("Connection test to Aylien: OK");
 
          /*
           * Test to make sure that the grobid server is up and running by checking the isAlive page
@@ -89,11 +77,11 @@ public class CrawlerThreadManager {
             for (i=0; i<MAX_CRAWLER_THREADS; i++) {
                 if (active[i] == false) {
                     try {
-                        crawlerStatus[i] = new CrawlerStatus(mode,option, i);
+                        crawlerStatus[i] = new StatusMonitor(mode,option, i);
                         crawlerStatus[i].start();
                         crawlerStatus[i].setPath_to_Process(Path);
 
-                        crawlerThread[i] = new CLT_Spider(mode, option, Path, crawlerStatus[i], dataInjector);
+                        crawlerThread[i] = new Spider(mode, option, Path, crawlerStatus[i], dataInjector);
                         crawlerThread[i].start();
                         crawlerCount++;
 
