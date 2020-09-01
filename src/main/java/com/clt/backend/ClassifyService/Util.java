@@ -1,4 +1,5 @@
-package umn.edu.urbandb.ClassifyService;
+package com.clt.backend.ClassifyService;
+//package umn.edu.urbandb.ClassifyService;
 
 import umn.edu.urbandb.ClassifyService.Predict.Prediction;
 
