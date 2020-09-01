@@ -1,163 +1,115 @@
-/*
- *    Class: FindKeywords
- *   Author: Ed Thomas
- * Modified: 1-December-2017
- *  Purpose:
- *     Note: Keywords are stored in a mysql database and regularly updated,
- *           maintained. each search session would begin by loading the 
- *           keyword set. In addition, data found could be indexed back to 
- *           and categorized by the keywords it contained.
- *
- *   Future: We could assign values to the keywords and computed a weighted 
- *           significance  for each web page visited.
- */
-
 package com.clt.backend.crawler;
+//package umn.edu.urbandb.crawler;
+
+/**
+ * Urban Wood Keyword and Species Search
+ * <p>
+ * Houses the methods used to search for urban wood product and knowledge keywords
+ * in the plain text scraped by the crawler. Keywords are stored in a mysql database
+ * and regularly updated,maintained. each search session would begin by loading
+ * the keyword set. In addition, data found could be indexed back to and
+ * categorized by the keywords it contained.
+ * </p><p>
+ * In future revisions, values could be assigned to the keywords and used to
+ * computed a weighted significance  for each web page visited.</p>
+ * @author Ed Thomas
+ * @version 1.0 2-October-2019
+ * @// TODO: 10/25/19 Update/complete class documentation.
+ */
 
 public class FindKeywords
 {
-    private static final int MAX_KEYWORDS = 100;
-    
-    String Text;
-    int matchCount, matchingKeywordID [ ];
-    boolean extendedMatch;
-    spiderData searchLib;
-    
-    
-    public FindKeywords(String text, spiderData spiderLib) {
-	this.Text = text.toUpperCase();
-        //this.keyword = keyword;
-        //this.keyID = keyID;
-        //this.keywordCount = keywordCount;
-        this.extendedMatch = false;
-        this.searchLib = spiderLib;
-        this.matchCount = 0;
+    private String Text;
+    private Keywords keywords;
+    private spiderData searchLib;
+
+    FindKeywords(String text, spiderData spiderLib, Keywords k) {
+        this.Text = text.toUpperCase();
+        searchLib = spiderLib;
+        this.keywords = k;
     } //FindKeywords constructor
 
 
-    public FindKeywords() {
-	this.Text = null;
-        this.searchLib = null;
-        this.extendedMatch = false;
-        this.matchCount = 0;
-    } //FindKeywords empty constructor
-
-   
-    public void setSearchText(String text) {
-	this.Text = text.toUpperCase();
+    void setSearchText(String text) {
+        this.Text = text.toUpperCase();
     }
 
-    
-    public void setKeywordLibrary(spiderData spiderLib) {
-        this.searchLib = spiderLib;
-    }// setKeywords
-    
-    
-    
-    /*
-     *   method: find
-     *   author: Ed Thomas
-     * modified: 3-January-2018
-     *  returns: (int) Number of matching keywords. 
-     *     note: Matching keyword index numbers are stored in the class varible matchingKeyword
-     */
-    public int find() {
-	    int i;
-	    boolean done = false;
 
-	    this.matchCount = 0;
-	    this.matchingKeywordID = new int[MAX_KEYWORDS];
-	    this.extendedMatch = false;
-	
+    /**
+     * Performs the search operation using the set of primary keywords. The matching
+     * keyword index numbers are stored in the class variable matchingKeyword.
+     *   @since Version 1
+     *  @return (int) Number of matching keywords.
+     */
+    int find() {
+        int i, extendedCount = 0, primaryCount = 0;
         String keyword[] = searchLib.getKeywords();
         int keyID[] = searchLib.getKeyIDs();
-        
-	    // On the first pass, we search only for CLT specific keywords.  If none of these
-	    // are found, then there is no reason to search for any other keywords.
-	
-	    i = 0;
-	    while (keyID[i] < 200 && !done && i < searchLib.getKeywordCount()) {
-	        if (Text.contains(keyword[i])== true) {
-		        matchingKeywordID[matchCount] = keyID[i];
-		        matchCount++;
+        String speciesKeyword[] = searchLib.getSpecies();
+        int speciesID[] = searchLib.getSpeciesIDs();
 
-		        if (matchCount >= MAX_KEYWORDS)
-		        done = true;
-	        } // keyword found
-	        i++;
-	    } // while
+        // On the first pass, we search only for Urban Wood specific keywords.  If none of these
+        // are found, then there is no reason to search for any other keywords.
 
-	    if (matchCount > 3) { // ensures CLT specific keyword(s) found before performing remaining search.
-	        while (i < searchLib.getKeywordCount() && !done) {
-		        if (Text.contains(keyword[i])== true) {
-		            matchingKeywordID[matchCount] = keyID[i];
-		            matchCount++;
+        i = 0;
+        while (keyID[i] < 200 && i < searchLib.getKeywordCount()) {
+            if (Text.contains(keyword[i])) {
+                keywords.addKeyword(keyID[i]);
+                primaryCount++;
+            }
+            i++;
+        } // while
 
-		            if (!extendedMatch) extendedMatch = true;
-			
-		            if (matchCount >= MAX_KEYWORDS)
-			            done = true;
-		        } // keyword found
+        if (primaryCount > 3) { // ensures Urban Wood specific keyword(s) found before performing remaining search.
+            while (i < searchLib.getKeywordCount()) {
+                if (Text.contains(keyword[i])) {
+                    keywords.addKeyword(keyID[i]);
+                    extendedCount++;
+                }
                 i++;
-	        } // while
-	    } // matchCount > 0
-	
-	    return matchCount;
+            } // while
+
+            for (i=0; i< searchLib.getSpeciesCount(); i++) {
+                if (Text.contains(speciesKeyword[i])) {
+                    keywords.addSpecies(speciesID[i]);
+                    extendedCount++;
+                }
+            } // for
+        } // primaryCount > 0
+
+        if (extendedCount > 0)
+            keywords.setExtendedMatch();
+
+        return keywords.getKeywordCount() + keywords.getSpeciesCount();
     } // find
 
 
-    /*
-     *   method: find2
-     *   author: Ed Thomas
-     * modified: 3-January-2018
-     *  returns: (int) Number of matching keywords.
-     *     note: this is a continuation search used to include the admin supplied keywords in the list
+    /**
+     *  Performs a continuation search used to include the admin supplied keywords in the list
      *           of relevant keywords found for the web page/resource file.
+     * @since Version 1
+     * @return int Total number of matching keywords found in phase 1 and phase 2 searches.
      */
-    public int find2() {
-	    int i, j;
-	    boolean duplicate, done = false;
+    int find2() {
+        int i, j;
+        boolean duplicate, done = false;
 
-	    String keyword[] = searchLib.getKeywords();
+        String keyword[] = searchLib.getKeywords();
         int keyID[] = searchLib.getKeyIDs();
+        String speciesKeyword[] = searchLib.getSpecies();
+        int speciesID[] = searchLib.getSpeciesIDs();
 
-	    i = 0;
-	    while (!done && i < searchLib.getKeywordCount()) {
-	        if (Text.contains(keyword[i])== true) {
-                j = 0;
-                duplicate = false;
-                while (!duplicate && j < matchCount){
-                    if (matchingKeywordID[j] == keyID[i])
-                        duplicate = true;
-                    j++;
-                } // duplicate Search loop
+        for (i=0; i < searchLib.getKeywordCount(); i++) {
+            if (Text.contains(keyword[i]))
+                keywords.addKeyword(keyID[i]);
+        } // for
 
-                if (!duplicate) {
-                    matchingKeywordID[matchCount] = keyID[i];
-                    matchCount++;
-                }
+        for (i=0; i< searchLib.getSpeciesCount(); i++) {
+            if (Text.contains(speciesKeyword[i]))
+                keywords.addSpecies(speciesID[i]);
+        } // for
 
-		        if (matchCount >= MAX_KEYWORDS) {
-                    done = true;
-                    System.out.println(MAX_KEYWORDS + "Find2: Pass 1: Maximum number of keyword hits found, search stopping");
-                } // if
-	        } // keyword found
-	        i++;
-	    } // while
-
-	    return matchCount;
+        return keywords.getKeywordCount() + keywords.getSpeciesCount();
     } // find2
 
-
-    public boolean isExtendedMatch() {
-        return this.extendedMatch;
-    }
-
-    public int getKeywordMatchCount() {
-	return this.matchCount;
-    }
-
-    public int[] getMatching() {
-	return this.matchingKeywordID;
-    }
 } // class FindKeywords

@@ -1,18 +1,22 @@
 package com.clt.backend.crawler;
+//package umn.edu.urbandb.crawler;
 
 /**
- *
- * modified: 20-Dec-2018
- *
+ * Controller class for Integrating URL Scraper methods
+ * <p>
  * ScraperControl employs two different methods of downloading the web page from
  * a URL. JSoup returns a Document containing the webpage in html format.  Chrome
  * returns a text conversion of a pdf rendering of the webpage.  Both formats
  * contain links.  The Document is parseable via JSoup to recover the links. The
  * chrome text document is not searchable via JSoup for links, and must be
  * processed differently within the CLT_Spider main class.
- *
+ * </p>
+ * @version 1.0 20-Dec-2018
+ * @author Ed Thomas
  */
+
 import org.jsoup.nodes.Document;
+
 
 
 public class ScraperControl {
@@ -21,28 +25,25 @@ public class ScraperControl {
     jsScraper jsScraperThread;
     chromeScraper chromeScraperThread;
     String ErrorMessage = "ScraperControl: Unknown Error";
-    private static int TimeOut = 30; // timeout in  2 second Intervals (60 seconds total)
+    private static int TimeOut = 60; // timeout in  2 second Intervals (60 seconds total)
     boolean jsScraper_TO_Error = false, chromeScraper_TO_Error = false;
     boolean chromeDownload;
 
-    public ScraperControl(spiderURL url, int linkID, boolean chromeOnly){
+    ScraperControl(UW_Knowledgebase link, boolean chromeOnly){
         boolean done;
         chromeDownload = false;
         int count;
         this.doc=null;
         this.ErrorMessage = null;
 
-        if (!url.isSSL() && !chromeOnly) {
+        if (!link.getURL().isSSL() && !chromeOnly && !link.getURL().isPHP()) {
             try {
-                jsScraperThread = new jsScraper(url, linkID);
+                jsScraperThread = new jsScraper(link);
                 jsScraperThread.run();
 
-                //
-                // wait/monitor the jsoup scraper thread
-                //
                 done = false;
                 count = 0;
-                while (!done) {
+                while (!done) {  // wait/monitor the jsoup scraper thread
                     if (!jsScraperThread.isAlive()) {
                         done = true;
                         //System.out.println("jsScraper thread finished");
@@ -75,17 +76,14 @@ public class ScraperControl {
         /*
          * If document load via jsoup failed or uses https, then try to obtain the file using headless chrome.
          */
-        if (jsScraper_TO_Error || url.isSSL() || chromeOnly) {
+        if (jsScraper_TO_Error || link.getURL().isSSL() || chromeOnly) {
             try {
-                chromeScraperThread = new chromeScraper(url, linkID);
+                chromeScraperThread = new chromeScraper(link);
                 chromeScraperThread.run();
 
-                /*
-                 * wait/monitor the jsoup scraper thread
-                 */
                 done = false;
                 count = 0;
-                while (!done) {
+                while (!done) { // wait/monitor the jsoup scraper thread
                     //System.out.println("ChromeScraper elapsed Time: " + count*2);
                     if (!chromeScraperThread.isAlive()) {
                         done = true;
@@ -139,7 +137,7 @@ public class ScraperControl {
      *     Note: A true error condition exists only when both the jsoup and the chrome scraper attempts
      *           failed to accomplish the download.
      */
-    public boolean isErrorCondition() {
+    boolean isErrorCondition() {
         if (this.chromeScraper_TO_Error == true && this.jsScraper_TO_Error == true)
             return true;
         return false;
@@ -151,15 +149,15 @@ public class ScraperControl {
     }
 
 
-    public Document gethttpDoc() {
+    Document gethttpDoc() {
         return this.doc;
     }
 
-    public boolean isChromeDownload() {
+    boolean isChromeDownload() {
         return chromeDownload;
     }
 
-    public String getpdfDoc() {
+    String getpdfDoc() {
         return this.pdfdoc;
     }
 }
