@@ -13,7 +13,7 @@ import java.sql.Statement;
 public class DB_Stats {
 
     public DB_Stats() {
-        SpiderSQLConnect dBase=null;
+        mysqlConnect dBase=null;
         Connection connection;       
         Statement st;
         ResultSet rs;
@@ -42,7 +42,7 @@ public class DB_Stats {
                  "and status = 50";
         
         try {
-            dBase = new SpiderSQLConnect();
+            dBase = new mysqlConnect();
             connection = dBase.dbConnect();
             
             st = connection.createStatement();

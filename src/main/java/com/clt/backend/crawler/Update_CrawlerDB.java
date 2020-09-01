@@ -8,7 +8,6 @@ package com.clt.backend.crawler;
 
 import com.clt.backend.binaryClassifier.BinaryFilteredClassifer;
 import org.jsoup.nodes.Document;
-import com.clt.backend.crawler.HibernateDataInjector;
 
 import java.sql.*;
 
@@ -21,7 +20,7 @@ import java.sql.*;
  * @author thomas
  */
 public class Update_CrawlerDB {
-    SpiderSQLConnect dBase=null;
+    mysqlConnect dBase=null;
     Connection connection;
     CrawlerStatus statusMonitor;
     HibernateDataInjector dataInjector;
@@ -33,7 +32,7 @@ public class Update_CrawlerDB {
         this.dataInjector = di;
         this.statusMonitor = sm;
 
-        dBase = new SpiderSQLConnect();
+        dBase = new mysqlConnect();
         connection = dBase.dbConnect();
         
         statusMonitor.appendToProcessLog("Update_Crawler DB Method running! This may take a while...\n");

@@ -16,7 +16,7 @@ import java.sql.Statement;
  * @author thomas
  */
 public class Clean_CrawlerDB {
-    SpiderSQLConnect dBase=null;
+    mysqlConnect dBase=null;
     Connection connection;
     CrawlerStatus statusMonitor;
     HibernateDataInjector dataInjector;
@@ -25,7 +25,7 @@ public class Clean_CrawlerDB {
     spiderData spiderLib;
     
     public Clean_CrawlerDB(HibernateDataInjector di, CrawlerStatus sm) {
-        dBase = new SpiderSQLConnect();
+        dBase = new mysqlConnect();
         connection = dBase.dbConnect();
         this.dataInjector = di;
         this.statusMonitor = sm;

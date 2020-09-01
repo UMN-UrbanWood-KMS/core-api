@@ -102,7 +102,7 @@ import java.util.Map;
  *
  */
 public class CLT_Spider extends Thread {
-    SpiderSQLConnect dBase;
+    mysqlConnect dBase;
     Connection connection;
     CrawlerErrorLogger ErrorLog = null;
     CrawlerDB_Interface crawlerDB = null;
@@ -220,7 +220,7 @@ public class CLT_Spider extends Thread {
         int addedLinks=0;
         boolean adminOveride = true;
 
-        dBase = new SpiderSQLConnect();
+        dBase = new mysqlConnect();
         connection = dBase.dbConnect();
 
         StartErrorLog();
@@ -246,7 +246,7 @@ public class CLT_Spider extends Thread {
         boolean adminOveride = true, fatalError = false;
         String excelURL;
 
-        dBase = new SpiderSQLConnect();
+        dBase = new mysqlConnect();
         connection = dBase.dbConnect();
 
         StartErrorLog();
@@ -335,7 +335,7 @@ public class CLT_Spider extends Thread {
 
         System.out.print("Exploring Local file: "+ Path+"\r\n");
 
-        dBase = new SpiderSQLConnect();
+        dBase = new mysqlConnect();
         connection = dBase.dbConnect();
 
         StartErrorLog();
@@ -453,7 +453,7 @@ public class CLT_Spider extends Thread {
                 "where to_days(now())- to_days(discovered) > 30  and " +
                 "isRelevant is true";
 
-        dBase = new SpiderSQLConnect();
+        dBase = new mysqlConnect();
         connection = dBase.dbConnect();
 
         StartErrorLog();
