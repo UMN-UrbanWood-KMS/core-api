@@ -8,27 +8,26 @@
  */
 
 package com.clt.backend.crawler;
+//package umn.edu.urbandb.crawler;
 
 import org.springframework.beans.factory.annotation.Value;
-
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
 
-public class SpiderSQLConnect
+public class mysqlConnect
 {
 
     @Value("${spring.datasource.url}")
-    //private static String URL = "jdbc:mysql://localhost:3306/mini_clt_schema";
-    public static final String URL = "jdbc:mysql://cfans-oaespino-urbanwood.cafqkrtnkxou.us-west-2.rds.amazonaws.com/cfans_oaespino_urbanwood";
+    //public static final String URL = "jdbc:mysql://cfans-oaespino-urbanwood.cafqkrtnkxou.us-west-2.rds.amazonaws.com/cfans_oaespino_urbanwood";
+    private static final String URL = "jdbc:mysql://mysql-prod3.oit.umn.edu/cfans_oaespino_urbanwood?useLegacyDatetimeCode=false&serverTimezone=America/Chicago";
 
     @Value("${spring.datasource.user}")
-    //private static String USER="mini";
+    //private static String USER = "SpiderRoot";
     public static final String USER = "cfansoaespinourbanwood";
 
     @Value("${spring.datasource.password}")
-    //private static String PASSWORD="mini";
     public static final String PASSWORD = "2sMh$x7gyx";
 
     @Value("${spring.datasource.driverClassName}")
@@ -43,7 +42,7 @@ public class SpiderSQLConnect
      *  purpose: Simple constructor that creates the class and sets the
      *           connection variable to null.
      */
-    public SpiderSQLConnect() {
+    public mysqlConnect() {
 	connection = null;
     } // SpiderSQLConnect constructor
 
