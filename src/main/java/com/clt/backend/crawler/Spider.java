@@ -1143,63 +1143,6 @@ public class Spider extends Thread {
     } // extractLinks
 
 
-/*
-    private String truncateString(String source, int length) {
-        String temp;
-
-        if (source != null) // trap null strings
-            temp = source.substring(0, Integer.min(length, source.length()));
-        else
-            temp = null;
-
-        return temp;
-    }
-
-
-    private String trim(String s, int width) {
-        if (s.length() > width)
-            return s.substring(0, width-1) + ".";
-        else
-            return s;
-    }
-*/
-
-
-    /*
-     *    method: arbitrateStatus
-     *  modified: 26-July-2016
-     *   purpose: Examines the stored status value and the default input status value and
-     *            decides what the actual status value should be.  Simple routine to avoid
-     *            overwriting valid data.
-     * arguments: (int) newStatus: potential new link status value
-     *            (int) storedStatus: The current status value stored in the CLT_KB database
-     *                                for the link in question.
-     *   returns: (int) arbitrated status-value.
-
-    private int arbitrateStatus(int newStatus, int storedStatus) {
-        int status = 0;
-
-        switch(storedStatus) {
-
-            case control.STATUS_UNEXPLORED: // if previously un-explored default to newStatus
-                status = newStatus;
-                break;
-
-
-            case STATUS_EXPLORED_F:
-            case STATUS_EXPLORED_A:
-            case STATUS_INCOMPLETE:
-            case STATUS_DISALLOWED:
-            case STATUS_WEB_ERROR:
-                if (newStatus == STATUS_UNEXPLORED)
-                    status = storedStatus;
-                else
-                    status = newStatus;
-        } // status switch
-        return status;
-    } // arbitrateStatus
-  */
-
 
     /**
      * Download Web Resource and Data Files
