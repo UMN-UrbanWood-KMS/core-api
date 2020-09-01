@@ -1,0 +1,1560 @@
+package com.clt.backend.crawler;
+//package umn.edu.urbandb.crawler;
+
+/**
+ * Spider: the main controller class for the crawler processes that seed and crawl
+ *  the web for web for information related to urban wood.
+ * <p>
+ * Note, references to the dataInjector have been commented out in this source code.
+ * The dataInjector class is used to update the running springboot framework with
+ * new data as it is found.  Assume that Springboot will be used as the layer
+ * between react/javascript and mysql, but it is not certain at project start.
+ * </p><p>
+ * Also commented out are uses of the CLTFilteredClassifier & BinaryFilteredClassifier
+ * Code Last Modified: 31-October-2019
+ * </p>
+ * @// TODO: 10/31/19 in processURL, the type of link, the information category, and the extraction of the links
+ * @// TODO: 10/31/19 synopsis, title, and author list is not currently being performed.
+ * @class Spider
+ * @author Ed Thomas
+ * @version 1.0, 23-October-2019
+ *
+ */
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.tika.exception.TikaException;
+import org.apache.tika.metadata.Metadata;
+import org.apache.tika.parser.ParseContext;
+import org.apache.tika.sax.BodyContentHandler;
+
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
+
+import org.xml.sax.SAXException;
+import com.clt.backend.ClassifyService.ClassifyService;
+import com.clt.backend.ClassifyService.Predict.Prediction;
+import com.clt.backend.ClassifyService.Predict.Response;
+import com.clt.backend.ClassifyService.Util;
+
+import java.io.*;
+
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.sql.*;
+
+import java.net.URL;
+import java.net.HttpURLConnection;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com.clt.restlayer.dao.KnowledgeBase_Repository;
+import com.clt.restlayer.model.KnowledgeBase;
+import org.springframework.beans.factory.annotation.Autowired;
+
+public class Spider extends Thread {
+    private mysqlConnect dBase;
+    private Connection connection;
+    private ErrorLogger ErrorLog = null;
+    private DB_Interface crawlerDB = null;
+    private StatusMonitor statusMonitor;
+    private int runMode, crawlOption, threadID;
+    private String Path; //path to file or URL to be processed and loaded
+    private  HibernateDataInjector dataInjector;
+
+
+    //private static final int STATUS_EXPLORED_F   =  0; // no product keywords found
+    //private static final int STATUS_EXPLORED_J   =  5; // Junk/exclusion keyword found
+    private static final int STATUS_EXPLORED_A   = 10; // CLT Product/species keywords found
+    private static final int STATUS_UNEXPLORED   = 30;
+    //private static final int STATUS_INCOMPLETE   = 35;
+    //private static final int STATUS_DISALLOWED   = 40;
+    //private static final int STATUS_NOT_FOUND    = 44;
+    private static final int STATUS_WEB_ERROR    = 50;
+
+    private FileWriter write;
+    private PrintWriter excelOutput;
+    private spiderData spiderLib;
+    private CrawlerControl control;
+
+
+    public Spider(int mode, int option, String path, HibernateDataInjector di) {
+        control = new CrawlerControl();
+        control.setLINK_LIMIT(50000);
+
+        this.runMode = mode;
+        this.crawlOption = option;
+        this.Path = path;
+        this.statusMonitor = null;
+        this.dataInjector = di;
+        this.threadID = 999;
+    }
+
+    /**
+     * Depending on operating mode, Path can be one of the following
+     *      1) Path to an html file to be loaded for seeding/link initialization
+     *      2) Path to an excel file containing links and data to be loaded
+     *      3) A URL to be explored and loaded immediately.
+     *
+     * @param mode int specifying the processing mode, defined in CrawlerControl
+     * @param option int specifying the optional setting for the processing mode, defined in CrawlerControl
+     * @param path String, used to either specify a URL, an excel file, or a file of seed links to be processed.
+     * @param monitorThread pointer to the StatusMonitor thread used to monitor the health of each crawler thread.
+     */
+    public Spider(int mode, int option, String path, StatusMonitor monitorThread, HibernateDataInjector di) {
+        this.statusMonitor = monitorThread;
+        this.statusMonitor.setCrawlerMode(mode);
+        this.statusMonitor.setProcessingOption(option);
+        this.statusMonitor.reportAliveStatus();
+
+        control = new CrawlerControl(monitorThread);
+        control.setLINK_LIMIT(50000);
+
+        this.statusMonitor.reportAliveStatus();
+        this.runMode = mode;
+        this.crawlOption = option;
+        this.Path = path;
+        this.dataInjector = di;
+        this.threadID = monitorThread.getThreadID();
+    }
+
+    /**
+     * getControl: provides access to the controller class used to specify run time options and limits.
+     *
+     * @return instance of controller setting for a crawler instantiation.
+     */
+    public CrawlerControl getControl() {
+        return control;
+    }
+
+
+    @Override
+    public void run() {
+        switch(this.runMode) {
+            case CrawlerControl.CRAWL:
+                crawlInformationLinks(this.crawlOption);
+                break;
+            case CrawlerControl.LINK_FILE:
+                fileExplore(this.Path);
+                break;
+            case CrawlerControl.EXCEL_FILE:
+                crawlExcel(this.Path);
+                break;
+            case CrawlerControl.LOAD_URL:
+                addLink(this.Path);
+                break;
+        /*
+            case CrawlerStatus.UPDATE:
+                Update_CrawlerDB updateDB = new Update_CrawlerDB(this.dataInjector, statusMonitor);
+                updateDB.RemoveUNCrawledDuplicates();
+                updateDB.finish();
+                break;
+            case CrawlerStatus.CLEAN:
+                Clean_CrawlerDB RoomService = new Clean_CrawlerDB(this.dataInjector, statusMonitor);
+                RoomService.RemoveInvalidResourceLinks();
+                RoomService.URL_Exclude_Search();
+                RoomService.keyword_subURL_Exclude_Search();
+                RoomService.finish();
+                break;
+            case CrawlerStatus.STATS:
+                DB_Stats stats = new DB_Stats();
+                break;
+        */
+            default:
+        }
+        this.stop();
+    } // run
+
+
+
+    /**
+     * method allows an admin supplied URL to be directly passed to the crawler and processed immediately.
+     *
+     * @since version 1.0, Modified 16-October-2019
+     * @param URL_Path string containing url to be processed
+     */
+    private void addLink(String URL_Path) {
+        int addedLinks;
+
+        dBase = new mysqlConnect();
+        dBase.dbConnect();
+        control.setErrorLogger(StartErrorLog());
+        control.setMySQLConnect(dBase);
+        spiderLib = new spiderData(control);
+        crawlerDB = new DB_Interface(control);
+
+        crawlerURL url = new crawlerURL(URL_Path, spiderLib, control);
+        UW_Knowledgebase link = new UW_Knowledgebase(url, control, spiderLib);
+
+        if (!link.isDuplicateLink()) {
+            link.getNewLinkID();
+            link.setSeededLink(true);
+            addedLinks = processURL(link, null, true);
+            this.statusMonitor.incrementExploredLinkCount(1);
+            this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
+            System.out.print("Specified URL processed. Additional Links found: " + addedLinks + "\r\n");
+        } else { // link exists in the database
+            link.findLinkID(); // load the linkID associated with the URL
+            link.load();
+            if (!link.isExplored()) { // link successfully explored earlier
+                addedLinks = processURL(link, null, true);
+                this.statusMonitor.incrementExploredLinkCount(1);
+                this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
+                System.out.print("Specified URL processed. Additional Links found: " + addedLinks + "\r\n");
+            } // not explored
+            System.out.print("Link not processed: Link was previously explored on " + link.getLastExplored()  + "\r\n");
+        } // duplicate
+
+        dBase.dbClose();
+    } //addLink
+
+
+
+    /**
+     * Interface method that facilitates the loading of an excel .XLS or .CSV file into the crawler.  The links and
+     * information contained in the file are loaded immediately into the database.  Any information present in the
+     * excel file is given preference over any information that the crawler determines from an examination of the
+     * content at the URL.
+     * @since version 1.0, Modified 16-October-2019
+     * @param filePath absolute path to an excel or csv file containing an URL and associated information that
+     *                 the administrator wants to load into the database.
+     */
+    private void crawlExcel(String filePath) {
+        int addedLinks;
+        boolean fatalError = false;
+        String excelURL;
+
+        dBase = new mysqlConnect();
+        dBase.dbConnect();
+        control.setErrorLogger(StartErrorLog());
+        control.setMySQLConnect(dBase);
+        crawlerDB = new DB_Interface(control);
+        spiderLib= new spiderData(control);
+
+        try {
+            write = new FileWriter("Excel-Upload-Output.txt" , false);
+            excelOutput = new PrintWriter( write );
+
+            printToExcelLog("CLT Crawler Excel Upload Started\r\n");
+            printToExcelLog("upload file: "+filePath+"\r\n");
+        } catch (IOException E) {
+            System.out.print("IO Exception thrown on Excel upload log!\r\n");
+        }
+
+        ExcelImport excelData = new ExcelImport(filePath, ErrorLog);
+
+        while(excelData.next() && !fatalError){
+            excelURL = excelData.getLinkURL();
+
+            if (excelURL != null) {
+                crawlerURL url = new crawlerURL(excelURL, spiderLib, control);
+                UW_Knowledgebase link = new UW_Knowledgebase(url, control, spiderLib);
+                link.setSeededLink(true);
+
+                /*
+                 * If the link is a duplicate link, then we want to load the link's stored information
+                 * and overlay the admin's supplied information from the excel file onto the existing
+                 * data. This is performed by the DataArbitration method in UW_Knowledgebase.
+                 */
+                if (link.isDuplicateLink()) {
+                    link.findLinkID();
+                    link.load();
+                } else {
+                    link.getNewLinkID();
+                }
+                excelData.printRow(excelOutput);
+                excelData.printRow();
+                addedLinks = processURL(link, excelData, true);
+
+                if (addedLinks >= 1) {
+                    printToExcelLog("| Record successfully added to CLT Database\r\n");
+                    this.statusMonitor.incrementExploredLinkCount(1);
+                    if (addedLinks > 1) {
+                        this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
+                        printToExcelLog("| " + (addedLinks - 1) + " additional link(s) found and added to the Database\r\n\r\n");
+                    }
+                } else {
+                    printToExcelLog("Errors prevented addition of record to CLT Database\r\n");
+                    this.statusMonitor.reportAliveStatus();
+                }
+
+                printToExcelLog("\r\n");
+                control.CourtesyPause();
+                excelOutput.flush();
+            } else {
+                fatalError = true;
+                printToExcelLog("Fatal Error: Null or emptly link encountered in excel file uploaded to server!\r\n");
+                this.statusMonitor.appendToErrorLog("Fatal Error: Null or emptly link encountered in excel file uploaded to server!");
+            }
+        } // while;
+
+        excelData.finish();
+        excelOutput.close();
+    } // crawlExcel
+
+
+    /**
+     * Reads the data seeding information from an initialization html file. Each URL is passed to processURL
+     * where it reads the web page, searches for keywords and stores links for future examination by the spider.
+     * Note: While this isn't a true search engine approach, it gives the database a set of high-yield links
+     * that can be explored to rapidly build the database.  Once we get database initialized, we will want
+     * to pursue a more tradition web crawl approach.
+     * @since Version 1. Modified 16-October-2019
+     * @param Path String contain an absolute file path to an html file containing a set of links.
+     */
+    private void fileExplore(String Path) {
+        Document doc=null;
+        int linkCount=0, addedLinks;
+        Elements urls;
+
+        System.out.print("Exploring Local file: "+ Path+"\r\n");
+
+        dBase = new mysqlConnect();
+        dBase.dbConnect();
+        control.setMySQLConnect(dBase);
+        control.setErrorLogger(StartErrorLog());
+        spiderLib = new spiderData(control);
+        crawlerDB = new DB_Interface(control);
+
+        try {
+            File in = new File(Path);
+            doc = Jsoup.parse(in, null);
+        } catch (Exception e) {
+            System.out.print("ERROR Unable to open and read URL seed file!\r\n");
+            System.out.print("General Exception: " + e.getMessage()+"\r\n");
+
+            ErrorLog.WriteErrMsg(e, "N/A", 0, "FileExplore (ERROR) Exception encountered opening and reading",
+                    "URL seed file: "+Path, true);
+        }
+
+        if (doc != null) {
+            try {
+                urls = doc.select("a[href]");
+
+                System.out.print("\nLinks to Scan: ("+urls.size()+")\r\n");
+                for (Element url : urls) {  // loop through each link in the file.
+                    crawlerURL linkURL = new crawlerURL(url.attr("abs:href"), spiderLib, control);
+                    UW_Knowledgebase link = new UW_Knowledgebase(linkURL, control, spiderLib);
+
+
+                    System.out.println("Scanning: "+linkURL.getURL());
+                    if (!linkURL.isMalformed() &&
+                            !linkURL.isMailTo() &&
+                            !linkURL.isInvalidResource() &&
+                            !linkURL.isExcludedSite() &&
+                            !linkURL.isExcludedURL()) {
+
+                        link.getURL().updateRedirection();
+                        link.getURL().standardizeURL();
+
+                        if (!link.isDuplicateLink()) {
+                            link.setURL(linkURL);
+                            link.setSeededLink(true);
+                            link.setLevel(1);  // level for all new links is 1
+
+                            if (!linkURL.isMalformed() &&
+                                    !linkURL.isMailTo() &&
+                                    !linkURL.isInvalidResource() &&
+                                    !linkURL.isExcludedSite() &&
+                                    !linkURL.isExcludedURL()) {
+                                link.getNewLinkID();
+                                addedLinks = processURL(link, null, false);
+
+                                System.out.print(addedLinks + " additional links found.\r\n");
+                                linkCount++;
+
+                                if (addedLinks >= 1) {
+                                    this.statusMonitor.incrementExploredLinkCount(1);
+                                    if (addedLinks > 1)
+                                        this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
+                                }
+                            } else {
+                                System.out.print("Excluded URL!  Skipping....\r\n");
+                            }
+                        } else {
+                            System.out.print("Duplicate URL!  Skipping....\r\n");
+                        }
+                    }
+                    this.statusMonitor.reportAliveStatus();
+                } // links loop
+
+            } catch (NullPointerException npe) {
+                System.out.print("doc body read error"+"\r\n");
+                System.out.print(npe.getMessage());
+                npe.printStackTrace();
+            } catch (Exception e) {
+                System.out.print("Generic Exception encountered while processing Seeding links.");
+                System.out.print(e.getMessage());
+                e.printStackTrace();
+            }
+
+            System.out.print("CLT Database seeded with "+linkCount+" unique links from file!\r\n");
+        } // doc !null
+
+        dBase.dbClose();
+    } // fileExplore
+
+
+
+    /**
+     * Searches the database of existing links and locates links that need to be crawled and processed
+     * based on the operation mode specified.  Two most commonly used modes HIGH_YIELD_MODE and
+     * UNEXPLORED_MODE.The mode variables are defined in the CrawlerControl class.
+     * @since version 1, modified 16-October-2-2019
+     * @param mode integer specifying operation mode. Valid options are: UPDATE_MODE, UNEXPLORED_MODE,
+     * EXPIRED_MODE, and HIGH_YIELD_MODE
+     */
+    private void crawlInformationLinks(int mode) {
+        int linkID,  count, queryCount=0, addedLinks;
+        int updateDB_Counter;
+        Statement st = null;
+        PreparedStatement pt;
+        ResultSet rs = null;
+        String prevRootURL;
+        crawlerURL url;
+
+        String UnexploredQuery = "select linkID, linkURL, level from KnowledgeBase " +
+                "where status = 30 ORDER BY RAND() LIMIT ?";
+
+        String ExpiredQuery = "select linkID, linkURL, level from KnowledgeBase " +
+                "where to_days(now())- to_days(discovered) > 30 ORDER BY RAND() LIMIT ?";
+
+        String HighYieldQuery = "select linkID, linkURL, level from KnowledgeBase "+
+                "where status = 30 and and mainURL in "+
+                "(select mainURL from KnowledgeBase where keywordCount > 30 and goLive is true) "+
+                "ORDER BY RAND() LIMIT ?";
+
+        String UpdateQuery = "select linkID, linkURL, level from KnowledgeBase " +
+                "where to_days(now())- to_days(discovered) > 30  and " +
+                "isRelevant is true ORDER BY RAND() LIMIT ?";
+
+        String ErrorCorrectQuery = "select linkID, linkURL, level from KnowledgeBase " +
+                "where status = 50 ORDER BY RAND() LIMIT ?";
+
+        String ErrorCorrectCountQuery = "select count(*) from KnowledgeBase " +
+                "where status = 50";
+
+        String UnexploredCountQuery = "select count(*) from KnowledgeBase " +
+                "where status = 30";
+
+        String ExpiredCountQuery = "select count(*) from KnowledgeBase " +
+                "where to_days(now()) - to_days(discovered) > 30";
+
+        String HighYieldCountQuery = "select count(linkID) from KnowledgeBase "+
+                "where status = 30 and and mainURL in "+
+                "(select mainURL from KnowledgeBase where keywordCount > 30)"; // was 25
+
+        String UpdateQueryCount = "select count(linkID) from KnowledgeBase " +
+                "where to_days(now())- to_days(discovered) > 30  and " +
+                "isRelevant is true";
+
+        dBase = new mysqlConnect();
+        dBase.dbConnect();
+        Connection connection = dBase.getConnection();
+        control.setErrorLogger(StartErrorLog());
+        control.setMySQLConnect(dBase);
+        spiderLib = new spiderData(control);
+        crawlerDB = new DB_Interface(control);
+
+        try {
+            switch (mode) {
+                case CrawlerControl.UPDATE_MODE:
+                    st = connection.createStatement();
+                    rs = st.executeQuery(UpdateQueryCount);
+                    rs.next();
+                    queryCount = rs.getInt(1);
+                    st.close();
+
+                    if (queryCount > 0) {
+                        pt = connection.prepareStatement(UpdateQuery);
+                        pt.setInt (1, control.getLINK_LIMIT());
+                        rs = pt.executeQuery();
+                    }// queryCount > 0
+                    break;
+                case CrawlerControl.UNEXPLORED_MODE:
+                    st = connection.createStatement();
+                    rs = st.executeQuery(UnexploredCountQuery);
+                    rs.next();
+                    queryCount = rs.getInt(1);
+                    st.close();
+
+                    if (queryCount > 0) {
+                        pt = connection.prepareStatement(UnexploredQuery);
+                        pt.setInt (1, control.getLINK_LIMIT());
+                        rs = pt.executeQuery();
+                    } // queryCount > 0
+                    break;
+                case CrawlerControl.EXPIRED_MODE:
+                    st = connection.createStatement();
+                    rs = st.executeQuery(ExpiredCountQuery);
+                    rs.next();
+                    queryCount = rs.getInt(1);
+                    st.close();
+
+                    if (queryCount > 0) {
+                        pt = connection.prepareStatement(ExpiredQuery);
+                        pt.setInt (1, control.getLINK_LIMIT());
+                        rs = pt.executeQuery();
+                    } // queryCount > 0
+                    break;
+                case  CrawlerControl.HIGH_YIELD_MODE:
+                    st = connection.createStatement();
+                    rs = st.executeQuery(HighYieldCountQuery);
+                    rs.next();
+                    queryCount = rs.getInt(1);
+                    st.close();
+
+                    if (queryCount > 0) {
+                        pt = connection.prepareStatement(HighYieldQuery);
+                        pt.setInt (1, control.getLINK_LIMIT());
+                        rs = pt.executeQuery();
+                    } // queryCount > 0
+                    break;
+                case CrawlerControl.ERROR_CORRECT_MODE:
+                    st = connection.createStatement();
+                    rs = st.executeQuery(ErrorCorrectCountQuery);
+                    rs.next();
+                    queryCount = rs.getInt(1);
+                    st.close();
+
+                    if (queryCount > 0) {
+                        pt = connection.prepareStatement(ErrorCorrectQuery);
+                        pt.setInt (1, control.getLINK_LIMIT());
+                        rs = pt.executeQuery();
+                    } // queryCount > 0
+                    break;
+                default:
+                    //System.out.println("---------Unrecognized Crawler Mode!!!-----------");
+                    this.statusMonitor.appendToErrorLog("---------Unrecognized Crawler Mode!!!-----------");
+            } // database exploration mode
+
+            this.statusMonitor.appendToProcessLog("Number of links in database to crawl: " + queryCount+"\n");
+            this.statusMonitor.appendToProcessLog("Maximum number of links this crawl: " + control.getLINK_LIMIT()+"\n");
+
+            if (queryCount > 0) {
+                count = 0;
+
+                prevRootURL = " ";
+
+                updateDB_Counter = 0;
+                while (rs.next() && count < control.getLINK_LIMIT()) { // iterate through the java resultset
+                    try {
+                        linkID = rs.getInt("linkID");
+                        this.statusMonitor.appendToProcessLog("processing: "+linkID+"\n");
+
+                        UW_Knowledgebase link = new UW_Knowledgebase(linkID, control, spiderLib);
+                        if (link.load()) { // link loaded successfully
+                            url = link.getURL();
+
+                            if (prevRootURL.compareTo(url.getRootURL()) == 0)
+                                control.CourtesyPause();
+                            prevRootURL = url.getRootURL();
+
+                            addedLinks = processURL(link, null, false);
+
+                            if (addedLinks >= 1) {
+                                this.statusMonitor.appendToProcessLog(addedLinks + " Links added\n");
+                                this.statusMonitor.incrementExploredLinkCount(1);
+                                if (addedLinks > 1)
+                                    this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
+                            } else {
+                                this.statusMonitor.reportAliveStatus();
+                            }
+
+                            if (addedLinks < 0)  // processURL returns -1 when it has found and deleted a excluded or malformed URL
+                                prevRootURL = " "; // when this occurs, no web connection has been made, and there is no need for a pause.
+
+                            System.gc(); // Hint to the VM to run garbage collection
+                            count++;
+
+                            updateDB_Counter++;
+                            if (updateDB_Counter >= 100) {
+                                spiderLib.updateLibary(statusMonitor);
+                                updateDB_Counter = 0;
+                            }
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Thread# "+this.threadID+" Exception trapped during processing. Continuing\n");
+                        System.out.println("Thread# "+this.threadID+" "+e.getMessage());
+                        e.printStackTrace();
+                        spiderLib.updateLibary(statusMonitor);
+                        prevRootURL = " ";
+                    }
+                } // rs.next()
+                st.close();
+            } else {
+                if (mode == CrawlerControl.UNEXPLORED_MODE)
+                    System.out.print("No unexplored links exist in database!+\r\n");
+                else
+                    System.out.print("No expired links exist in database!");
+
+                System.out.print("Please ensure system is working correctly. This condition\r\n");
+                System.out.print("should rarely, if ever, exist.\r\n");
+                System.out.print("Database update crawl halting!\r\n");
+            } // query returned results?
+        } catch (Exception e) {
+            System.out.print("ERROR during crawl Database unexplored URL query!"+"\r\n");
+            System.out.print("General Exception: " + e.getMessage()+"\r\n");
+
+
+            e.printStackTrace(System.out);
+
+            ErrorLog.WriteErrMsg(e, "N/A", 0, "CrawlInformationLinks (ERROR) Exception encountered during mysql query for",
+                    "links to explore / update!", true);
+        }
+
+        dBase.dbClose();
+    } // crawlInformationLinks
+
+
+
+    /**
+     *  Crawls the the UW_Knowledgebase link specified in the parameter list and stores all
+     *  keyword and sub-url links.
+     *
+     * @since  Version 1, modified: 24-November-2020
+     * @param link UW_Knowledgebase link to be explored.
+     * @param excelData optional excel data element containg admin supplied data to supplant the crawled link data.
+     * @param adminOveride Indicated if this link is being directly supplied by the admin for addition to the database.
+     *
+     * @// TODO: 10/31/19 Incorporate text extraction call/methods to extract synopsis of the link.
+     */
+    private int processURL(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride)
+    {
+        int matchKeywordCount=0, linkCount=0;
+        Document doc;
+        String pdfBody, linkTitle = "";
+        String category="undetermined", bodyText, synopsis="";
+        Elements doclinks = null;
+        List<String> pdfLinks = null;
+        FindKeywords finder;
+        FindExclusionKeywords excluder;
+        boolean junkLink = false, cannedSearch = false;
+        ObjectMapper mapper = new ObjectMapper();
+
+        if (excelData !=null)
+            adminOveride = true;
+
+        this.statusMonitor.appendToProcessLog("Processing: " + link.getURL().getURL()+"  linkID="+link.getLinkID()+"\n");
+
+        if (link.getURL().isMailTo() ||
+                link.getURL().getURL() == null ||
+                link.getURL().isCaptcha() ||
+                link.getURL().isInvalidResource() ||
+                link.getURL().isMalformed() ||
+                link.getURL().isExcludedSite() ||
+                link.getURL().isExcludedURL()) {
+            this.statusMonitor.appendToProcessLog("Deleting malformed, excluded, or invalid link!\n");
+            if (excelData != null) {
+                printToExcelLog("Malformed or admin excluded URL/Site link specified.\n");
+                printToExcelLog("Link not processed to maintain database integrity.\n");
+            }
+            if (link.getLinkID() > 0)
+                link.delete();
+            return -1;
+        }
+
+        /*
+         * see if the link's information is still up to date.  if so, halt processing of the link.
+         */
+        if (!adminOveride || excelData != null) {
+            if (link.isExpired())
+                return 0;
+        }
+
+        link.getURL().updateRedirection();
+        link.getURL().standardizeURL();
+
+        if (link.getURL().accessErrorEncountered()) {
+            if (excelData != null) {
+                printToExcelLog("| Server ACCESS Error encountered when crawling specified link!\r\n");
+
+                // Crawl of excel link failed, add generic keywords to xref entry in database
+                link.getKeywords().addKeyword(100); // URBAN FOREST
+                link.getKeywords().addKeyword(104); // COMMUNITY FORESTRY
+                link.getKeywords().addKeyword(200); // BENEFITS
+                link.getKeywords().addKeyword(9099); // Hardwood
+                link.getKeywords().addKeyword(9199); // Softwood
+                link.getKeywords().setExtendedMatch();
+                link.buildKeywordList();
+                link.DataArbitration(excelData, null); // infomap is null because of access error
+                link.setStatus(STATUS_EXPLORED_A);
+                link.setDiscovered();
+                link.updateLastExplored();
+                link.save(true);
+                return 0;
+            } else {
+                this.statusMonitor.appendToProcessLog("Error encountered when accessing URL!");
+                link.setStatus(STATUS_WEB_ERROR);
+                link.setDiscovered();
+                link.updateLastExplored();
+                link.save();
+                return 0;
+            }
+        } // accessError
+
+        if (link.getURL().isNotLocatable()) {
+            /*
+             * link is 404, so delete the link.
+             */
+            this.statusMonitor.appendToProcessLog("Network Error link not locatable/n");
+
+            if (link.getLinkID() > -1)
+                link.updateFailureStatus();
+
+            // if excel or admin overide, need to notify user that the URL was invalid
+            if (excelData != null) {
+                printToExcelLog("The URL: "+ link.getURL().getURL() + "is not valid");
+                printToExcelLog("Either the link URL is incorrect, or the server name is invalid!");
+                printToExcelLog("Link not stored to preserve database integrity!");
+            }
+
+            if (adminOveride) {
+                this.statusMonitor.appendToProcessLog("The URL: "+ link.getURL().getURL() + "is not valid/n");
+                this.statusMonitor.appendToProcessLog("Either the link URL is incorrect, or the server name is invalid!/n");
+                this.statusMonitor.appendToProcessLog("Link not stored to preserve database integrity!/n");
+            }
+            return 0;
+        } // url not locatable (404 error)
+
+        this.statusMonitor.appendToProcessLog("rootURL: " + link.getURL().getRootURL()+"\n");
+        this.statusMonitor.appendToProcessLog("mainURL: " + link.getURL().getMainURL()+"\n");
+
+
+        Robots botCheck = new Robots(link.getURL().getRootURL(), this.spiderLib,  this.control);
+        //botCheck.printDisallows();
+
+        // see if rootURL probe is allowed.  If so, add it to queue.
+        if (!botCheck.isOffLimits(link.getURL().getRootURL())) {
+            crawlerURL rootURL = new crawlerURL(link.getURL().getRootURL(), this.spiderLib, this.control);
+
+            if (!rootURL.getURL().equals(link.getURL().getURL())) { // make sure rootlink is not the same as the link being processed,
+                UW_Knowledgebase rootLink = new UW_Knowledgebase(rootURL, this.control, this.spiderLib);
+                if (!rootLink.isDuplicateLink()) {
+                    rootLink.setDiscovered();
+                    rootLink.setStatus(STATUS_UNEXPLORED);
+                    rootLink.setLevel(1); // set level to 1 for root link
+                    rootLink.getNewLinkID();
+                    rootLink.save();
+
+                    if (link.getLinkID() > 1 && rootLink.getLinkID() > 1)  // both links have valid ID's
+                        crawlerDB.storeReferrerLink(link.getURL().getMainURL(), rootLink.getLinkID());
+                }
+            }
+        } // rootURL okay to probe
+
+
+        if (excelData == null) {
+            if (botCheck.isOffLimits(link.getURL().getURL())) { // not permitted to crawl this URL
+                System.out.println("Link listed as off limits in robots.txt!");
+                return 0;
+            }
+        }
+
+        /*
+         * Intercept links to web documents, download and index them to the link
+         * in the database. if the URL host reports 301: moved permanently error or
+         * a 303 redirection request.  Don't use the resource interceptor. let the
+         * resource fall through and let the chromium browser attempt to handle the
+         * resource
+         */
+        if (link.getURL().isResource() &&
+                !(link.getURL().getURLStatusCode() == 301 ||
+                        link.getURL().getURLStatusCode() == 303)) {
+            this.statusMonitor.appendToProcessLog("Starting resource interceptor...\n");
+            if (!resourceInterceptor(link, excelData, adminOveride)) {
+                this.statusMonitor.appendToErrorLog("Error encountered in resourceInterceptor!\n");
+                this.statusMonitor.appendToErrorLog("Processing continuing...\n");
+
+                if (excelData != null) {
+                    printToExcelLog("| Resource Interceptor failure during download and parse of web resource.\r\n");
+                    printToExcelLog("| Over-riding Error Condition. Storing Admin supplied data...\r\n");
+
+                    link.getKeywords().addKeyword(100); // URBAN FOREST
+                    link.getKeywords().addKeyword(104); // COMMUNITY FORESTRY
+                    link.getKeywords().addKeyword(200); // BENEFITS
+                    link.getKeywords().addSpecies(9099); // Hardwood
+                    link.getKeywords().addSpecies(9199); // Softwood
+                    link.getKeywords().setExtendedMatch();
+                    link.buildKeywordList();
+                    link.updateLastExplored();
+                    link.DataArbitration(excelData, null);
+                    link.setStatus(control.STATUS_EXPLORED_A);
+                    link.setGoLive(true);
+                    link.setLevel(1);
+                    link.save();
+                    return 1;
+                } else { // Excel data upload
+                    link.updateFailureStatus();
+                }
+                return 0;
+            }
+            return 1;  // Resource file is a terminate, so no further links were added.
+        } // trap pdf and other content files of interest
+
+
+        try {
+            doc = null;
+            pdfBody = null;
+            boolean chromeOnly = false;
+            if (adminOveride ||
+                    link.getURL().getURLStatusCode() == 301 ||
+                    link.getURL().getURLStatusCode() == 303)
+                chromeOnly = true;
+            ScraperControl scraper = new ScraperControl(link, adminOveride);
+            if (scraper.isErrorCondition())
+                throw new URL_ProcessException("Scraper Control failed to connect and download link!");
+
+            if (scraper.isChromeDownload())
+                pdfBody = scraper.getpdfDoc();
+            else
+                doc = scraper.gethttpDoc();
+
+            if (doc == null && pdfBody == null)
+                throw new URL_ProcessException("Scraper Control returned null documents, download failure!");
+
+            if (doc != null) {
+                doclinks = doc.select("a[href]");
+                //link.setLinkTitle(doc.title());
+                linkTitle = doc.title();
+                bodyText =  doc.body().text();
+            } else {
+                /* Note, title is not available here unless we make a call to Aylien to
+                   extract the title.  This is not worthwhile, till we know that the link
+                   actually has urban wood info and is relevant.
+                */
+                pdfLinks = extractLinks(pdfBody);
+                bodyText  = pdfBody;
+            }
+
+            excluder = new FindExclusionKeywords(bodyText, spiderLib);
+            junkLink = excluder.find();
+
+            // see if the link is a permanent search / canned results/search page
+            if (linkTitle.toLowerCase().contains(" search") ||
+                    linkTitle.toLowerCase().contains("search results") ||
+                    linkTitle.equalsIgnoreCase("search") ||
+                    link.getURL().getURL().toLowerCase().contains("dosearch"))
+                cannedSearch = true;
+
+            if (adminOveride) {// for admin supplied links all links are assumed good...
+                junkLink = false;
+                cannedSearch = false;
+            }
+
+            if (junkLink) {
+                link.setStatus(control.STATUS_EXPLORED_J);
+                link.updateLastExplored();
+                link.save();
+                return(1);
+            }
+
+            finder = new FindKeywords(bodyText, spiderLib, link.getKeywords());
+            matchKeywordCount = finder.find();
+
+            System.out.println("Keyword count "+link.getKeywords().getKeywordCount());
+            System.out.println("Species count "+link.getKeywords().getSpeciesCount());
+
+            if (excelData != null) {
+                finder.setSearchText(excelData.getKeywords());
+                matchKeywordCount = finder.find2();
+            }
+
+            if (adminOveride && matchKeywordCount == 0) {
+                matchKeywordCount = 5;
+                link.getKeywords().addKeyword(100);     // urban forest
+                link.getKeywords().addKeyword(110);     // urban tree
+                link.getKeywords().addKeyword(210);     // ecosystem services
+                link.getKeywords().addSpecies(9099); // Hardwood
+                link.getKeywords().addSpecies(9199); // Softwood
+                link.getKeywords().setExtendedMatch();
+            }
+            this.statusMonitor.appendToProcessLog("keyword Count: "+ matchKeywordCount + "\n");
+
+            if (matchKeywordCount > 0)
+                link.buildKeywordList();
+
+            if (matchKeywordCount >= 4  && !cannedSearch) {
+                //synopsis = TextAnalyzer.extractSummaryFromText(bodyText, link.getLinkTitle());
+
+                SynopsisExtraction extractor = new SynopsisExtraction(control, 20);
+                extractor.process(bodyText);
+                synopsis = extractor.getSynopsis();
+
+                control.getMonitor().appendToProcessLog("SynopsisExtraction:");
+                control.getMonitor().appendToProcessLog(synopsis);
+
+                synopsis = synopsis.substring(0, Math.min(1024, synopsis.length()));
+                link.setStatus(control.STATUS_EXPLORED_A);
+            } else if (matchKeywordCount > 0) {
+                link.setStatus(control.STATUS_EXPLORED_A);
+            } else { // no keywords found
+                link.setStatus(control.STATUS_EXPLORED_F);
+            }
+
+            if (link.getStatus() == control.STATUS_EXPLORED_A && matchKeywordCount >= 4) {
+                link.setLinkTitle(linkTitle);
+                link.setSynopsis(synopsis);
+                if (bodyText != null) {
+                    ClassifyService cs = new ClassifyService();
+                    Response response = new Response();
+                    try {
+                        response = cs.predict(bodyText);
+                    } catch (Exception e){
+                        this.statusMonitor.appendToProcessLog("Error occured while calling predict API:\n");
+                        this.statusMonitor.appendToProcessLog(e.getMessage() + "\n");
+                    }
+                    ArrayList<Prediction> predictions = response.getCategories();
+                    ArrayList<String> mostProbableClasses = Util.getMostProbableClasses(predictions);
+                    if (mostProbableClasses.size() > 0) {
+                        link.setCategory(mostProbableClasses.get(0));
+                        JSONObject metadata = new JSONObject();
+                        JSONArray savePredictions = new JSONArray();
+                        for (Prediction p: predictions) {
+                            savePredictions.add(p);
+                        }
+                        metadata.put("predictions", savePredictions);
+                        link.setMetadata(metadata);
+                        if (mostProbableClasses.size() == 2) {
+                            link.setSecondaryCategory(mostProbableClasses.get(1));
+                        }
+                    }
+                } else {
+                    link.setCategory(category);
+                }
+
+                statusMonitor.appendToProcessLog("Predicted resource category:"+link.getCategory()+"\n");
+                if (excelData != null)
+                    printToExcelLog("| Crawler determined category: "+link.getCategory()+"\r\n");
+            } else {
+                link.setCategory(category);
+            }
+
+
+            link.updateLastExplored();
+            link.save(adminOveride); // keyword storage is handled by the save operation in the UW_Knowledgebase class
+
+        } catch (URL_ProcessException | NullPointerException E) {
+            this.statusMonitor.appendToErrorLog("ScraperControl failed to download: " + link.getURL().getURL() + "\n");
+
+            System.out.println(E.getMessage());
+            //E.printStackTrace();
+
+            ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
+                    "ProcessURL (Warning) Exception encountered retrieving web document.",
+                    "Scraper control failed to download, multiple failures for path.", false);
+
+            if (excelData != null) {
+                printToExcelLog("Error: Exception encountered retrieving web document. Document not stored!");
+                link.DataArbitration(excelData, null);
+                link.setStatus(control.STATUS_EXPLORED_A);
+            } else {
+                link.setStatus(control.STATUS_WEB_ERROR);
+            }
+            link.updateLastExplored();
+            link.save(adminOveride);
+
+            return 0;
+        }
+
+        try {
+
+            if (matchKeywordCount < 1 && link.getLevel() >= control.getNO_KEYWORD_SEARCH_DEPTH())
+                return 1; // we have reached max traverse depth for links that have no relevant keywords
+
+            /*
+             * Convert the JSoup Element list to a proper String ArrayList -- the same storage container
+             * as used for links discovered in the chrome pdf file. Allows use of same code to process
+             * the list of links, below.
+             */
+            if (doclinks != null) {
+                String tempLink;
+                pdfLinks = new ArrayList<String>();
+                for (Element dlink : doclinks) {
+                    tempLink = dlink.attr("abs:href");
+                    if (tempLink.length() > 8) // exclude too short, erroroneous links
+                        pdfLinks.add(tempLink);
+                }
+            }
+
+            /*
+             *  examine any links found at the current URL
+             */
+            if (pdfLinks == null)  // no additional links to examine
+                return(1);
+
+            for (String dlink : pdfLinks) {
+                crawlerURL subLinkURL = new crawlerURL(dlink, spiderLib, control);
+                UW_Knowledgebase subLink = new UW_Knowledgebase(subLinkURL, control, spiderLib);
+                excluder = new FindExclusionKeywords(subLink.getURL().getURL(), spiderLib);
+
+                this.statusMonitor.appendToProcessLog("<<"+subLink.getURL().getURL()+">>\n");
+
+                if (!subLink.getURL().isMalformed() &&
+                        !excluder.find() &&
+                        !subLink.getURL().isMailTo() &&
+                        !botCheck.isOffLimits(subLink.getURL().getURL()) &&
+                        !subLink.getURL().isExcludedSite() &&
+                        !subLink.getURL().isExcludedURL() &&
+                        !subLink.getURL().isInvalidResource() &&
+                        !subLink.getURL().isCaptcha())
+                {
+                    if (!subLink.isDuplicateLink()) {
+                        if (subLink.getURL().isResource()) {     // PDF or other information resource
+                            control.CourtesyPause();
+                            if (!resourceInterceptor(subLink, excelData, adminOveride)) {
+                                //System.out.print("Error handling resource at: " + linkURL+"\r\n");
+                                this.statusMonitor.appendToProcessLog("Error handling resource at: " + subLink.getURL().getURL() + "\n");
+                                ErrorLog.WriteErrMsg(null, subLink.getURL().getURL(), subLink.getLinkID(),
+                                        "ProcessURL (Error) Problems encountered handling resource at URL!", "", true);
+                            } else {
+                                linkCount++;
+                            }
+                        } else {  // Standard web page link
+                            //this.statusMonitor.appendToProcessLog(" * a: <" + subLink.getURL().getURL() + "> \n");
+                            //isRelevant is set to false as they are unexplored child links
+                            subLink.setDiscovered();
+                            subLink.setStatus(control.STATUS_UNEXPLORED);
+                            subLink.getNewLinkID();
+                            if (subLink.getURL().getURL().equals(link.getURL().getURL()))
+                                subLink.setLevel(link.getLevel());
+                            else
+                                subLink.setLevel(link.getLevel() + 1);
+                            subLink.save();
+                            if (subLink.isValidLink())
+                                crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID()); // source, Destination
+                            linkCount++;
+                        } // Internal/External referenced link
+                    } else { // duplicate link
+                        /*
+                         * If the link the page is pointing to is already in the database, then we need to store a
+                         * reference to the link to show that an additional page/site is referencing the link.
+                         */
+                        subLink.findLinkID();
+                        if (subLink.getLinkID() >= 100)
+                            crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID());
+                    }
+                } // malformed & Valid URL test
+                this.statusMonitor.reportAliveStatus();
+            } // link
+        } catch ( NullPointerException E) {
+            this.statusMonitor.appendToProcessLog(E.getMessage()+"\n");
+            E.printStackTrace();
+        }catch (Exception e) {
+            this.statusMonitor.appendToProcessLog(e.getMessage()+"\n");
+            e.printStackTrace();
+        }
+
+        return linkCount;
+    } // process method
+
+
+    /**
+     * Searches the resourceText passed in for http and https links. Builds a list from the links discovered
+     * and returns them
+     *
+     * @since 21-December-2018
+     *
+     * @param resourceText
+     * @return String list of links
+     */
+    private List extractLinks(String resourceText) {
+        int pos, tail=-1, head;
+        boolean done;
+        List<String> pdfLinks = new ArrayList<String>();
+        String link;
+
+        try {
+            head = resourceText.indexOf("http:"); // Extract the http links
+            while (head >= 0) {
+                pos = head + 8;
+                done = false;
+                while(!done) {
+                    char c = resourceText.charAt(pos);
+                    if (c <= 32 || c >= 123 || c == 41 || c == 93 || c == 34 || c == 39) {
+                        tail = pos;
+                        done = true;
+                    }
+                    pos++;
+
+                    if (!done && pos >= resourceText.length()) {
+                        done = true;
+                        tail = pos;
+                    }
+                } // !done
+
+                link = resourceText.substring(head, tail);
+
+                //System.out.println("http EXtract\n"+"<<"+link+">>\n");
+
+                if (link.length() > 10) // exclude short, erroneous links
+                    pdfLinks.add(link);
+
+                head = resourceText.indexOf("http:", tail);
+            } // while
+
+
+            head = resourceText.indexOf("https:"); // extract the https links
+            while (head >= 0) {
+                pos = head + 9;
+                done = false;
+                while(!done) {
+                    char c = resourceText.charAt(pos);
+                    if (c <= 32 || c >= 123 || c == 41 || c == 93 || c == 34 || c == 39) {
+                        tail = pos;
+                        done = true;
+                    }
+                    pos++;
+
+                    if (!done && pos >= resourceText.length()) {
+                        done = true;
+                        tail = pos;
+                    }
+                } // !done
+
+                link = resourceText.substring(head, tail);
+
+                //System.out.println("https EXtract\n"+"<<"+link+">>\n");
+
+                if (link.length() > 10) // exclude short, erroneous links
+                    pdfLinks.add(link);
+
+                head = resourceText.indexOf("https:", tail);
+            } // while
+        } catch (Exception E) {
+            this.statusMonitor.appendToProcessLog("ERROR: Exception thrown while extracting "+
+                    " links from pdf conversion, via chromium of web page");
+            this.statusMonitor.appendToProcessLog(E.getMessage());
+            this.statusMonitor.appendToErrorLog("ERROR: Exception thrown while extracting "+
+                    " links from pdf conversion, via chromium of web page");
+            this.statusMonitor.appendToErrorLog(E.getMessage());
+            // exception not regarded as serious, returns all links discovered up until
+            // the exception was thrown.
+        }
+
+        return pdfLinks;
+    } // extractLinks
+
+
+/*
+    private String truncateString(String source, int length) {
+        String temp;
+
+        if (source != null) // trap null strings
+            temp = source.substring(0, Integer.min(length, source.length()));
+        else
+            temp = null;
+
+        return temp;
+    }
+
+
+    private String trim(String s, int width) {
+        if (s.length() > width)
+            return s.substring(0, width-1) + ".";
+        else
+            return s;
+    }
+*/
+
+
+    /*
+     *    method: arbitrateStatus
+     *  modified: 26-July-2016
+     *   purpose: Examines the stored status value and the default input status value and
+     *            decides what the actual status value should be.  Simple routine to avoid
+     *            overwriting valid data.
+     * arguments: (int) newStatus: potential new link status value
+     *            (int) storedStatus: The current status value stored in the CLT_KB database
+     *                                for the link in question.
+     *   returns: (int) arbitrated status-value.
+
+    private int arbitrateStatus(int newStatus, int storedStatus) {
+        int status = 0;
+
+        switch(storedStatus) {
+
+            case control.STATUS_UNEXPLORED: // if previously un-explored default to newStatus
+                status = newStatus;
+                break;
+
+
+            case STATUS_EXPLORED_F:
+            case STATUS_EXPLORED_A:
+            case STATUS_INCOMPLETE:
+            case STATUS_DISALLOWED:
+            case STATUS_WEB_ERROR:
+                if (newStatus == STATUS_UNEXPLORED)
+                    status = storedStatus;
+                else
+                    status = newStatus;
+        } // status switch
+        return status;
+    } // arbitrateStatus
+  */
+
+
+    /**
+     * Download Web Resource and Data Files
+     * <p>
+     *    Connects to the website using the httpURLConnection class and downloads the file at the URL.
+     * </p>
+     * @since Version 1 5-February-2018
+     * @return boolean true upon success, false upon failure/error
+     */
+    private boolean ResourceDownloader(String strURL, String path)
+    {
+        InputStream input = null;
+        OutputStream output = null;
+        HttpURLConnection connection = null;
+
+        try {
+            if (!Files.exists(Paths.get("Download")))
+                Files.createDirectory(Paths.get("Download"));
+
+            URL url = new URL(strURL);
+
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(5000); //set timeout to 5 seconds
+            connection.setInstanceFollowRedirects(true);
+            connection.connect();
+
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                this.statusMonitor.appendToProcessLog("Server returned HTTP " + connection.getResponseCode()
+                        + " " + connection.getResponseMessage() +"\n");
+                return false;
+            }
+
+            input = connection.getInputStream();
+            output = new FileOutputStream(path);
+
+            byte data[] = new byte[4096];
+            int count;
+            while ((count = input.read(data)) != -1) {
+                output.write(data, 0, count);
+            }
+        } catch (java.net.SocketTimeoutException e) {
+            this.statusMonitor.appendToProcessLog("Connection timeout error: "+e.toString()+"\n");
+            ErrorLog.WriteErrMsg(e, strURL, 0, "ResourceDownloader (ERROR) Connection timeout while",
+                    "attempting to download resource file!", true);
+
+            return false;
+        } catch (Exception e) {
+            System.out.print("Download error: "+e.toString()+"\r\n");
+            this.statusMonitor.appendToProcessLog("Download error: "+e.toString()+"\n");
+            ErrorLog.WriteErrMsg(null, strURL, 0, "ResourceDownloader (ERROR) Download error encountered while" +
+                    "attempting to download resource file!","", true);
+
+            return false;
+        } finally {
+            try {
+                if (output != null)
+                    output.close();
+                if (input != null)
+                    input.close();
+            } catch (IOException ignored) {
+            }
+
+            if (connection != null)
+                connection.disconnect();
+        }
+
+        return true;
+    } // ResourceDownloader
+
+
+    /**
+     *  Processes web resources when found and determines if they are related to the
+     *  subject areas of Urban wood or Urban Forestry.  Note, this version  deletes
+     *  the downloaded PDF regardless of whether keywords are found or not.  This
+     *  prevents the crawler from running the UMN VM out of disk.
+     * @// TODO: 04/24/20 Removed echo of infomap data to stdout once proper grobid operation confirmed.
+     *
+     * @since Version 1. 22-October-2019
+     * @param  link (UW_Knowledegbase)
+     * @param excelData (ExcelImport)
+     * @param adminOveride (boolean)
+     * @return  boolean true if resource downloaded and processed successfully, false if any operation failed
+     */
+    boolean resourceInterceptor(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride) {
+        FindKeywords finder;
+        String category = "undetermined";
+        boolean junk =false, isRelevant=false;
+        TikaParse tikaparser;
+        String resourceText = "";
+        Keywords keywords = link.getKeywords();
+        Map<String, String> infoMap = new HashMap<String, String>();
+
+        if (link.getLinkID() == -1)
+            link.getNewLinkID();
+
+        String fileTitle = link.getURL().getURL().substring(link.getURL().getURL().lastIndexOf("/") + 1 );
+        fileTitle = link.getURL().stripWebArgs(fileTitle);
+        String filePath = "Download/"+fileTitle;
+
+        this.statusMonitor.appendToProcessLog("Downloading: "+ link.getURL().getURL() +"\n");
+        this.statusMonitor.appendToProcessLog("         to: "+ filePath +"\n");
+
+
+        if (link.isExistingLink() && link.getLastExplored()!=null && excelData == null) {
+            if (ResourceDownloader(link.getURL().getURL(), filePath)) {
+                /*
+                 * If the resource still exists under the same name, it likely has
+                 * not been changed, therefore update the explore date of the resource
+                 * and return.
+                 * However, if excelData is set, then the user is wanting to update an
+                 * existing record in the database, with user-supplied info.
+                 */
+                link.updateLastExplored();
+                link.save();
+
+                return true;
+            } else { // resource Download failed
+                this.statusMonitor.appendToProcessLog("Failure to download resource file at: "+link.getURL().getURL());
+                control.removeResourceFile(filePath);
+                return false;
+            }
+        }  // Existing link and ! ExcelData
+
+
+        /*
+         * Excel Data is true and/or link never explored
+         */
+        if (ResourceDownloader(link.getURL().getURL(), filePath)) {
+            try {
+                tikaparser = new TikaParse();
+                resourceText = tikaparser.parseStream(filePath);
+
+                if (!adminOveride) {
+                    FindExclusionKeywords excluder = new FindExclusionKeywords(resourceText, spiderLib);
+                    junk = excluder.find();
+                }
+            } catch (NoSuchMethodError E) {
+                ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
+                        "ResourceInterceptor (FATAL Error): TikaParse reports NoSuchMethodError!",
+                        "Error terminated processing of Resource!", true);
+                this.statusMonitor.appendToProcessLog("ResourceInterceptor TikaParse failure: NoSuchMethodError\n");
+                this.statusMonitor.appendToProcessLog("   was processing URL: "+link.getURL().getURL()+"\n");
+                this.statusMonitor.appendToProcessLog(E.getMessage());
+                resourceText = "";
+            } catch (Exception E) {
+                ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
+                        "ResourceInterceptor (FATAL Error): TikaParse failure for specified URL and linkID",
+                        "Error terminated processing of Resource!", true);
+                this.statusMonitor.appendToProcessLog("ResourceInterceptor TikaParse failure for specified URL and linkID\n");
+                this.statusMonitor.appendToProcessLog("   was processing URL: "+link.getURL().getURL()+"\n");
+                this.statusMonitor.appendToProcessLog(E.getMessage());
+                resourceText = "";
+            }
+        } else { // resource download failed
+            this.statusMonitor.appendToProcessLog("Failure to download resource file at: "+link.getURL().getURL());
+            return false;
+        }
+
+
+        /*
+         * if not an admin supplied link, and junk or exclusionary keywords found,
+         * store the link and its status in the database
+         */
+        if (!adminOveride && excelData == null && junk==true) {
+            link.setStatus(control.STATUS_EXPLORED_J);
+            link.updateLastExplored();
+            link.save();
+            control.removeResourceFile(filePath);
+            return true;
+        }
+
+        finder = new FindKeywords(resourceText, spiderLib, link.getKeywords());
+        int matchKeywordCount = finder.find();
+
+        if (excelData != null) { // Search Admin supplied fields for addition keywords
+            finder.setSearchText(excelData.getKeywords());
+            matchKeywordCount = finder.find2();
+        }
+
+        if (adminOveride == true || excelData != null) {
+            link.setGoLive(true);
+            if (matchKeywordCount == 0) {
+                matchKeywordCount = 5;
+                keywords.addKeyword(100);     // urban forest
+                keywords.addKeyword(110);     // urban tree
+                keywords.addKeyword(210);     // ecosystem services
+                keywords.addSpecies(9099); // Hardwood
+                keywords.addSpecies(9199); // Softwood
+                keywords.setExtendedMatch();
+            }
+        } // excel upload additional search of admin supplied keyword set
+
+
+        if (matchKeywordCount > 0) {
+            link.buildKeywordList();
+            link.setStatus(control.STATUS_EXPLORED_A);
+            if (matchKeywordCount >= 4 && link.getKeywords().isExtendedMatch()) {
+                statusMonitor.appendToProcessLog("---> Keyword matches: " + matchKeywordCount + "\n");
+
+
+                ClassifyService cs = new ClassifyService();
+                Response response = new Response();
+                try {
+                    response = cs.predict(resourceText);
+                } catch (Exception e){
+                    this.statusMonitor.appendToProcessLog("Error occured while calling predict API:\n");
+                    this.statusMonitor.appendToProcessLog(e.getMessage() + "\n");
+                }
+                ArrayList<Prediction> predictions = response.getCategories();
+                ArrayList<String> mostProbableClasses = Util.getMostProbableClasses(predictions);
+                if (mostProbableClasses.size() > 0) {
+                    link.setCategory(mostProbableClasses.get(0));
+                    JSONObject metadata = new JSONObject();
+                    JSONArray savePredictions = new JSONArray();
+                    for (Prediction p: predictions) {
+                        savePredictions.add(p);
+                    }
+                    metadata.put("predictions", savePredictions);
+                    link.setMetadata(metadata);
+                    if (mostProbableClasses.size() == 2) {
+                        link.setSecondaryCategory(mostProbableClasses.get(1));
+                    }
+                }
+
+                infoMap = extractInfo(filePath); // could resourceText be used here instead and
+                // avoid the file reference?
+                /*
+                 * Echo the text fields reported by grobid to stdout.
+                 * Remove when operation of grobid is confirmed.
+                 */
+                if (infoMap != null) {
+                    if (infoMap.containsKey("Title"))
+                        System.out.println("GROBID: Title = " + infoMap.get("Title"));
+                    if (infoMap.containsKey("Abstract"))
+                        System.out.println("GROBID: Abstract " + infoMap.get("Abstract"));
+                    if (infoMap.containsKey("Keywords"))
+                        System.out.println("GROBID: Keywords = " + infoMap.get("Keywords"));
+                    if (infoMap.containsKey("Authors"))
+                        System.out.println("GROBID: Authors = " + infoMap.get("Authors"));
+                }
+
+            }
+        } else {
+            link.setStatus(control.STATUS_EXPLORED_F);
+            link.setCategory(category);
+        }
+
+        link.updateLastExplored();
+        link.DataArbitration(excelData, infoMap);
+        link.save(adminOveride);
+
+        /*
+         * Store the downloaded document in the Downloads Table. Note, the document is added to the
+         * Downloads table if it contains keywords.
+         */
+        try {
+            Connection connection = control.getMySQLConnect().getConnection();
+            String UploadDocument = "insert into Downloads (linkID, filename, document) values (?, ?, ?)";
+            PreparedStatement ps =  connection.prepareStatement(UploadDocument);
+            ps.setInt(1, link.getLinkID());
+            ps.setString(2, filePath);
+            ps.setString(3, resourceText);
+            ps.executeUpdate();
+            ps.close();
+
+            statusMonitor.appendToProcessLog("File: "+filePath+" Stored in UrbanWoodDN.Downloads\n");
+
+        } catch (Exception e) {
+            statusMonitor.appendToProcessLog(e.getMessage());
+            e.printStackTrace();
+        }
+
+        if (excelData != null) {
+            printToExcelLog("| Keywords found:" + matchKeywordCount + "\r\n");
+            printToExcelLog("| Crawler determined Category: " + link.getCategory() + "\r\n");
+            if (link.getLinkID() > 100)
+                printToExcelLog("| Database Record ID:"+link.getLinkID()+"\r\n");
+        }
+
+        statusMonitor.appendToProcessLog("---> Predicted category: "+ link.getCategory()+"\n");
+
+        if (adminOveride || matchKeywordCount > 0 || link.getLevel() + 1 < control.MAX_TRAVERSE_DEPTH) {
+            /*
+             *  Search the text for web links and store them if any are found.
+             */
+
+            List<String> Links = extractLinks(resourceText);
+            for (String pdfLink : Links) {
+                FindExclusionKeywords excluder = new FindExclusionKeywords(pdfLink, spiderLib);
+                if (!excluder.find()) { // see if the URL contains junk keywords
+                    crawlerURL linkURL = new crawlerURL(pdfLink, spiderLib, control);
+                    UW_Knowledgebase subLink = new UW_Knowledgebase(linkURL, control, spiderLib );
+
+                    if (!linkURL.isMalformed() &&
+                            !linkURL.isMailTo() &&
+                            !subLink.isDuplicateLink(linkURL.getURL()) &&
+                            !linkURL.isExcludedSite() &&
+                            !linkURL.isExcludedURL() &&
+                            !linkURL.isInvalidResource() &&
+                            !linkURL.isCaptcha())
+                    {
+                        /*
+                         * Valid new link found
+                         */
+                        subLink.getNewLinkID();
+                        this.statusMonitor.appendToProcessLog(" * a: <" +  linkURL.getURL() +"> \n");
+                        subLink.setDiscovered();
+                        subLink.setLevel(link.getLevel()+1);
+
+                        if (linkURL.isResource()) {     // PDF or other information resource
+                            control.CourtesyPause();
+                            resourceInterceptor(subLink, null, false);
+                        } else {                       // Standard web page link
+                            subLink.setStatus(control.STATUS_UNEXPLORED);
+                            subLink.save();
+                        } // link type
+
+                        crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID());
+                    }
+                } // URL contained no Junk Keywords
+
+                this.statusMonitor.reportAliveStatus();
+
+            } // pdfLinks iterator
+        } // keywords found, or if no keywords found, max traverse level not reached
+
+        // no longer need the resource file
+        control.removeResourceFile(filePath);
+
+        return true; // No Error condition
+    } // ResourceInterceptor
+
+
+    private ErrorLogger StartErrorLog() {
+        ErrorLog = new ErrorLogger(this.dataInjector, this.statusMonitor);
+        return ErrorLog;
+    }
+
+
+    private void printToExcelLog(String text) {
+        if (excelOutput != null) {
+            try {
+                excelOutput.print(text);
+            } catch (Exception e) {
+                System.out.print("IO Exception thrown on Excel upload log!\r\n");
+                System.out.print(e.getMessage() + "\r\n");
+                e.printStackTrace();
+            }
+        }
+    } // printToExcelLog
+
+
+    private static Map<String, String> extractInfo(String fileName) {
+        final BodyContentHandler handler = new BodyContentHandler(-1);
+        System.out.println("Connecting to grobid....");
+        return new GrobidRESTParser().parse(new File(fileName).getAbsolutePath(), handler, new Metadata(), new ParseContext());
+    }
+} // Spider
