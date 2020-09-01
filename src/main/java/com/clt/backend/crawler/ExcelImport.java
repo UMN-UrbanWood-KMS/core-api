@@ -28,9 +28,9 @@ public class ExcelImport {
     
     Iterator<Row> iterator;
     FileInputStream excelFile;
-    CrawlerErrorLogger ErrorLog;
+    ErrorLogger ErrorLog;
     
-    public ExcelImport(String ImportPath,  CrawlerErrorLogger errLog) {
+    public ExcelImport(String ImportPath,  ErrorLogger errLog) {
         this.ErrorLog = errLog;
         
         try {
