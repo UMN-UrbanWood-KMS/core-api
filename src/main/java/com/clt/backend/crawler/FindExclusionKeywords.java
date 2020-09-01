@@ -22,22 +22,11 @@ public class FindExclusionKeywords
     } //FindExclusionKeywords constructor
 
 
-    public FindExclusionKeywords() {
-	this.Text = null;
-        this.exclusionLib = null;
-    } //FindExclusionKeywords empty constructor
-
-   
     public void setText(String text) {
 	this.Text = text.toUpperCase();
     }
 
-    
-    public void setExclusionLibrary(spiderData searchLib) {
-        this.exclusionLib = searchLib;
-    }// setKeywords
-    
-    
+
     /*
      *   method: find
      *   author: Ed Thomas
