@@ -1,7 +1,7 @@
 package com.clt.backend.ClassifyService;
 //package umn.edu.urbandb.ClassifyService;
 
-import umn.edu.urbandb.ClassifyService.Predict.Prediction;
+import com.clt.backend.ClassifyService.Predict.Prediction;
 
 import java.util.ArrayList;
 

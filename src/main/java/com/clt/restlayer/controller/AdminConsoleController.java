@@ -1,7 +1,7 @@
 package com.clt.restlayer.controller;
 
 //import com.clt.restlayer.dao.ExcludedUrlRepository;
-import com.clt.backend.crawler.CrawlerDB_Interface;
+import com.clt.backend.crawler.DB_Interface;
 import com.clt.backend.crawler.CrawlerThreadManager;
 import com.clt.backend.crawler.HibernateDataInjector;
 import com.clt.backend.crawler.mysqlConnect;
@@ -70,7 +70,7 @@ public class AdminConsoleController {
     mysqlConnect dBase = new mysqlConnect();
     Connection connection = dBase.dbConnect();
 
-    CrawlerDB_Interface crawlerDB = new CrawlerDB_Interface(dBase, connection, null);
+    DB_Interface crawlerDB = new DB_Interface(dBase, connection, null);
 
     //get all papers that are
     @GetMapping(path = "/info")
