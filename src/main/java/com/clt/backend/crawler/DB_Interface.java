@@ -21,7 +21,7 @@ public class DB_Interface {
 
     private static final int MIN_STATUS_FAIL_CHECK_DAYS = 3;  // Indicates the
     // minimum number of days between status check/updates for
-    // links that have become not-accessable.
+    // links that have become not-accessible.
     /*
      *  The status codes used to indicate failure of a link are based on even 100's.
      *  The failure code is added to the  original status code and saved to the
