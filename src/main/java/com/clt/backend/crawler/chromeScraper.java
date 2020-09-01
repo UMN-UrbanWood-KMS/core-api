@@ -1,7 +1,13 @@
 package com.clt.backend.crawler;
+//package umn.edu.urbandb.crawler;
+
+import java.io.IOException;
+import java.io.File;
+import java.util.Random;
+
 
 /**
- * modified: 20-Dec-2018
+ * modified: 20-Dec-2019
  *
  * this version now returns a string document containing the webpage text.  Where the
  * webpage was downloaded using headless chrome and saved as a pdf file.  the string
@@ -9,38 +15,17 @@ package com.clt.backend.crawler;
  * by the the main CLT_Spider class.
  */
 
-import java.awt.*;
-import java.io.IOException;
-import java.io.File;
-import java.lang.ProcessBuilder.*;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-
-
 public class chromeScraper extends Thread{
     private boolean contentLoaded;
-    //private Document chromeDoc;
     private boolean errorCondition;
-    String ErrorMessage;
-    spiderURL URL;
-    int LinkID;
-    String pdfText;
-    Process p = null;
+    private String ErrorMessage;
+    private UW_Knowledgebase link;
+    private String pdfText;
+    private Process p = null;
 
-    chromeScraper(spiderURL url, int linkID) {
-        //this.chromeDoc = null;
+    chromeScraper(UW_Knowledgebase link) {
         this.pdfText = null;
-        this.LinkID = linkID;
-        this.URL = url;
-        this.contentLoaded = false;
-        this.errorCondition = false;
-    }
-
-    chromeScraper() {
-        //this.chromeDoc = null;
-        this.pdfText = null;
-        this.LinkID = 0;
-        this.URL = null;
+        this.link = link;
         this.contentLoaded = false;
         this.errorCondition = false;
     }
@@ -53,19 +38,12 @@ public class chromeScraper extends Thread{
 
         try {
             this.contentLoaded = false;
-
-            /* old method to retrieve web page as html doc -- potentially incomplete rendering
-            ProcessBuilder pb =
-                    new ProcessBuilder("chromium-browser",
-                            "-headless",
-                            "-dump-dom",
-                            "-disable-breakpad",
-                            URL.path());
-            */
+            Random r = new Random();
+            int fileID = r.nextInt();
 
             //chromium-browser --headless --disable-gpu --print-to-pdf=temp-1.pdf https://archinect.com/news/article/150090451/proposed-21-story-timber-tower-in-milwaukee-would-be-western-hemisphere-s-tallest-wood-building
 
-            File chrome_output = new File("Download/temp"+this.LinkID+".pdf");
+            File chrome_output = new File("Download/temp"+fileID+".pdf");
             String pdf_Option = "--print-to-pdf="+chrome_output.getPath();
 
             System.out.println("Download Path: "+ chrome_output.getPath());
@@ -75,7 +53,7 @@ public class chromeScraper extends Thread{
                             "--headless",
                             "--disable-gpu",
                             pdf_Option,
-                            URL.path());
+                            link.getURL().getURL());
 
             //System.out.println("CMD: <<<"+pb.command()+">>>");
 
@@ -83,31 +61,22 @@ public class chromeScraper extends Thread{
             //pb.redirectOutput(Redirect.appendTo(log));
             p = pb.start();
 
-            //System.out.println("Headless chrome started!");
+            System.out.println("Headless chrome started!");
 
             count = 0;
             done = false;
             while (!done && p.isAlive()) {
-                //System.out.println("Chrome wait: "+count+"...");
-                Thread.sleep(2000L);//2 second pause
+                System.out.println("Chrome wait: "+count+"...");
+                Thread.sleep(4000L);//4 second pause
                 count++;
                 if (count >= 15)
                     done = true;
             } // while
 
-
-            //System.out.println("Web doc downloaded via headless chrome!");
-
-            //this.chromeDoc = Jsoup.parse(log, null);
-
             TikaParse tikaParser = new TikaParse();
             this.pdfText = tikaParser.parseStream(chrome_output.getPath());
-
-            //System.out.println(this.pdfText);
-
             this.contentLoaded = true;
             this.errorCondition = false;
-
             chrome_output.delete(); // cleanup the temporary file.
             System.out.println("chrome completed successfully!");
 
@@ -117,17 +86,17 @@ public class chromeScraper extends Thread{
                 p.destroyForcibly();
             System.out.println("ChromeScraper IOException!");
             this.ErrorMessage =  "ChromeScraper(Warning) IOException encountered retrieving web document from "+
-                    URL.path();
+                    link.getURL().getURL();
             E.printStackTrace();
             this.close();
         } catch (Exception E) {
             if (p != null)
                 p.destroyForcibly();
-             System.out.println("ChromeScraper General Exception!");
-             this.ErrorMessage =  "ChromeScraper(Warning) General Exception encountered retrieving web document from "+
-                    URL.path();
-             E.printStackTrace();
-             this.close();
+            System.out.println("ChromeScraper General Exception!");
+            this.ErrorMessage =  "ChromeScraper(Warning) General Exception encountered retrieving web document from "+
+                    link.getURL().getURL();
+            E.printStackTrace();
+            this.close();
         }
     }
 
