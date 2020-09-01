@@ -1,19 +1,14 @@
-/*
- *    class: Robots
- * modified: 09-November-2018
- *  purpose: Contains methods to read, parse robots.txt files and compare urls
- *           to off-limit links as specified in the robots file.
- *
- * Note: A typical robots.txt file looks much like the following
- * User-agent: *
- * Disallow: /search
- * Disallow: /sdc
- * Disallow: /groups
- * Disallow: /images
- * Disallow: /catalogs
- */
-
 package com.clt.backend.crawler;
+//package umn.edu.urbandb.crawler;
+
+/**
+ * This class contains methods used to read and parse robots.txt files and
+ * determine if a URL being examined is specified as "off limits" in the file.
+ *
+ * @author Ed Thomas
+ * @version 1.2 09-November-2018
+ *
+ */
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -25,31 +20,30 @@ import java.sql.Connection;
 
 public class Robots {
     private static final int MAX_DISALLOWS = 400;
-    
+
     String [] forbiddenLink = new String[MAX_DISALLOWS];
     int disallowCount;
     String RobotFile;
-    CrawlerErrorLogger ErrorLog;
-    
-    public Robots(String rootURL, spiderData SD, SpiderSQLConnect db, 
-            Connection con, CrawlerErrorLogger err, CrawlerStatus statusMonitor) {
-        
+    ErrorLogger ErrorLog;
+
+    public Robots(String rootURL, spiderData SD, CrawlerControl con)
+    {
         String line, Agent="*", disallow=null;
         int index, agentIndex, space, disallowIndex;
-        boolean done; 
-        
-        this.ErrorLog = err;
+        boolean done;
+
+        this.ErrorLog = con.getLogger();
         disallowCount = 0;
         RobotFile = rootURL + "/robots.txt";
-        
-        spiderURL rURL = new spiderURL(RobotFile, SD, db, con, err);
+
+        crawlerURL rURL = new crawlerURL(RobotFile, SD, con);
         if (rURL.isNotLocatable()) { // See if the server has a robots.txt before trying to read it.
             disallowCount = 0;
             return;
         }
-                
+
         //System.out.println("Robots URL=<<"+RobotFile+">>");
-        
+
         try{
             //System.out.println("Opening robots.txt...");
             URL robotURL  = new URL(RobotFile);
@@ -78,19 +72,19 @@ public class Robots {
                         if (space < 0) { // space not found
                             if (disallowIndex+10 < line.length())
                                 disallow = line.substring(disallowIndex+10, line.length());
-                            else 
+                            else
                                 disallow = "";
                         } else {           // space found
-                            if (space+1 < line.length()) 
+                            if (space+1 < line.length())
                                 disallow = line.substring(space+1, line.length());
-                            else 
+                            else
                                 disallow = "";
                         }
                     }
-                } 
+                }
 
-                if (disallowIndex >=0 && (Agent.equals("*") || 
-                    Agent.toLowerCase().equals("woodbot"))) {
+                if (disallowIndex >=0 && (Agent.equals("*") ||
+                        Agent.toLowerCase().equals("woodbot"))) {
                     if (disallowCount < MAX_DISALLOWS) {
                         forbiddenLink[disallowCount] = rootURL+disallow;
                         disallowCount++;
@@ -99,42 +93,40 @@ public class Robots {
 
                 if (disallowCount >= MAX_DISALLOWS){
                     done = true;
-                    //System.out.println("Maximum disallow count reached, robots.txt file read halted.");
-                    statusMonitor.appendToProcessLog(" ROBOTS.TXT: Maximum disallow count reached, file read halted.");
+                    System.out.println("Maximum disallow count reached, robots.txt file read halted.");
+                    con.getMonitor().appendToProcessLog(" ROBOTS.TXT: Maximum disallow count reached, file read halted.");
                 }
             } // while
             in.close();
-            
+
             //System.out.println(" robot file read/processing complete!");
-            //statusMonitor.appendToProcessLog("ROBOTS.TXT file read/processing complete!\n");
+            con.getMonitor().appendToProcessLog("ROBOTS.TXT file read/processing complete!\n");
         } catch (MalformedURLException e) {
-            statusMonitor.appendToErrorLog("ROBOTS.TXT: malformed URL Exception: "+rootURL+"\n");
-            statusMonitor.appendToErrorLog(e.getMessage());
-            //System.out.println("Malformed URL Exception: "+rootURL);
-            //System.out.println("Error: " + e.getMessage());
+            con.getMonitor().appendToErrorLog("ROBOTS.TXT: malformed URL Exception: "+rootURL+"\n");
+            con.getMonitor().appendToErrorLog(e.getMessage());
+            System.out.println("Malformed URL Exception: "+rootURL);
+            System.out.println("Error: " + e.getMessage());
 
             ErrorLog.WriteErrMsg(e, rootURL, 0, "readRobotsFile (WARNING): Malformed URL Exception", " ", false);
         } catch (IOException e) { // Ignore missing robots file exception.
-           this.disallowCount = 0;
+            this.disallowCount = 0;
         } catch (Exception e) {
-            //System.out.println("Error: Possible syntax error in robots.txt file at line:");
-            //System.out.println(e.getMessage());
+            System.out.println("Error: Possible syntax error in robots.txt file at line:");
+            System.out.println(e.getMessage());
+            con.getMonitor().appendToErrorLog("ROBOTS.TXT: Possible syntax error in file\n");
+            con.getMonitor().appendToErrorLog(e.getMessage());
 
-            statusMonitor.appendToErrorLog("ROBOTS.TXT: Possible syntax error in file\n");
-            statusMonitor.appendToErrorLog(e.getMessage());
-
-            
             ErrorLog.WriteErrMsg(e, rootURL, 0, "readRobotsFile (WARNING): Syntax error in robots.txt file",
                     " ", false);
         }
     } // main constructor
-    
-    
+
+
     public Robots() {
         disallowCount=0;
     } // null constructor
-    
-    
+
+
     /*
      *   method: isOffLimits
      * modified: 7-February-2016
