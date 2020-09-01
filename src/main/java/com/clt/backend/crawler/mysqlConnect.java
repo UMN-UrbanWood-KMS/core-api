@@ -70,8 +70,12 @@ public class mysqlConnect
     } //dbConnect
 
 
+    public Connection getConnection() {
+        return this.connection;
+    }
+
     /*
-     *   method: dbConnect
+     *   method: dbClose
      *   author: Ed Thomas
      * modified: 15-January-2015
      *  purpose: Closes the connection to the MySql Spider database
