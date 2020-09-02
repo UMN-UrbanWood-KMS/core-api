@@ -61,12 +61,12 @@ public class mysqlConnect
             e.printStackTrace();
         }
 	try {
-	    connection = DriverManager.getConnection(URL, USER, PASSWORD);
+	    this.connection = DriverManager.getConnection(URL, USER, PASSWORD);
 	} catch (SQLException e) {
             System.out.println("ERROR: Unable to Connect to Database."); 
 	    System.out.println("Exception: " + e.getMessage());
         }
-	return connection;
+	return this.connection;
     } //dbConnect
 
 

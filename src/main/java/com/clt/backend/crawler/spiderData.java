@@ -44,7 +44,7 @@ public class spiderData {
      * modified: 22-October-2018
      * purpose: initializes the data support tables used by the CLT crawler
      */
-    spiderData(CrawlerControl control) {
+    public spiderData(CrawlerControl control) {
         this.ErrorLog = control.getLogger();
         this.statusMonitor = control.getMonitor();
 

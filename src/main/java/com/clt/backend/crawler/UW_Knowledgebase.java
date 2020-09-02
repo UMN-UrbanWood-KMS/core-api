@@ -125,6 +125,31 @@ public class UW_Knowledgebase {
         mapper = new ObjectMapper();
     }
 
+    public UW_Knowledgebase(CrawlerControl con, spiderData d) {
+        this.control = con;
+        this.spiderDB = d;
+        this.url = null;
+        this.linkID = -1;
+        this.level = 0;
+        this.status = 0;
+        this.keywordCount = 0;
+        this.linkTitle = " ";
+        this.linkType = "Unclassified/Other";
+        this.category = "Other";
+        this.secondaryCategory = null;
+        this.metadata = null;
+        this.synopsis = null;
+        this.authors = null;
+        this.keywordList = null;
+        this.year = null;
+        this.discovered = null;
+        this.lastExplored = null;
+        this.goLive = false;
+        this.seededLink = false;
+        keywords = new Keywords(this.control, this.spiderDB);
+        loadedLink = false;
+        mapper = new ObjectMapper();
+    }
 
     public void printDataLink() {
         System.out.print("-----------------------------------------------------------------\r\n");
@@ -359,7 +384,7 @@ public class UW_Knowledgebase {
      * </p>
      * @returns int linkID or 0 if error prevented operation
      */
-    int getNewLinkID() {
+    public int getNewLinkID() {
         int LinkID=-1, UpdateLinkID;
         Statement st;
         Connection connection = control.getMySQLConnect().getConnection();

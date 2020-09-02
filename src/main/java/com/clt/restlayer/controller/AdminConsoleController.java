@@ -1,13 +1,11 @@
 package com.clt.restlayer.controller;
 
 //import com.clt.restlayer.dao.ExcludedUrlRepository;
-import com.clt.backend.crawler.DB_Interface;
-import com.clt.backend.crawler.CrawlerThreadManager;
-import com.clt.backend.crawler.HibernateDataInjector;
-import com.clt.backend.crawler.mysqlConnect;
+import com.clt.backend.crawler.*;
 import com.clt.restlayer.dao.*;
 //import com.clt.restlayer.model.ExcludedUrl;
 import com.clt.restlayer.model.*;
+import com.clt.restlayer.model.Keywords;
 import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
@@ -69,8 +67,9 @@ public class AdminConsoleController {
 
     mysqlConnect dBase = new mysqlConnect();
     Connection connection = dBase.dbConnect();
-
-    DB_Interface crawlerDB = new DB_Interface(dBase, connection, null);
+    CrawlerControl control = new CrawlerControl(dBase);
+    DB_Interface crawlerDB = new DB_Interface(control);
+    spiderData spiderDB = new spiderData(control);
 
     //get all papers that are
     @GetMapping(path = "/info")
@@ -144,7 +143,8 @@ public class AdminConsoleController {
     @RequestMapping(value = "/singleurlupload", method = RequestMethod.POST)
     public @ResponseBody
     KnowledgeBase addSingleUrl(@RequestBody KnowledgeBase knowledgeBase) {
-        int linkId = crawlerDB.getNewLinkID();
+        UW_Knowledgebase link = new UW_Knowledgebase(control, spiderDB);
+        int linkId = link.getNewLinkID();
         System.out.println(linkId);
         knowledgeBase.setLinkID(linkId);
         return infoLinkRespository.save(knowledgeBase);
@@ -156,7 +156,8 @@ public class AdminConsoleController {
     int[] addSingleUrl(@RequestBody KnowledgeBase[] knowledgeBases) {
         int[] linkIds = new int[knowledgeBases.length];
         for (int i=0; i<linkIds.length; i++) {
-            int linkId = crawlerDB.getNewLinkID();
+            UW_Knowledgebase link = new UW_Knowledgebase(control, spiderDB);
+            int linkId = link.getNewLinkID();
             System.out.println(linkId);
             knowledgeBases[i].setLinkID(linkId);
             infoLinkRespository.save(knowledgeBases[i]);

@@ -90,6 +90,11 @@ public class CrawlerControl {
         this.myconnection = null;
     }
 
+    public CrawlerControl(mysqlConnect m){
+        this.myconnection = m;
+        this.logger = null;
+        this.monitor = null;
+    }
 
     void setMySQLConnect(mysqlConnect m) {
         this.myconnection = m;
