@@ -10,6 +10,9 @@ import java.util.concurrent.TimeUnit;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.simple.JSONObject;
 
+import com.clt.restlayer.dao.KnowledgeBase_Repository;
+import com.clt.restlayer.dao.ErrorLogRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Storage and manipulation class for KnowledgeBase data elements.
@@ -58,6 +61,12 @@ public class UW_Knowledgebase {
 
     static final int MAX_URL_LENGTH = 512;
 
+    @Autowired
+    private KnowledgeBase_Repository KMS_Repo;
+
+    @Autowired
+    private ErrorLogRepository ERR_Repo;
+
     /**
      * Default creator method for an UrbanWood Knowledge database entry.
      * <p>
@@ -70,7 +79,7 @@ public class UW_Knowledgebase {
      * @param d SpiderData
      * @since version 1
      */
-    UW_Knowledgebase(int ID, CrawlerControl con, spiderData d) {
+    UW_Knowledgebase(int ID, CrawlerControl con, spiderData d, ) {
         this.linkID = ID;
         this.control = con;
         this.spiderDB = d;
@@ -181,7 +190,6 @@ public class UW_Knowledgebase {
         return save(false);
     }
 
-
     /**
      * Stores the information currently contained in the class for the KnowledgeBase link.  If the
      * URL already exists, then the method updates the existing data.
@@ -211,14 +219,6 @@ public class UW_Knowledgebase {
             goLive = true;
         }
 
-        /*
-         * Keyword list build and arbitration in latest approach will be handled before the call
-         * to store the data is made
-
-        DataArbitration arbitration = new DataArbitration(excelData, linkData,
-                    infoMap, title, synopsis, category, keywordList);
-         */
-
         linkTitle = cleanString(linkTitle, TITLE_MAX_LENGTH);
         synopsis = cleanString(synopsis, SYNOPSIS_MAX_LENGTH);
         keywordList = cleanString(keywordList, KEYWORDS_MAX_LENGTH);
@@ -242,19 +242,22 @@ public class UW_Knowledgebase {
                 control.getMonitor().appendToProcessLog("FIXED!\n");
         }
 
-        /*
-         * When springboot is running, the data is very simply saved via the datainjection
-         * call below.  Until this is running, we need to store the data via an explicit call
-         * to mysql.
-         *
-          this.dataInjector.saveLink(linkID, url.main(), url.path(), title,synopsis, level,
-                  resourcePath, discoverDate,  exploreDate, keywordCount, status,
-                  keywordList, authors, category, goLive, type, year);
-         */
-
         try {
             if (this.url.getURL().endsWith("/"))
                 throw new URL_ProcessException("URL encountered with trailing slash before save:");
+
+            HibernateDataInjector dataInjector= new HibernateDataInjector(KMS_Repo, ERR_Repo);
+            dataInjector.saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
+                    this.secondaryCategory, this.discovered,  this.lastExplored, keywordCount, status,
+                    keywordList, authors, category, goLive, this.linkType, year);
+
+            /*  int linkID, String mainURL, String url, String title,
+                String synopsis, int level, String secondaryCategory,
+                        Date discovered, Date explored, int keywordCount,
+                        int status, String keywords, String authors,
+                        String category, boolean goLive, boolean isRelevant,
+                        String type, String year
+            */
 
             PreparedStatement st;
             Connection connection = control.getMySQLConnect().getConnection();
