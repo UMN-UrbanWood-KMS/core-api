@@ -79,7 +79,7 @@ public class UW_Knowledgebase {
      * @param d SpiderData
      * @since version 1
      */
-    UW_Knowledgebase(int ID, CrawlerControl con, spiderData d, ) {
+    UW_Knowledgebase(int ID, CrawlerControl con, spiderData d) {
         this.linkID = ID;
         this.control = con;
         this.spiderDB = d;
