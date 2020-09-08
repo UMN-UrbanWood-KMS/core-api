@@ -43,6 +43,7 @@ public class UW_Knowledgebase {
     private int status;
     private int level;
     private boolean goLive;
+    private boolean isRelevant;
     private Keywords keywords;
     private boolean loadedLink;
     private boolean seededLink;
@@ -98,6 +99,7 @@ public class UW_Knowledgebase {
         this.discovered = null;
         this.lastExplored = null;
         this.goLive = false;
+        this.isRelevant = false;
         this.seededLink = false;
 
         keywords = new Keywords(this.control, this.spiderDB);
@@ -249,16 +251,9 @@ public class UW_Knowledgebase {
             HibernateDataInjector dataInjector= new HibernateDataInjector(KMS_Repo, ERR_Repo);
             dataInjector.saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                     this.secondaryCategory, this.discovered,  this.lastExplored, keywordCount, status,
-                    keywordList, authors, category, goLive, this.linkType, year);
+                    keywordList, authors, category, goLive, isRelevant, this.linkType, year);
 
-            /*  int linkID, String mainURL, String url, String title,
-                String synopsis, int level, String secondaryCategory,
-                        Date discovered, Date explored, int keywordCount,
-                        int status, String keywords, String authors,
-                        String category, boolean goLive, boolean isRelevant,
-                        String type, String year
-            */
-
+            /*
             PreparedStatement st;
             Connection connection = control.getMySQLConnect().getConnection();
 
@@ -328,22 +323,27 @@ public class UW_Knowledgebase {
 
                 st.close();
             }
+
+        */
         } catch (URL_ProcessException e) {
             control.getMonitor().appendToProcessLog("TRAILING SLASH ERROR!\n");
             control.getMonitor().appendToProcessLog("ERROR LINK " + linkID + " " + url.getURL()+"\n");
             this.printDataLink();
             e.printStackTrace();
             return -1;
-        } catch (SQLException e) {
+        }
+        /*catch (SQLException e) {
             e.printStackTrace();
 
             control.getLogger().WriteErrMsg(e, url.getURL(), linkID, "KnowledgeBase:save (Error) Exception encountered during",
                     "KnowledgeBase data insert!", true);
             return -1;
         }
-
+*/
         keywords.delete(linkID);
         keywords.save(linkID);
+
+        control.getMonitor().appendToProcessLog("LINK " + linkID + " UPDATED to Database!\n");
 
         return linkID;
     } // save
