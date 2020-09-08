@@ -212,6 +212,9 @@ public class UW_Knowledgebase {
         if (discovered == null)
             setDiscovered();
 
+        if (this.category != "Other" && this.keywordCount >=4)
+            this.isRelevant = true;
+
         if (level > control.getMAX_TRAVERSE_DEPTH() ||
                 url.isInvalidResource() || url.isMailTo() ||
                 url.getURL().contains("@"))
