@@ -1,0 +1,2220 @@
+################################################################################
+#     file: UrbanWoodInfoMarket.mysql
+#   author: Ed Thomas
+# modified: 8-September-2020
+#  purpose: This mysql script defines the data entities of the Urban Wood 
+#           knowledge base crawler and decision support and marketing system.
+#
+# KnowledgeBase: The knowledge base aspect of this project is mostly based on the
+#           CLT knowledge base database structure and methodology. For the most part
+#           the data tables used are the same as those in the CLT system.
+#
+# MarketPlace: The database definitions for the urban wood marketplace are a work
+#           in progress. I would like to see two aspects of the marketplace. The
+#           first is a for sale/want to buy posting system much like craigslist
+#           dedicated to urban wood.  Upkeep and systems to keep it clean of spam,
+#           junk, and off-topic entries/users will be critical. The second, is
+#           where we use the crawlers to locate potential buyers and markets for
+#           urban wood. A successful attempt at a market place would need to merge
+#           the two.
+#
+#    Note:  Nothing is cast in stone. 
+################################################################################
+
+DROP DATABASE IF EXISTS cfans_oaespino_urbanwood;
+CREATE DATABASE cfans_oaespino_urbanwood;
+USE cfans_oaespino_urbanwood;
+
+
+################################################################################ 
+# DESCRIPTION: table of seller accounts used to provide tracking and login
+#              information for registered urban forest products sellers and buyers
+#
+################################################################################
+DROP TABLE IF EXISTS UrbanWoodSeller;
+CREATE TABLE UrbanWoodSeller (
+       id         INT NOT NULL, # Unique serial number of seller account
+       nickname   VARCHAR(20) NOT NULL UNIQUE,  # nickname is used as login ID of user
+       password   BLOB,         # use mysql ENCODE/DECODE function see https://zinoui.com/blog/storing-passwords-securely
+       fullName   VARCHAR(80),
+       address1   VARCHAR(80),
+       address2   VARCHAR(80),
+       city       VARCHAR(40),
+       state      CHAR(2),
+       zipcode    VARCHAR(10),
+       company    VARCHAR(40),
+       email      VARCHAR(40),
+       url        VARCHAR(512),      
+       created    DATETIME DEFAULT NOW(),
+       lastLogIN  DATETIME DEFAULT NOW(),
+
+       primary key (id),
+       index (nickname),
+       index (email),
+       index (zipcode),
+       index (created)
+);     
+
+
+################################################################################ 
+# DESCRIPTION:
+#
+#        NOTE: For posted items, it would be best to determine some standard
+#              description columns such as condition (fresh cut, spalded,
+#              air-dried, etc), volume, others?
+#           *  Will need to decide upon a time-to-live for entries.
+#
+################################################################################
+DROP TABLE IF EXISTS UrbanWoodMarket;
+CREATE TABLE UrbanWoodMarket (
+	productID	    INT NOT NULL,
+	sellerID	    INT NOT NULL,
+	commodityID    	INT NOT NULL, # links to commodity table
+	title		    VARCHAR(128),
+	description 	VARCHAR(1024),
+	price       	VARCHAR(20),
+	forSale         boolean,  # True if listing is for sale, false if want to buy entry
+	live            boolean,  # True if listing is active, false if expired or taken offline by author
+	created     	DATETIME DEFAULT NOW(),
+	
+	primary key (productID),
+	index (sellerID),
+	index (created),
+	index(commodityID),
+	index(title)
+);
+
+
+################################################################################
+#  DESCRIPTION: Allows multiple keywords to be connected to a urban wood
+#               for sale/wtb entry.
+################################################################################
+DROP TABLE IF EXISTS MarketKeywordLink;
+CREATE TABLE MarketKeywordLink (
+       keywordID                 INT NOT NULL,
+       marketID		 	 INT NOT NULL,
+
+       primary key( keywordID, marketID),
+       index (marketID),
+       index (keywordID)
+);
+
+
+################################################################################
+#  DESCRIPTION: Allows multiple tree species to be connected to a urban wood
+#               for sale/wtb entry.
+################################################################################
+DROP TABLE IF EXISTS MarketSpeciesLink;
+CREATE TABLE MarketSpeciesLink (
+       treeSpeciesID    INT NOT NULL,
+       marketID		 	INT NOT NULL,
+
+       primary key(treeSpeciesID, marketID),
+       index (marketID),
+       index (treeSpeciesID)
+);
+
+
+################################################################################
+#  DESCRIPTION: Stores the publications and information resources, as well as
+#  		links found during the crawl for urban wood/forestry information.
+#
+#
+#  relevance: Potential values and meanings
+#       -1 Relevance not determined/examined yet
+#        0 Not Relevant
+#        1 Relevant
+#
+#  status: Potential values and meanings
+#         0 Explored, No Keywords
+#  	 10 Explored, contained Keywords
+#        15 Explored, Junk Keywords found
+#        30 Unexplored
+#        40 Error Condition on last access
+#
+################################################################################
+
+DROP TABLE IF EXISTS KnowledgeBase;
+CREATE TABLE KnowledgeBase (
+	linkID		            int NOT NULL,
+	linkURL                 varchar(512) NOT NULL UNIQUE,
+	mainURL                 varchar(256),
+	linkTitle               varchar(256),
+	linkType                varchar(64) default "Unclassified/Other" not null,
+	category	            varchar(64) default "Other" not null,
+	secondaryCategory       varchar(64),
+	synopsis                varchar(1024),
+	authors                 varchar(256),
+	keywords                varchar(256),
+	discovered	            DATETIME DEFAULT NOW(),
+	lastExplored	        DATETIME,
+	keywordCount	        int,
+	year                    varchar(8),
+	status                  int,
+	level		            int,
+	goLive                  boolean,
+	isRelevant              boolean,
+	metadata                JSON,
+	
+	primary key (linkID),
+	index (linkID),
+	index (linkURL),
+	index (mainURL),
+	index (lastExplored)
+);
+
+
+################################################################################
+# DESCRIPTION: View that returns the number of links for each mainurl that
+#              have been explored.  This is part of an experimental method
+#              of sorting out productive sites from non-relevant sites.
+################################################################################
+DROP VIEW IF EXISTS ExploredLinkCounts;
+CREATE VIEW ExploredLinkCounts AS
+    SELECT mainURL, count(*) as ExploredLinkCount
+    FROM KnowledgeBase
+    WHERE lastexplored is not null
+    GROUP BY mainURL
+    ORDER by ExploredLinkCount;
+
+DROP VIEW IF EXISTS ClassifiedLinkCounts;
+CREATE VIEW ClassifiedLinkCounts AS
+    SELECT mainURL, count(*) as ClassifiedLinkCount
+    FROM KnowledgeBase
+    WHERE category != 'Other' and category != 'undetermined'
+    GROUP BY mainURL
+    ORDER by ClassifiedLinkCount;
+
+DROP VIEW IF EXISTS KeywordLinkCounts;
+CREATE VIEW KeywordLinkCounts AS
+    SELECT mainURL, count(*) as KeywordLinkCount
+        FROM KnowledgeBase
+        WHERE keywordCount >=3
+        GROUP BY mainURL
+        ORDER by KeywordLinkCount;
+
+DROP VIEW IF EXISTS RelevantURLS;
+CREATE VIEW RelevantURLS AS
+   SELECT ExploredLinkCounts.mainURL as mainURL,
+        ExploredLinkCount, ClassifiedLinkCount,
+        KeywordLinkCount,
+        ClassifiedLinkCount/ExploredLinkCount as Relevancy
+        FROM ExploredLinkCounts, KeywordLinkCounts, ClassifiedLinkCounts
+        WHERE ExploredLinkCounts.mainURL = KeywordLinkCounts.mainURL &&
+              ExploredLinkCounts.mainURL = ClassifiedLinkCounts.mainURL
+        order by Relevancy;
+
+DROP VIEW IF EXISTS NonRelevantURLS;
+CREATE VIEW NonRelevantURLS AS
+    SELECT mainURL, ExploredLinkCount
+    FROM ExploredLinkCounts
+    WHERE ExploredLinkCount > 50 &&
+    mainURL not in ( Select mainURL from ClassifiedLinkCounts UNION
+                     Select mainURL from KeywordLinkCounts)
+     order by mainURL;
+
+
+
+################################################################################ 
+# DESCRIPTION: Tracks the linkage among the knowledgebase entries to the
+#              to the keywords that were found at the URL.
+################################################################################
+DROP TABLE IF EXISTS KeywordLinkage;
+CREATE TABLE KeywordLinkage (
+       linkID		int NOT NULL,
+       keywordID    int NOT NULL,
+
+       primary key (linkID, keywordID),
+       index (linkID),
+       index (keywordID)
+);
+
+
+################################################################################
+# DESCRIPTION: Tracks the linkage among the knowledgebase entries to the
+#              to the tree species that were found at the URL.
+################################################################################
+DROP TABLE IF EXISTS SpeciesLinkage;
+CREATE TABLE SpeciesLinkage (
+       linkID		    int NOT NULL,
+       speciesID        int NOT NULL,
+
+       primary key (linkID, speciesID),
+       index (linkID),
+       index (speciesID)
+);
+
+
+################################################################################ 
+# DESCRIPTION: Tracks the linkage among the knowledgebase entries and allows  
+#              the operator to determine how many sites, via mainURL link to a
+#              specific link, identified by linkID.
+#
+################################################################################
+DROP TABLE IF EXISTS ReferrerTrack;
+CREATE TABLE ReferrerTrack(
+	sourceURL   varchar(256) NOT NULL,
+	destID 		int NOT NULL,
+
+	primary key (sourceURL, destID),
+	index (sourceURL),
+	index (destID)
+);
+
+
+################################################################################
+# DESCRIPTION: Temporary storage for documents downloaded by the crawler and
+#              serves as shared storage between the crawler and the docker
+#              micro services.
+################################################################################
+DROP TABLE IF EXISTS Downloads;
+CREATE TABLE Downloads (
+    linkID          int NOT NULL,
+    filename        VARCHAR(1024) NOT NULL,
+#    document        LONGBLOB NOT NULL,  # used to store pdf's ppt, doc, etc in native format (4GB max)
+    document        LONGTEXT NOT NULL,   # used to store documents in plain ascii text  (4GB max)
+    uploadDate      DATETIME DEFAULT NOW(),
+
+    PRIMARY KEY (linkID)
+);
+
+
+################################################################################ 
+# DESCRIPTION: Contains the subject areas that the crawler system sorts the
+#              knowledgeBase articles into. Any areas added here will need to
+#              trained into the intelligent classification system that the
+#              crawler uses.
+################################################################################
+DROP TABLE IF EXISTS subjectArea;
+CREATE TABLE subjectArea (
+       id		int NOT NULL,
+       subject		varchar(50) NOT NULL,
+       
+       PRIMARY KEY (id)
+);
+
+insert into subjectArea VALUES (1,  'Environment and Sustainability');
+insert into subjectArea VALUES (2,  'Assessing and Monitoring the Urban Forest');
+insert into subjectArea VALUES (3,  'Urban Tree/Forest Planning and Design');
+insert into subjectArea VALUES (4,  'Invasive Species');
+insert into subjectArea VALUES (5,  'Log and Tree Defects');
+insert into subjectArea VALUES (6,  'Tree Identification and Wood Characteristics');
+insert into subjectArea VALUES (7,  'Log Grading and Quality Assessment');
+insert into subjectArea VALUES (8,  'Fire Risk Management');
+insert into subjectArea VALUES (9,  'Business Planning and Marketing Urban Wood');
+insert into subjectArea VALUES (11, 'Safety');
+insert into subjectArea VALUES (12, 'Human Health');
+insert into subjectArea VALUES (13, 'Youth Education');
+insert into subjectArea VALUES (14, 'Adult Education');
+insert into subjectArea VALUES (15, 'Urban Forest Sucess Stories and Reports');
+insert into subjectArea VALUES (16, 'Using Urban Wood');
+insert into subjectArea VALUES (17, 'Sawing and Sawmills');
+insert into subjectArea VALUES (18, 'Lumber Drying');
+insert into subjectArea VALUES (19, 'State and Federal Web Pages and Programs');
+insert into subjectArea VALUES (99, 'Unclassified/Other');
+
+
+
+################################################################################ 
+# DESCRIPTION: Stores the different types of publications found by the crawler,
+# 	       and 
+################################################################################
+DROP TABLE IF EXISTS publicationType;
+CREATE TABLE publicationType (
+       id	  int NOT NULL,
+       type	  varchar(40) NOT NULL,
+       
+       PRIMARY KEY (id)
+);
+
+insert into publicationType VALUES (1,  'Journal Article');
+insert into publicationType VALUES (2,  'Magazine/Newspaper Article');
+insert into publicationType VALUES (3,  'Conference Paper');
+insert into publicationType VALUES (4,  'Presentation');
+insert into publicationType VALUES (5,  'Thesis/Dissertation');
+insert into publicationType VALUES (6,  'Report');
+insert into publicationType VALUES (7,  'Web Paper');
+insert into publicationType VALUES (8,  'Book/Book Section');
+insert into publicationType VALUES (99, 'Other');
+
+
+################################################################################ 
+# DESCRIPTION: The IDTrack tables are used to assign unique id numbers to the 
+# 	       KnowledgeBase, UrbanWoodSeller, and UrbanWoodMarket table
+#              entries. 
+################################################################################
+DROP TABLE IF EXISTS KnowledgeBaseIDTrack; 
+CREATE TABLE KnowledgeBaseIDTrack (
+       id    		int 
+);
+insert into KnowledgeBaseIDTrack values(100);
+
+DROP TABLE IF EXISTS SellerIDTrack;
+CREATE TABLE SellerIDTrack (
+       id    		int 
+);
+insert into SellerIDTrack values(100);
+
+DROP TABLE IF EXISTS ProductIDTrack;
+CREATE TABLE ProductIDTrack (
+       id    		int 
+);
+insert into ProductIDTrack values(100);
+
+
+
+#
+# This table contains a list of site names (main URLS) that should not
+# be crawled for a variety of different reasons.
+#
+DROP TABLE IF EXISTS ExcludedSites;
+CREATE TABLE ExcludedSites (
+       id            INT NOT NULL AUTO_INCREMENT UNIQUE,
+       URL           varchar(256),
+       
+       primary key (id),
+       index (URL)
+);
+
+
+DROP TABLE IF EXISTS ExcludedURL;
+create table ExcludedURL (
+    URL            varchar(512) NOT NULL,
+    timestamp      datetime DEFAULT NOW(),
+    id           INT NOT NULL AUTO_INCREMENT UNIQUE,
+    primary key (id),
+    index (URL)
+);
+
+
+DROP TABLE IF EXISTS ExcludedSubURLS;
+CREATE TABLE ExcludedSubURLS (
+       id           INT NOT NULL AUTO_INCREMENT UNIQUE,
+       subURL       varchar(512),
+       
+       primary key (id),
+       index (subURL)
+);
+
+
+################################################################################
+## The Commodity table lists the general categories used to sort out and 
+## identify specific urban forest products areas..
+################################################################################
+
+DROP TABLE IF EXISTS Commodity;
+CREATE TABLE Commodity (
+       description     VARCHAR(40),
+       id    	       INT NOT NULL,
+       
+       primary key (id),
+       index (description)
+);
+
+insert into Commodity values ('Artistic / Craft Wood',				100);
+
+insert into Commodity values ('Hardwood Slabs < 2-inch Thick',			200);
+insert into Commodity values ('Hardwood Slabs 2-inches or more Thick',		205);
+insert into Commodity values ('Softwood Slabs < 2-inch Thick',			210);
+insert into Commodity values ('Softwood Slabs 2-inches or more Thick',		215);
+insert into Commodity values ('Tropical Slabs < 2-inch Thick',			220);
+insert into Commodity values ('Tropical Slabs 2-inches or more Thick',		225);
+
+insert into Commodity values ('Lumber for Farm and Industrial Use',		110);
+insert into Commodity values ('Lumber, Hardwood',				115);
+insert into Commodity values ('Lumber, Softwood',				120);
+insert into Commodity values ('Lumber, Tropical or Exotic',  	      	    	125);
+insert into Commodity values ('Lumber, Mixed/Unspecified',			130);
+
+insert into Commodity values ('Wood Mulch and Compost',				160);
+insert into Commodity values ('Tree Bark',					165);
+
+Insert into Commodity values ('Logs, Hardwood',					300);
+Insert into Commodity values ('Logs, Softwood',					305);
+Insert into Commodity values ('Logs, Tropical or Exotic',			310);
+Insert into Commodity values ('Logs, Mixed/Unspecified',			315);
+
+Insert into Commodity values ('Standing Timber, Hardwood',			350);
+Insert into Commodity values ('Standing Timber, Softwood',			355);
+Insert into Commodity values ('Standing Timber, Mixed/Unspecified',		360);
+
+Insert into Commodity values ('Firewood, Hardwood, Green',			520);
+Insert into Commodity values ('Firewood, Hardwood, Seasoned',			525);
+Insert into Commodity values ('Firewood, Hardwood, Unspecified',		530);
+Insert into Commodity values ('Firewood, Softwood, Green',			535);
+Insert into Commodity values ('Firewood, Softwood, Seasoned',			540);
+Insert into Commodity values ('Firewood, Softwood, Unspecified',		545);
+
+Insert into Commodity values ('Other, Undefined Forest Product',		999);
+
+
+#
+#  Analsis table used to process the keywords identified using RAKE analyses.  This
+#  table is not needed for the development or production versions.
+#
+#DROP TABLE IF EXISTS KeywordAnalysis;
+#CREATE TABLE KeywordAnalysis (
+#       keyword      varchar(40) NOT NULL,
+#       rank         float,
+#       subject      int);
+
+
+
+#################################################################################
+##
+## The following section defines the keywords that the crawler searches for. They
+## are broken down into distinct sections with each section defining an aspect of
+## the search criteria.
+################################################################################
+
+DROP TABLE IF EXISTS Keywords;
+CREATE TABLE Keywords (
+       keyword      varchar(40) NOT NULL UNIQUE,
+       id           INT NOT NULL,
+
+       primary key (id),
+       index (keyword)
+);
+
+
+################################################################################
+##
+##		100 Series Keywords -- Critical Keywords
+##
+##     	    The crawler must find two occurrences of the 100 series
+##          keywords for the resource to be processed further.
+##
+################################################################################
+insert into Keywords values ('URBAN FOREST',		100);
+insert into Keywords values ('URBAN FORESTRY',		102);
+insert into Keywords values ('COMMUNITY FORESTRY',	104);
+insert into Keywords values ('PUBLIC',				106);
+insert into Keywords values ('STREET TREE',			108);
+insert into Keywords values ('URBAN TREE',			110);
+insert into Keywords values ('CITY',				112);
+insert into Keywords values ('CITIES',				114);
+insert into Keywords values ('METROPOLITAN',		116);
+insert into Keywords values ('PARK',				118);
+insert into Keywords values ('TREE',				120);
+insert into Keywords values ('FOREST',				122);
+insert into Keywords values ('CANOPY',				124);
+insert into Keywords values ('WOOD',				126);
+insert into Keywords values ('URBAN',				128);
+
+
+################################################################################
+##
+##	200 Series Keywords -- Assessing and Monitoring the Urban Forest
+##
+################################################################################
+
+insert into Keywords values ('BENEFITS',			200);
+insert into Keywords values ('DIAMETER',			202);
+insert into Keywords values ('TREE COVER',			204);
+insert into Keywords values ('CANOPY COVER',		206);
+insert into Keywords values ('MORTALITY CURVES',	208);
+insert into Keywords values ('ECOSYSTEM SERVICES',	210);
+insert into Keywords values ('TREE MORTALITY',		212);
+insert into Keywords values ('ASSESSMENT',			220);
+insert into Keywords values ('ASSESSING',			222);
+insert into Keywords values ('MONITOR',				224);
+insert into Keywords values ('SEQUESTRATION',		228);
+insert into Keywords values ('INDICATORS',			230);
+insert into Keywords values ('SURVIVORSHIP',		232);
+insert into Keywords values ('RISK',				236);
+insert into Keywords values ('GROWTH',				238);
+
+
+################################################################################
+##
+##		300 Series Keywords -- Urban Tree/Forest Planning and Design
+##
+################################################################################
+
+insert into Keywords values ('PLANNING',			300);
+insert into Keywords values ('SPECIES MIX',			302);
+
+
+################################################################################
+##
+##		400 Series Keywords -- Invasive Species
+##
+################################################################################
+insert into Keywords values ('INVASIVE SPECIES',		400);
+insert into Keywords values ('INVASIVE PLANT',			401);
+insert into Keywords values ('INVASIVE INSECT',			402);
+insert into Keywords values ('INVASIVE TREE',			403);
+insert into Keywords values ('EMERALD ASH BORER',		404);
+insert into Keywords values ('EAB',				405);
+insert into Keywords values ('ASIAN LONGHORNED BEETLE',		406);
+insert into Keywords values ('AILANTHUS',			407);
+insert into Keywords values ('AILANTHUS ALTISSIMA',		408);
+insert into Keywords values ('TREE OF HEAVEN',			409);
+insert into Keywords values ('GYPSY MOTH',			410);
+insert into Keywords values ('NUN MOTH',			411);
+insert into Keywords values ('KUDZU',				412);
+insert into Keywords values ('WAVY BASKET GRASS',		413);
+insert into Keywords values ('WAVY BASKETGRASS',		414);
+insert into Keywords values ('ITCH GRASS',			415);
+insert into Keywords values ('COGON GRASS',			416);
+insert into Keywords values ('JAPANESE STILTGRASS',		417);
+insert into Keywords values ('JAPANESE KNOTWEED',		418);
+insert into Keywords values ('CHINESE PARASOL TREE',		419);
+insert into Keywords values ('SICKEL WEED',			420);
+insert into Keywords values ('KIWI VINE',			421);
+insert into Keywords values ('LUMBRICUS TERRESTRIS',		422);
+insert into Keywords values ('L. TERRESTRIS',			423);
+insert into Keywords values ('EUROPEAN EARTHWORM',		424);
+insert into Keywords values ('EUROPEAN OAK BORER',		425);
+insert into Keywords values ('ADELGID',				426);
+insert into Keywords values ('ALLIARIA PETIOLATA',		428);
+insert into Keywords values ('BUGWOOD',				430);
+insert into Keywords values ('POLYGONACEAE',			432);
+insert into Keywords values ('LONICERA MAACKII',		434);
+insert into Keywords values ('JAPANESE HONEYSUCKLE',		436);
+insert into Keywords values ('MICROSTEGIUM VIMINEUM',		438);
+insert into Keywords values ('PEST',				440);
+
+################################################################################
+##
+##		500 Series Keywords -- Log and Tree Defects
+##
+################################################################################
+insert into Keywords values ('ROT',				500);
+insert into Keywords values ('ROTTEN',				502);
+insert into Keywords values ('DECAY',				504);
+insert into Keywords values ('HEARTWOOD DECAY',			506);
+insert into Keywords values ('KNOT',				508);
+insert into Keywords values ('PIN KNOT',			510);
+insert into Keywords values ('DEFECT',				512);
+insert into Keywords values ('GRADE DEFECT',			514);
+insert into Keywords values ('BARK POCKETS',			516);
+insert into Keywords values ('GRADE DEFECTS',			518);
+insert into Keywords values ('BUTT BULGE',			520);
+insert into Keywords values ('QUALITY ZONE',			522);
+insert into Keywords values ('CALLUS TISSUE',			524);
+insert into Keywords values ('BIRD PECK',			526);
+insert into Keywords values ('BUTT SWELL',			528);
+insert into Keywords values ('SHAKE',				532);
+insert into Keywords values ('ABNORMALITIES',			534);
+insert into Keywords values ('DAMAGE',				536);
+insert into Keywords values ('BLEMISH',				538);
+insert into Keywords values ('STAIN',				540);
+insert into Keywords values ('WOUND',				542);
+insert into Keywords values ('BUMP',				544);
+
+
+################################################################################
+##
+##		600 Series Keywords -- Tree Identification and Wood Characteristics
+##
+################################################################################
+insert into Keywords values ('MOE',				600);		
+insert into Keywords values ('WML',				602);
+insert into Keywords values ('MOR',				604);
+insert into Keywords values ('DURABILITY',			606);
+insert into Keywords values ('CONDITION',			608);
+insert into Keywords values ('SHRINKAGE',			610);
+insert into Keywords values ('RESISTANT',			612);
+insert into Keywords values ('TEXTURE',				614);
+insert into Keywords values ('STRENGTH',			616);
+insert into Keywords values ('PROPERTIES',			618);
+insert into Keywords values ('SHOCK RESISTANCE',		620);
+insert into Keywords values ('WOOD CHARACTERISTICS',		622);
+insert into Keywords values ('MECHANICAL PROPERTIES',		626);
+insert into Keywords values ('WORKING PROPERTIES',		628);
+
+
+################################################################################
+##
+##		700 Series Keywords -- Log Grading and Quality Assessment
+##
+################################################################################
+insert into Keywords values ('GRADE',				700);
+insert into Keywords values ('GRADING',				702);
+insert into Keywords values ('QUALITY',				704);
+insert into Keywords values ('LOG GRADE',			706);
+insert into Keywords values ('VENEER LOG',			708);
+insert into Keywords values ('SCALING',				710);
+
+################################################################################
+##
+##		800 Series Keywords -- Fire Risk Management
+##
+################################################################################
+
+
+################################################################################
+##
+##		900 Series Keywords -- Marketing & Business Planning
+##
+################################################################################
+insert into Keywords values ('MARKET',				900);
+insert into Keywords values ('ENTREPRENEUR',		902);
+insert into Keywords values ('GROSS MARGIN',		904);
+insert into Keywords values ('SALES',				906);
+insert into Keywords values ('FINANCIAL',			908);
+insert into Keywords values ('PROCESS',				910);
+insert into Keywords values ('COST',				912);
+insert into Keywords values ('RTA',				    914);
+insert into Keywords values ('PAYBACK	',			916);
+insert into Keywords values ('PRODUCTION',			918);
+insert into Keywords values ('INVESTMENT',			920);
+insert into Keywords values ('INDUSTRY',			924);
+insert into Keywords values ('REGIONAL BRANDING',	926);
+insert into Keywords values ('RETURN',				928);
+insert into Keywords values ('TRADE SHOW',			930);
+insert into Keywords values ('NICHE MARKET',		932);
+insert into Keywords values ('STRATEGIC',			934);
+insert into Keywords values ('POTENTIAL',			936);
+insert into Keywords values ('BUSINESS',			938);
+insert into Keywords values ('BUILDING',			942);
+insert into Keywords values ('MANUFACTURING',		944);
+insert into Keywords values ('ADVERTISING',			946);
+insert into Keywords values ('ASSISTANCE',			948);
+insert into Keywords values ('BUSINESS PLANNING',	950);
+insert into Keywords values ('INTERNET',			952);
+insert into Keywords values ('CUSTOMERS',			954);
+insert into Keywords values ('MAIL',				956);
+insert into Keywords values ('ARBORICULTURE',		958);
+insert into Keywords values ('ECONOMIC',			960);
+
+
+################################################################################
+##
+##		1100 Series Keywords -- Safety
+##
+################################################################################
+insert into Keywords values ('SAFETY',				1100);
+insert into Keywords values ('HAZARDOUS DEFECTS',		1102);
+insert into Keywords values ('HAZARD',				1104);
+insert into Keywords values ('FELLING',				1106);
+insert into Keywords values ('DEAD',				1108);
+insert into Keywords values ('LEANING TREE',			1110);
+insert into Keywords values ('HOLDING WOOD',			1112);
+insert into Keywords values ('ESCAPE ROUTE',			1114);
+insert into Keywords values ('FELLING DIRECTION',		1116);
+insert into Keywords values ('PROPERTY DAMAGE',			1118);
+insert into Keywords values ('LIABILITY',			1120);
+insert into Keywords values ('DANGER',				1122);
+
+
+################################################################################
+##
+##		1200 Series Keywords -- Human Health
+##
+################################################################################
+insert into Keywords values ('HEALTH',				1200);
+insert into Keywords values ('ASTHMA',				1202);
+insert into Keywords values ('OBESITY',				1203);
+insert into Keywords values ('MENTAL HEALTH',			1204);
+insert into Keywords values ('HEART DISEASE',			1205);
+insert into Keywords values ('HYPERTENSION',			1206);
+insert into Keywords values ('STROKE',				1207);
+insert into Keywords values ('DIABETES',			1208);
+insert into Keywords values ('CANCER',				1209);
+insert into Keywords values ('BEHAVIOUR',			1210);
+insert into Keywords values ('BEHAVIOR',			1212);
+insert into Keywords values ('POOR HEALTH',			1214);
+insert into Keywords values ('RESPIRATORY',			1216);
+insert into Keywords values ('AIR QUALITY',			1218);
+insert into Keywords values ('MORTALITY',			1220);
+insert into Keywords values ('HUMAN HEALTH',			1222);
+
+
+################################################################################
+##
+##		1300 Series Keywords -- Youth Education
+##
+################################################################################
+insert into Keywords values ('IDENTIFYING TREE',		1300);
+insert into Keywords values ('TREE IDENTIFICATION',		1302);
+insert into Keywords values ('STUDENTS',			1304);
+insert into Keywords values ('OPTIONAL LABORATORY',		1306);
+insert into Keywords values ('ELEMENTARY SCHOOL',		1308);
+insert into Keywords values ('MIDDLE SCHOOL',			1312);
+insert into Keywords values ('CLASS HERBARIUM',			1314);
+insert into Keywords values ('SOIL',				1316);
+insert into Keywords values ('LABORATORY',			1318);
+insert into Keywords values ('SCHOOL',				1320);
+insert into Keywords values ('CLASS',				1322);
+insert into Keywords values ('TEACHER',				1324);
+
+
+################################################################################
+##
+##		1400 Series Keywords -- Adult Education
+##
+################################################################################
+insert into Keywords values ('WORKSHOP',			1400);
+insert into Keywords values ('OUTREACH',			1402);
+insert into Keywords values ('MEETING',				1404);
+insert into Keywords values ('EDUCATION',			1406);
+
+
+################################################################################
+##
+##		1500 Series Keywords -- Urban Forest Sucess Stories and Reports
+##
+################################################################################
+insert into Keywords values ('POLLUTION REMOVAL',		1500);
+insert into Keywords values ('CARBON STORAGE',			1502);
+insert into Keywords values ('ECOSYSTEM SERVICE',		1504);
+insert into Keywords values ('PROGRAM',				1508);
+insert into Keywords values ('UTILIZATION',			1510);
+insert into Keywords values ('OPPORTUNITIES',			1512);
+insert into Keywords values ('OPPORTUNITY',			1514);
+insert into Keywords values ('JOBS',				1516);
+insert into Keywords values ('EMISSIONS',			1520);
+insert into Keywords values ('LANDFILL',			1522);
+
+
+################################################################################
+##
+##		1600 Series Keywords -- Using Urban Wood
+##
+################################################################################
+insert into Keywords values ('FIREWOOD',			1600);
+insert into Keywords values ('LUMBER',				1602);
+insert into Keywords values ('LOG',				1604);
+insert into Keywords values ('FUEL',				1606);
+insert into Keywords values ('FURNITURE',			1608);
+insert into Keywords values ('ORGANIZATIONS',			1610);
+insert into Keywords values ('BIOMASS',				1612);
+insert into Keywords values ('REMOVAL',				1614);
+insert into Keywords values ('DEVELOPMENT',			1616);
+insert into Keywords values ('TRANSPORT',			1618);
+insert into Keywords values ('PALLETS',				1620);
+insert into Keywords values ('RECYCLING',			1622);
+insert into Keywords values ('ART',				1624);
+insert into Keywords values ('SLABS',				1626);
+insert into Keywords values ('VALUABLE',			1628);
+
+
+################################################################################
+##
+##		1700 Series Keywords -- Sawing and Sawmills
+##
+################################################################################
+insert into Keywords values ('MILLS',				1700);
+insert into Keywords values ('FLITCH',				1702);
+insert into Keywords values ('LIVE SAW',			1704);
+insert into Keywords values ('SAWMILL',				1706);
+insert into Keywords values ('RECOVERY',			1710);
+insert into Keywords values ('THICKNESS',			1712);
+insert into Keywords values ('KERF',				1714);
+insert into Keywords values ('CLEAR',				1718);
+insert into Keywords values ('SAWYER',				1720);
+insert into Keywords values ('TAPER',				1722);
+insert into Keywords values ('DRIED',				1724);
+insert into Keywords values ('BOARDS',				1726);
+insert into Keywords values ('CUT',				1728);
+insert into Keywords values ('BOARD',				1730);	
+insert into Keywords values ('FACES',				1732);
+insert into Keywords values ('BOF',				1734);
+insert into Keywords values ('SAWN',				1736);
+insert into Keywords values ('YIELD',				1740);
+insert into Keywords values ('SAWING',				1742);
+insert into Keywords values ('FOOT',				1746);
+insert into Keywords values ('GRADE LUMBER',			1748);
+insert into Keywords values ('LUMBER RECOVERY',			1750);
+insert into Keywords values ('OPENING FACE',			1752);
+insert into Keywords values ('SAWING VARIATION',		1754);
+
+
+################################################################################
+##
+##		1800 Series Keywords -- Lumber Drying
+##
+################################################################################
+insert into Keywords values ('% MC',				1800);
+insert into Keywords values ('PERCENT MC',			1802);
+insert into Keywords values ('KILN',				1804);
+insert into Keywords values ('DRIED LUMBER',			1806);
+insert into Keywords values ('BULB DEPRESSION	',		1808);
+insert into Keywords values ('BULB TEMPERATURE',		1810);
+insert into Keywords values ('KILN SAMPLE',			1812);
+insert into Keywords values ('DRY KILN',			1814);
+insert into Keywords values ('AIR DRYING',			1816);
+insert into Keywords values ('DRYING',				1818);
+insert into Keywords values ('DRYING RATE',			1820);
+insert into Keywords values ('KILN DRYING',			1822);
+insert into Keywords values ('DRYING DEFECTS',			1824);
+insert into Keywords values ('DRYING PROCESS',			1826);
+insert into Keywords values ('AVERAGE MC',			    1828);
+insert into Keywords values ('RELATIVE HUMIDITY',		1830);
+insert into Keywords values ('MOISTURE CONTENT',		1832);
+
+
+################################################################################
+##
+##		1900 Series Keywords -- State and Federal Web Pages and Programs
+##
+################################################################################
+insert into Keywords values ('GOVERNMENT',			    1900);
+insert into Keywords values ('STATE',				    1902);
+insert into Keywords values ('FEDERAL',				    1904);
+insert into Keywords values ('FOREST SERVICE',			1906);
+
+
+################################################################################
+##
+##		4000 Series Keywords -- Urban Reclaimed Reused wood
+##
+## Note that the keywords for this section are largely a Cartesian product of the
+## product and modifier keywords lists below:
+##
+## Products:    BARN BEAM CONSTRUCTION DEBRIS
+##    CONSTRUCTION WASTE DECONSTRUCTION DEBRIS   DEMOLITION DEBRIS
+##    DEMOLITION WASTE   ENERGY RECOVERY    FLOORING
+##    LUMBER   MATERIAL OLD GROWTH
+##    OLD BUILDINGS PALLET   PLANKS
+##    TIMBER   TREEWOOD
+##
+## Modifiers:   DISCARDED   RECLAIMED  RECOVERED  RECYCLED
+##    REPURPOSED  RESAWNREUSEDSALVAGED
+##    UPCYCLED
+##
+###############################################################################
+
+insert into Keywords values ('REPURPOSED DECONSTRUCTION',	    4000);
+insert into Keywords values ('ANTIQUE TIMBER',			        4002);
+insert into Keywords values ('VINTAGE TIMBER',			        4004);
+insert into Keywords values ('FSC CERTIFIED RECYCLED',		    4006);
+insert into Keywords values ('WASTE WOOD',			            4008);
+insert into Keywords values ('WOOD WASTE',			            4009);
+insert into Keywords values ('WOOD REUSE',			            4010);
+insert into Keywords values ('WOOD RECYCLING',		   	        4012);
+insert into Keywords values ('WOOD RECOVERY',		   	        4014);
+insert into Keywords values ('DISCARDED BARN',		   	        4016);
+insert into Keywords values ('DISCARDED BEAM',		   	        4018);
+insert into Keywords values ('DISCARDED CONSTRUCTION DEBRIS',	4020);
+insert into Keywords values ('DISCARDED CONSTRUCTION WASTE',	4022);
+insert into Keywords values ('DISCARDED DECONSTRUCTION DEBRIS',	4024);
+insert into Keywords values ('DISCARDED DEMOLITION DEBRIS',	    4025);
+insert into Keywords values ('DISCARDED DEMOLITION WASTE',	    4026);
+insert into Keywords values ('DISCARDED ENERGY RECOVERY',	    4028);
+insert into Keywords values ('DISCARDED FLOORING',		        4030);
+insert into Keywords values ('DISCARDED LUMBER',		        4032);
+insert into Keywords values ('DISCARDED MATERIAL',		        4034);
+insert into Keywords values ('DISCARDED OLD GROWTH',		    4035);
+insert into Keywords values ('DISCARDED OLD BUILDINGS',		    4036);
+insert into Keywords values ('DISCARDED PALLET',		        4038);
+insert into Keywords values ('DISCARDED PLANKS',		        4040);
+insert into Keywords values ('DISCARDED TIMBER',		        4042);
+insert into Keywords values ('DISCARDED TREE',		  	        4044);
+insert into Keywords values ('DISCARDED WOOD',		  	        4045);
+insert into Keywords values ('RECLAIMED BARN',		  	        4046);
+insert into Keywords values ('RECLAIMED BEAM',		  	        4048);
+insert into Keywords values ('RECLAIMED CONSTRUCTION DEBRIS',	4050);
+insert into Keywords values ('RECLAIMED CONSTRUCTION WASTE',	4052);
+insert into Keywords values ('RECLAIMED DECONSTRUCTION DEBRIS',	4054);
+insert into Keywords values ('RECLAIMED DEMOLITION DEBRIS',	    4056);
+insert into Keywords values ('RECLAIMED DEMOLITION WASTE',	    4058);
+insert into Keywords values ('RECLAIMED ENERGY RECOVERY',	    4060);
+insert into Keywords values ('RECLAIMED FLOORING',		        4062);
+insert into Keywords values ('RECLAIMED LUMBER',		        4064);
+insert into Keywords values ('RECLAIMED MATERIAL',		        4066);
+insert into Keywords values ('RECLAIMED OLD GROWTH',		    4068);
+insert into Keywords values ('RECLAIMED OLD BUILDINGS',		    4070);
+insert into Keywords values ('RECLAIMED PALLET',		        4072);
+insert into Keywords values ('RECLAIMED PLANKS',		        4074);
+insert into Keywords values ('RECLAIMED TIMBER',		        4076);
+insert into Keywords values ('RECLAIMED TREE',			        4078);
+insert into Keywords values ('RECLAIMED WOOD',		  	        4080);
+insert into Keywords values ('RECOVERED BARN',		  	        4082);
+insert into Keywords values ('RECOVERED BEAM',		  	        4084);
+insert into Keywords values ('RECOVERED CONSTRUCTION DEBRIS',	4086);
+insert into Keywords values ('RECOVERED CONSTRUCTION WASTE',	4088);
+insert into Keywords values ('RECOVERED DECONSTRUCTION DEBRIS',	4090);
+insert into Keywords values ('RECOVERED DEMOLITION DEBRIS',	    4092);
+insert into Keywords values ('RECOVERED DEMOLITION WASTE',	    4094);
+insert into Keywords values ('RECOVERED ENERGY RECOVERY',	    4096);
+insert into Keywords values ('RECOVERED FLOORING',		        4098);
+insert into Keywords values ('RECOVERED LUMBER',		        4100);
+insert into Keywords values ('RECOVERED MATERIAL',		        4102);
+insert into Keywords values ('RECOVERED OLD GROWTH',		    4104);
+insert into Keywords values ('RECOVERED OLD BUILDINGS',		    4106);
+insert into Keywords values ('RECOVERED PALLET',		        4108);
+insert into Keywords values ('RECOVERED PLANKS',		        4110);
+insert into Keywords values ('RECOVERED TIMBER',		        4112);
+insert into Keywords values ('RECOVERED TREE',		  	        4114);
+insert into Keywords values ('RECOVERED WOOD',		  	        4116);
+insert into Keywords values ('RECYCLED BARN',		  	        4118);
+insert into Keywords values ('RECYCLED BEAM',		  	        4120);
+insert into Keywords values ('RECYCLED CONSTRUCTION DEBRIS',	4122);
+insert into Keywords values ('RECYCLED CONSTRUCTION WASTE',	    4124);
+insert into Keywords values ('RECYCLED DECONSTRUCTION DEBRIS',	4126);
+insert into Keywords values ('RECYCLED DEMOLITION DEBRIS',	    4128);
+insert into Keywords values ('RECYCLED DEMOLITION WASTE',	    4130);
+insert into Keywords values ('RECYCLED ENERGY RECOVERY',	    4132);
+insert into Keywords values ('RECYCLED FLOORING',		        4134);
+insert into Keywords values ('RECYCLED LUMBER',		  	        4136);
+insert into Keywords values ('RECYCLED MATERIAL',		        4138);
+insert into Keywords values ('RECYCLED OLD GROWTH',		        4140);
+insert into Keywords values ('RECYCLED OLD BUILDINGS',		    4142);
+insert into Keywords values ('RECYCLED PALLET',		 	        4144);
+insert into Keywords values ('RECYCLED PLANKS',		  	        4146);
+insert into Keywords values ('RECYCLED TIMBER',		  	        4148);
+insert into Keywords values ('RECYCLED TREE',		  	        4150);
+insert into Keywords values ('RECYCLED WOOD',		  	        4152);
+insert into Keywords values ('REPURPOSED BARN',		  	        4154);
+insert into Keywords values ('REPURPOSED BEAM',		  	        4155);
+insert into Keywords values ('REPURPOSED CONSTRUCTION DEBRIS',	4156);
+insert into Keywords values ('REPURPOSED CONSTRUCTION WASTE',	4158);
+insert into Keywords values ('REPURPOSED DECONSTRUCTION DEBRIS',4160);
+insert into Keywords values ('REPURPOSED DEMOLITION DEBRIS',	4162);
+insert into Keywords values ('REPURPOSED DEMOLITION WASTE',	    4164);
+insert into Keywords values ('REPURPOSED ENERGY RECOVERY',	    4166);
+insert into Keywords values ('REPURPOSED FLOORING',		        4168);
+insert into Keywords values ('REPURPOSED LUMBER',		        4170);
+insert into Keywords values ('REPURPOSED MATERIAL',		        4172);
+insert into Keywords values ('REPURPOSED OLD GROWTH',		    4174);
+insert into Keywords values ('REPURPOSED OLD BUILDINGS',	    4176);
+insert into Keywords values ('REPURPOSED PALLET',		        4178);
+insert into Keywords values ('REPURPOSED PLANKS',		        4180);
+insert into Keywords values ('REPURPOSED TIMBER',		        4182);
+insert into Keywords values ('REPURPOSED TREE',		  	        4184);
+insert into Keywords values ('REPURPOSED WOOD',		  	        4186);
+insert into Keywords values ('RESAWN BARN',		  	            4188);
+insert into Keywords values ('RESAWN BEAM',		  	            4190);
+insert into Keywords values ('RESAWN CONSTRUCTION DEBRIS',	    4192);
+insert into Keywords values ('RESAWN CONSTRUCTION WASTE',	    4194);
+insert into Keywords values ('RESAWN DECONSTRUCTION DEBRIS',	4196);
+insert into Keywords values ('RESAWN DEMOLITION DEBRIS',	    4198);
+insert into Keywords values ('RESAWN DEMOLITION WASTE',		    4200);
+insert into Keywords values ('RESAWN ENERGY RECOVERY',		    4202);
+insert into Keywords values ('RESAWN FLOORING',			        4204);
+insert into Keywords values ('RESAWN LUMBER',	    		    4206);
+insert into Keywords values ('RESAWN MATERIAL',	   		        4208);
+insert into Keywords values ('RESAWN OLD GROWTH',	   	4210);
+insert into Keywords values ('RESAWN OLD BUILDINGS',	   	4212);
+insert into Keywords values ('RESAWN PALLET',	   		4214);
+insert into Keywords values ('RESAWN PLANKS',	   		4216);
+insert into Keywords values ('RESAWN TIMBER',	   		4218);
+insert into Keywords values ('RESAWN TREE',	   		4220);
+insert into Keywords values ('RESAWN WOOD',	   		4222);
+insert into Keywords values ('REUSED BARN',	   		4224);
+insert into Keywords values ('REUSED BEAM',	    		4226);
+insert into Keywords values ('REUSED CONSTRUCTION DEBRIS',	4228);
+insert into Keywords values ('REUSED CONSTRUCTION WASTE',	4230);
+insert into Keywords values ('REUSED DECONSTRUCTION DEBRIS',	4232);
+insert into Keywords values ('REUSED DEMOLITION DEBRIS',	4234);
+insert into Keywords values ('REUSED DEMOLITION WASTE',	  	4236);
+insert into Keywords values ('REUSED ENERGY RECOVERY',	   	4238);
+insert into Keywords values ('REUSED FLOORING',	  	 	4240);
+insert into Keywords values ('REUSED LUMBER',	   		4242);
+insert into Keywords values ('REUSED MATERIAL',	   		4244);
+insert into Keywords values ('REUSED OLD GROWTH',	   	4246);
+insert into Keywords values ('REUSED OLD BUILDINGS',	   	4248);
+insert into Keywords values ('REUSED PALLET',	   		4250);
+insert into Keywords values ('REUSED PLANKS',	   		4252);
+insert into Keywords values ('REUSED TIMBER',	   		4254);
+insert into Keywords values ('REUSED TREE',	   		4256);
+insert into Keywords values ('REUSED WOOD',	   		4258);
+insert into Keywords values ('SALVAGED BARN',	   		4260);
+insert into Keywords values ('SALVAGED BEAM',	   		4262);
+insert into Keywords values ('SALVAGED CONSTRUCTION DEBRIS',	4264);
+insert into Keywords values ('SALVAGED CONSTRUCTION WASTE',	4266);
+insert into Keywords values ('SALVAGED DECONSTRUCTION DEBRIS',	4268);
+insert into Keywords values ('SALVAGED DEMOLITION DEBRIS',	4270);
+insert into Keywords values ('SALVAGED DEMOLITION WASTE',	4272);
+insert into Keywords values ('SALVAGED ENERGY RECOVERY',	4274);
+insert into Keywords values ('SALVAGED FLOORING',		4276);
+insert into Keywords values ('SALVAGED LUMBER',			4278);
+insert into Keywords values ('SALVAGED MATERIAL',	   	4280);
+insert into Keywords values ('SALVAGED OLD GROWTH',	   	4282);
+insert into Keywords values ('SALVAGED OLD BUILDINGS',	   	4284);
+insert into Keywords values ('SALVAGED PALLET',	   		4286);
+insert into Keywords values ('SALVAGED PLANKS',	   		4288);
+insert into Keywords values ('SALVAGED TIMBER',	   		4290);
+insert into Keywords values ('SALVAGED TREE',	   		4292);
+insert into Keywords values ('SALVAGED WOOD',	   		4294);
+insert into Keywords values ('UPCYCLED BARN',	   		4296);
+insert into Keywords values ('UPCYCLED BEAM',	   		4298);
+insert into Keywords values ('UPCYCLED CONSTRUCTION DEBRIS',	4300);
+insert into Keywords values ('UPCYCLED CONSTRUCTION WASTE',	4302);
+insert into Keywords values ('UPCYCLED DECONSTRUCTION DEBRIS',	4304);
+insert into Keywords values ('UPCYCLED DEMOLITION DEBRIS',	4306);
+insert into Keywords values ('UPCYCLED DEMOLITION WASTE',	4308);
+insert into Keywords values ('UPCYCLED ENERGY RECOVERY',	4310);
+insert into Keywords values ('UPCYCLED FLOORING',		4312);
+insert into Keywords values ('UPCYCLED LUMBER',			4314);
+insert into Keywords values ('UPCYCLED MATERIAL',		4316);
+insert into Keywords values ('UPCYCLED OLD GROWTH',		4318);
+insert into Keywords values ('UPCYCLED OLD BUILDINGS',		4320);
+insert into Keywords values ('UPCYCLED PALLET',			4322);
+insert into Keywords values ('UPCYCLED PLANKS',			4324);
+insert into Keywords values ('UPCYCLED TIMBER',			4326);
+insert into Keywords values ('UPCYCLED TREE',			4328);
+insert into Keywords values ('UPCYCLED WOOD',			4330);
+
+
+
+
+################################################################################
+##	                   Tree Species
+#
+# NOTE: These will need to loaded into the database as a secondary, yet important,
+#       set of keywords.  These will be searched for by the crawler.  These are
+#       also referenced to by the market place sale or wtb entries.
+################################################################################
+
+DROP TABLE IF EXISTS TreeSpecies;
+CREATE TABLE TreeSpecies (
+       commonName      VARCHAR(40) NOT NULL UNIQUE,
+       id    	       INT NOT NULL,
+       isHardwood      boolean,
+       isSoftwood      boolean,
+       isTropical      boolean,
+       
+       primary key (id),
+       index (commonName)
+);
+
+insert into TreeSpecies values ('ALDER',	            9000, 1, 0, 0);
+insert into TreeSpecies values ('ASH',	                9001, 1, 0, 0);
+insert into TreeSpecies values ('ASPEN',	            9002, 1, 0, 0);
+insert into TreeSpecies values ('BASSWOOD',             9004, 1, 0, 0);
+insert into TreeSpecies values ('BEECH',                9005, 1, 0, 0);
+insert into TreeSpecies values ('BIRCH',                9006, 1, 0, 0);
+insert into TreeSpecies values ('YELLOW BIRCH',	     	9040, 1, 0, 0);  
+insert into TreeSpecies values ('PAPER BIRCH',	     	9041, 1, 0, 0);  
+insert into TreeSpecies values ('BLACK BIRCH',	     	9042, 1, 0, 0);  
+insert into TreeSpecies values ('BUCKEYE',              9007, 1, 0, 0);
+insert into TreeSpecies values ('BUTTERNUT',            9008, 1, 0, 0);
+insert into TreeSpecies values ('CHERRY',               9009, 1, 0, 0);
+insert into TreeSpecies values ('COTTONWOOD',           9010, 1, 0, 0);
+insert into TreeSpecies values ('CHESTNUT',             9011, 1, 0, 0);
+insert into TreeSpecies values ('ELM',                  9012, 1, 0, 0);
+insert into TreeSpecies values ('HACKBERRY',            9013, 1, 0, 0);
+insert into TreeSpecies values ('HACKMATACK',           9043, 1, 0, 0); 
+insert into TreeSpecies values ('HICKORY',              9014, 1, 0, 0);
+insert into TreeSpecies values ('GUM',                  9015, 1, 0, 0);
+insert into TreeSpecies values ('LOCUST',               9016, 1, 0, 0);
+insert into TreeSpecies values ('MAPLE',                9017, 1, 0, 0);
+insert into TreeSpecies values ('RED MAPLE',	     	9034, 1, 0, 0);  
+insert into TreeSpecies values ('SOFT MAPLE',	     	9035, 1, 0, 0);  
+insert into TreeSpecies values ('HARD MAPLE',	     	9036, 1, 0, 0);  
+insert into TreeSpecies values ('SILVER MAPLE',	        9037, 1, 0, 0);  
+insert into TreeSpecies values ('STRIPED MAPLE',	    9038, 1, 0, 0);
+insert into TreeSpecies values ('SUGAR MAPLE',	     	9039, 1, 0, 0);  
+insert into TreeSpecies values ('NON-CONIFEROUS',       9018, 1, 0, 0);
+insert into TreeSpecies values ('OAK',                  9019, 1, 0, 0);
+insert into TreeSpecies values ('OAK RED',              9020, 1, 0, 0);
+insert into TreeSpecies values ('OAK NORTHERN RED',     9021, 1, 0, 0);
+insert into TreeSpecies values ('OAK SOUTHERN RED',     9022, 1, 0, 0);
+insert into TreeSpecies values ('OAK WHITE',            9023, 1, 0, 0);
+insert into TreeSpecies values ('OAK CHESTNUT',         9024, 1, 0, 0);
+insert into TreeSpecies values ('PECAN',                9025, 1, 0, 0);
+insert into TreeSpecies values ('POPLAR',               9026, 1, 0, 0);
+insert into TreeSpecies values ('POPLAR BALSAM',        9027, 1, 0, 0);
+insert into TreeSpecies values ('POPLAR YELLOW',        9028, 1, 0, 0);
+insert into TreeSpecies values ('TUPELO',               9029, 1, 0, 0);
+insert into TreeSpecies values ('WALNUT',               9030, 1, 0, 0);
+insert into TreeSpecies values ('WILLOW',               9031, 1, 0, 0);
+insert into TreeSpecies values ('MAGNOLIA',             9032, 1, 0, 0);
+insert into TreeSpecies values ('CUCUMBER',             9033, 1, 0, 0);
+insert into TreeSpecies values ('HARDWOOD',             9099, 1, 0, 0);
+
+# Softwoods
+insert into TreeSpecies values ('CEDAR',                9101, 0, 1, 0);
+insert into TreeSpecies values ('CYPRESS',              9102, 0, 1, 0);
+insert into TreeSpecies values ('CONIFEROUS',           9103, 0, 1, 0);
+insert into TreeSpecies values ('DOUGLAS FIR',          9104, 0, 1, 0);
+insert into TreeSpecies values ('FIR',                  9140, 0, 1, 0);  
+insert into TreeSpecies values ('SILVER FIR',	     	9141, 0, 1, 0);  
+insert into TreeSpecies values ('BALSAM FIR',	     	9142, 0, 1, 0);  
+insert into TreeSpecies values ('FRASIER FIR',	     	9143, 0, 1, 0);  
+insert into TreeSpecies values ('HEMLOCK',              9105, 0, 1, 0);
+insert into TreeSpecies values ('JUNIPER',              9106, 0, 1, 0);
+insert into TreeSpecies values ('LARCH',                9107, 0, 1, 0);
+insert into TreeSpecies values ('PINE',                 9108, 0, 1, 0);
+insert into TreeSpecies values ('HEART PINE',           9150, 0, 1, 0);
+insert into TreeSpecies values ('PINE JACK',            9109, 0, 1, 0);
+insert into TreeSpecies values ('PINE LODGEPOLE',       9110, 0, 1, 0);
+insert into TreeSpecies values ('PINE MONTEREY',        9111, 0, 1, 0);
+insert into TreeSpecies values ('PINE PONDEROSA',       9112, 0, 1, 0);
+insert into TreeSpecies values ('PINE RADIATA',         9139, 0, 1, 0);  
+insert into TreeSpecies values ('PINE RED',             9113, 0, 1, 0);
+insert into TreeSpecies values ('PINE SCOTS',           9114, 0, 1, 0);
+insert into TreeSpecies values ('PINE SUGAR',           9115, 0, 1, 0);
+insert into TreeSpecies values ('PINE WHITE',           9116, 0, 1, 0);
+insert into TreeSpecies values ('PINE EASTERN WHITE',   9117, 0, 1, 0);
+insert into TreeSpecies values ('PINE WESTERN WHITE',   9118, 0, 1, 0);
+insert into TreeSpecies values ('PINE SOUTHERN YELLOW', 9119, 0, 1, 0);
+insert into TreeSpecies values ('PINE LOBLOLLY',        9120, 0, 1, 0);
+insert into TreeSpecies values ('PINE LONGLEAF',        9121, 0, 1, 0);
+insert into TreeSpecies values ('PINE PITCH',           9122, 0, 1, 0);
+insert into TreeSpecies values ('PINE SHORTLEAF',       9123, 0, 1, 0);
+insert into TreeSpecies values ('SPRUCE-PINE-FIR',      9124, 0, 1, 0);
+insert into TreeSpecies values ('SPRUCE',               9125, 0, 1, 0);
+insert into TreeSpecies values ('SPRUCE BLACK ',        9126, 0, 1, 0);
+insert into TreeSpecies values ('SPRUCE NORWAY',        9127, 0, 1, 0);
+insert into TreeSpecies values ('SPRUCE RED ',          9128, 0, 1, 0);
+insert into TreeSpecies values ('SPRUCE SITKA ',        9129, 0, 1, 0);
+insert into TreeSpecies values ('SPRUCE WHITE',         9130, 0, 1, 0);
+insert into TreeSpecies values ('REDCEDAR',             9131, 0, 1, 0);
+insert into TreeSpecies values ('EASTERN REDCEDAR',     9132, 0, 1, 0);
+insert into TreeSpecies values ('WESTERN REDCEDAR',     9133, 0, 1, 0);
+insert into TreeSpecies values ('REDWOOD',              9134, 0, 1, 0);
+insert into TreeSpecies values ('TAMARACK',             9135, 0, 1, 0);
+insert into TreeSpecies values ('WHITECEDAR',           9136, 0, 1, 0);
+insert into TreeSpecies values ('WHITECEDAR NORTHERN',  9137, 0, 1, 0);
+insert into TreeSpecies values ('WHITECEDAR ATLANTIC',  9138, 0, 1, 0);
+insert into TreeSpecies values ('SOFTWOOD',             9199, 0, 1, 0);
+
+
+#Tropical
+insert into TreeSpecies values ('ABACHI',               9201, 0, 0, 1);
+insert into TreeSpecies values ('ARUACARIA',            9202, 0, 0, 1);
+insert into TreeSpecies values ('BALSA',                9203, 0, 0, 1);
+insert into TreeSpecies values ('BUBINGA',              9204, 0, 0, 1);
+insert into TreeSpecies values ('CORKWOOD',             9205, 0, 0, 1);
+insert into TreeSpecies values ('EBONY',                9206, 0, 0, 1);
+insert into TreeSpecies values ('EUCALYPTUS',           9207, 0, 0, 1);
+insert into TreeSpecies values ('GREENHEART',           9208, 0, 0, 1);
+insert into TreeSpecies values ('LYPTUS',               9209, 0, 0, 1);
+insert into TreeSpecies values ('JARRAH',               9210, 0, 0, 1);
+insert into TreeSpecies values ('KAURI',                9211, 0, 0, 1);
+insert into TreeSpecies values ('KARRI',                9212, 0, 0, 1);
+insert into TreeSpecies values ('MAHOGANY',             9213, 0, 0, 1);
+insert into TreeSpecies values ('MAHOGANY, AFRICAN',    9214, 0, 0, 1);
+insert into TreeSpecies values ('MAHOGANY, BIGLEAF',    9215, 0, 0, 1);
+insert into TreeSpecies values ('MERANTI',              9216, 0, 0, 1);
+insert into TreeSpecies values ('MERBAU',               9217, 0, 0, 1);
+insert into TreeSpecies values ('OKOUME',               9218, 0, 0, 1);
+insert into TreeSpecies values ('PADAUK',               9219, 0, 0, 1);
+insert into TreeSpecies values ('PURPLEHEART',          9220, 0, 0, 1);
+insert into TreeSpecies values ('REDHEART',             9221, 0, 0, 1);
+insert into TreeSpecies values ('ROSEWOOD',             9222, 0, 0, 1);
+insert into TreeSpecies values ('SANDALWOOD',           9223, 0, 0, 1);
+insert into TreeSpecies values ('SAPELE',               9225, 0, 0, 1);
+insert into TreeSpecies values ('SPANISH-CEDAR',        9226, 0, 0, 1);
+insert into TreeSpecies values ('TEAK',                 9227, 0, 0, 1);
+insert into TreeSpecies values ('WENGE',                9228, 0, 0, 1);
+insert into TreeSpecies values ('MAHOGANY, HONDURAS',   9229, 0, 0, 1);
+
+#Alternate Species Names
+insert into TreeSpecies values ('YELLOW PINE',          9300, 0, 1, 0);
+insert into TreeSpecies values ('YELLOW POPLAR',        9301, 1, 0, 0);
+insert into TreeSpecies values ('AFRICAN MAHOGANY',     9302, 0, 0, 1);
+insert into TreeSpecies values ('BIGLEAF MAHOGANY',     9303, 0, 0, 1);
+insert into TreeSpecies values ('BALSAM POPLAR',        9304, 1, 0, 0);
+insert into TreeSpecies values ('YELLOW-POPLAR',        9305, 1, 0, 0);
+insert into TreeSpecies values ('TULIP POPLAR',         9306, 1, 0, 0);
+insert into TreeSpecies values ('SPANISH CEDAR',        9307, 0, 1, 0);
+insert into TreeSpecies values ('RED OAK',              9308, 1, 0, 0);
+insert into TreeSpecies values ('NORTHERN RED OAK',     9309, 1, 0, 0);
+insert into TreeSpecies values ('SOUTHERN RED OAK',     9310, 1, 0, 0);
+insert into TreeSpecies values ('WHITE OAK',            9311, 1, 0, 0);
+insert into TreeSpecies values ('CHESTNUT OAK',         9312, 1, 0, 0);
+insert into TreeSpecies values ('JACK PINE',            9315, 0, 1, 0);
+insert into TreeSpecies values ('LODGEPOLE PINE',       9316, 0, 1, 0);
+insert into TreeSpecies values ('MONTEREY PINE',        9317, 0, 1, 0);
+insert into TreeSpecies values ('PONDEROSA PINE',       9318, 0, 1, 0);
+insert into TreeSpecies values ('RED PINE',             9319, 0, 1, 0);
+insert into TreeSpecies values ('SCOTS PINE',           9320, 0, 1, 0);
+insert into TreeSpecies values ('SUGAR PINE',           9321, 0, 1, 0);
+insert into TreeSpecies values ('WHITE PINE',           9322, 0, 1, 0);
+insert into TreeSpecies values ('EASTERN WHITE PINE',   9323, 0, 1, 0);
+insert into TreeSpecies values ('WESTERN WHITE PINE',   9324, 0, 1, 0);
+insert into TreeSpecies values ('SOUTHERN YELLOW PINE', 9325, 0, 1, 0);
+insert into TreeSpecies values ('LOBLOLLY PINE',        9326, 0, 1, 0);
+insert into TreeSpecies values ('LONGLEAF PINE',        9327, 0, 1, 0);
+insert into TreeSpecies values ('PITCH PINE',           9328, 0, 1, 0);
+insert into TreeSpecies values ('SHORTLEAF PINE',       9329, 0, 1, 0);
+insert into TreeSpecies values ('NORTHERN WHITECEDAR',  9330, 0, 1, 0);
+insert into TreeSpecies values ('ATLANTIC WHITECEDAR',  9331, 0, 1, 0);
+insert into TreeSpecies values ('BLACK SPRUCE',         9332, 0, 1, 0);
+insert into TreeSpecies values ('NORWAY SPRUCE',        9333, 0, 1, 0);
+insert into TreeSpecies values ('RED SPRUCE',           9334, 0, 1, 0);
+insert into TreeSpecies values ('SITKA SPRUCE',         9335, 0, 1, 0);
+insert into TreeSpecies values ('WHITE SPRUCE',         9336, 0, 1, 0);
+insert into TreeSpecies values ('SPF',                  9337, 0, 1, 0);
+insert into TreeSpecies values ('YELLOW-PINE',          9338, 0, 1, 0);
+insert into TreeSpecies values ('RADIATA',              9339, 0, 0, 1); 
+insert into TreeSpecies values ('EASTERN RED CEDAR',    9341, 0, 1, 0);
+insert into TreeSpecies values ('WESTERN RED CEDAR',    9343, 0, 1, 0);
+insert into TreeSpecies values ('BIRCH YELLOW',         9344, 1, 0, 0);
+insert into TreeSpecies values ('BIRCH PAPER',          9345, 1, 0, 0);
+insert into TreeSpecies values ('BIRCH BLACK',          9346, 1, 0, 0);
+insert into TreeSpecies values ('WHITE WALNUT',         9347, 1, 0, 0);
+insert into TreeSpecies values ('WALNUT WHITE',         9348, 1, 0, 0);
+insert into TreeSpecies values ('MAPLE HARD',           9349, 1, 0, 0);
+insert into TreeSpecies values ('MAPLE RED',            9350, 1, 0, 0);
+insert into TreeSpecies values ('MAPLE SILVER',         9351, 1, 0, 0);
+insert into TreeSpecies values ('MAPLE SOFT',           9352, 1, 0, 0);
+insert into TreeSpecies values ('MAPLE STRIPED',        9353, 1, 0, 0);
+insert into TreeSpecies values ('MAPLE SUGAR',          9354, 1, 0, 0);
+insert into TreeSpecies values ('BLACK WALNUT',         9355, 1, 0, 0);
+insert into TreeSpecies values ('WALNUT BLACK',         9356, 1, 0, 0);
+
+
+################################################################################
+#
+# Define a list of exclusionary keywords used to identify links that very
+# likely will not contain any information of interest. 
+#
+
+DROP TABLE IF EXISTS ExcludeKeywords;
+CREATE TABLE ExcludeKeywords (
+       id           INT NOT NULL AUTO_INCREMENT UNIQUE,
+       keyword 	    varchar(25) NOT NULL,
+
+       primary key (id),
+       index (keyword)
+);
+
+
+#
+# Preload the database with a set of exclusionary keywords that help
+# prevent the crawler from searching junk or off-topic web sites.
+#
+#  Medical Keywords
+#
+insert into ExcludeKeywords values (default, 'VIAGRA');
+insert into ExcludeKeywords values (default, 'PHARMACY');
+insert into ExcludeKeywords values (default, 'PAIN KILLER');
+insert into ExcludeKeywords values (default, 'PAIN CLINIC');
+insert into ExcludeKeywords values (default, 'STERIOD');
+insert into ExcludeKeywords values (default, 'HORMONE');
+insert into ExcludeKeywords values (default, 'ALL NATURAL');
+insert into ExcludeKeywords values (default, 'RX ');
+insert into ExcludeKeywords values (default, 'PAIN MEDS');
+insert into ExcludeKeywords values (default, 'DIET');
+insert into ExcludeKeywords values (default, 'LOSE WEIGHT');
+insert into ExcludeKeywords values (default, 'PHARMA');
+
+
+#
+# Scenic and Tourist Attraction keywords
+#
+insert into ExcludeKeywords values (default, 'PARKS');
+insert into ExcludeKeywords values (default, 'HISTORIC SITE');
+insert into ExcludeKeywords values (default, 'TOURISM');
+insert into ExcludeKeywords values (default, 'MUSEUM');
+insert into ExcludeKeywords values (default, 'FESTIVAL');
+
+#
+# Generic and Scam Keywords
+#
+insert into ExcludeKeywords values (default, 'APPLY ONLINE');
+insert into ExcludeKeywords values (default, 'AS SEEN ON TV');
+insert into ExcludeKeywords values (default, 'BANKRUPTCY');
+insert into ExcludeKeywords values (default, 'DVD');
+insert into ExcludeKeywords values (default, 'CONGRATULATIONS');
+insert into ExcludeKeywords values (default, 'DEBT');
+insert into ExcludeKeywords values (default, 'CREDIT CHECK');
+insert into ExcludeKeywords values (default, 'CREDIT BUREAU');
+insert into ExcludeKeywords values (default, 'BALDNESS');
+insert into ExcludeKeywords values (default, 'CREDITORS');
+insert into ExcludeKeywords values (default, 'CASINO');
+insert into ExcludeKeywords values (default, 'EASY TERMS');
+insert into ExcludeKeywords values (default, 'RISK FREE');
+insert into ExcludeKeywords values (default, 'INTEREST RATE');
+insert into ExcludeKeywords values (default, 'DRASTICALLY REDUCED');      
+insert into ExcludeKeywords values (default, 'CANCEL AT ANY TIME');       
+insert into ExcludeKeywords values (default, 'REVERSE AGING');
+insert into ExcludeKeywords values (default, 'REMOVE WRINKLES');
+insert into ExcludeKeywords values (default, 'ERASE WRINKLES');
+insert into ExcludeKeywords values (default, 'MEET SINGLE');
+insert into ExcludeKeywords values (default, 'DISCRETE');
+insert into ExcludeKeywords values (default, 'STOP SNORING');
+insert into ExcludeKeywords values (default, 'REFINANCE');
+insert into ExcludeKeywords values (default, 'YOU HAVE BEEN SELECTED');
+
+#
+# Miscellaneous off-topic keywords
+# 
+#insert into ExcludeKeywords values (default, 'TOY');
+insert into ExcludeKeywords values (default, 'NEWSPAPER');
+insert into ExcludeKeywords values (default, 'CLASSIC LEARNING');
+insert into ExcludeKeywords values (default, 'SPORTS');
+insert into ExcludeKeywords values (default, 'NASCAR');
+insert into ExcludeKeywords values (default, 'SHOPPING'); 
+insert into ExcludeKeywords values (default, 'CENTRAL LIMIT THEOR');
+insert into ExcludeKeywords values (default, 'TICKET');
+insert into ExcludeKeywords values (default, 'RADIO');
+insert into ExcludeKeywords values (default, 'TELEVISION');
+insert into ExcludeKeywords values (default, 'LISTEN');
+insert into ExcludeKeywords values (default, 'EMPLOYMENT');
+insert into ExcludeKeywords values (default, 'POLICE');
+insert into ExcludeKeywords values (default, 'ANIMAL');
+insert into ExcludeKeywords values (default, 'SOIL');
+
+insert into ExcludeKeywords values (default, 'DRAPES');
+insert into ExcludeKeywords values (default, 'DRAPERY');
+insert into ExcludeKeywords values (default, 'MOTORCYCLE');
+insert into ExcludeKeywords values (default, 'SCOOTER');
+insert into ExcludeKeywords values (default, 'PHOTOS');
+insert into ExcludeKeywords values (default, 'OPTICS');
+insert into ExcludeKeywords values (default, 'PHOTONICS');
+insert into ExcludeKeywords values (default, 'FICTION');
+insert into ExcludeKeywords values (default, 'FOOD');
+insert into ExcludeKeywords values (default, 'NUTRITION');
+insert into ExcludeKeywords values (default, 'IMAGINARY');
+insert into ExcludeKeywords values (default, 'COMIC');
+insert into ExcludeKeywords values (default, 'SURGERY');
+insert into ExcludeKeywords values (default, 'BIOMEDICINE');
+insert into ExcludeKeywords values (default, 'INTERNAL+BIOMEDICINE');
+insert into ExcludeKeywords values (default, 'LIFE+SCIENCE');
+insert into ExcludeKeywords values (default, 'EMAIL MARKETING');
+insert into ExcludeKeywords values (default, 'DIRECT MARKETING');
+insert into ExcludeKeywords values (default, 'WEBSITE HOSTING');
+insert into ExcludeKeywords values (default, 'GENEALOGY');
+insert into ExcludeKeywords values (default, 'CORONAVIRUS');
+insert into ExcludeKeywords values (default, 'COVID-19');
+insert into ExcludeKeywords values (default, 'REPUBLICAN');
+insert into ExcludeKeywords values (default, 'DEMOCRAT');
+insert into ExcludeKeywords values (default, 'POLITICAL');
+insert into ExcludeKeywords values (default, 'RIGHT WING');
+insert into ExcludeKeywords values (default, 'LEFT WING');
+insert into ExcludeKeywords values (default, 'TEEN DRIVER');
+insert into ExcludeKeywords values (default, 'TEEN DRIVING');
+insert into ExcludeKeywords values (default, 'INTOXICATED');
+insert into ExcludeKeywords values (default, 'DISTRACTED DRIVING');
+insert into ExcludeKeywords values (default, 'RECKLESS DRIVING');
+insert into ExcludeKeywords values (default, 'FUNERAL');
+insert into ExcludeKeywords values (default, 'XXX');
+
+################################################################################
+#
+# Preload the database with a set of domain names that define sites which
+# should not be searched or indexed.
+#
+insert into ExcludedSites values (default, 'duckduckgo.com');
+insert into ExcludedSites values (default, 'duck.co');
+insert into ExcludedSites values (default, 'duckduckhack.com');
+insert into ExcludedSites values (default, 'google.com');
+insert into ExcludedSites values (default, 'googleusercontent.com');
+insert into ExcludedSites values (default, 'godaddy.com');
+insert into ExcludedSites values (default, 'joomla.com');
+insert into ExcludedSites values (default, 'amazon.com');
+insert into ExcludedSites values (default, 'walmart.com');
+insert into ExcludedSites values (default, 'metawellness.com');
+insert into ExcludedSites values (default, 'npr.org');
+insert into ExcludedSites values (default, 'about.com');
+insert into ExcludedSites values (default, 'mapquest.com');
+insert into ExcludedSites values (default, 'bing.com');
+insert into ExcludedSites values (default, 'motherearthnews.com');
+insert into ExcludedSites values (default, 'ask.com');
+insert into ExcludedSites values (default, 'wow.com');
+insert into ExcludedSites values (default, 'webcrawler.com');
+insert into ExcludedSites values (default, 'infospace.com');
+insert into ExcludedSites values (default, 'info.com');
+insert into ExcludedSites values (default, 'dogpile.com');
+insert into ExcludedSites values (default, 'smosh.com');
+insert into ExcludedSites values (default, 'magelo.com');
+insert into ExcludedSites values (default, 'usatoday.com');
+insert into ExcludedSites values (default, 'yahoo.com');
+insert into ExcludedSites values (default, 'youtube.com');
+insert into ExcludedSites values (default, 'wikipedia.org');
+insert into ExcludedSites values (default, 'linkedin.com');
+insert into ExcludedSites values (default, 'wunderground.com');
+insert into ExcludedSites values (default, 'indeed.com');
+insert into ExcludedSites values (default, 'nytimes.com');
+insert into ExcludedSites values (default, 'craigslist.com');
+insert into ExcludedSites values (default, 'justia.com');
+insert into ExcludedSites values (default, 'woodmarketsupport.com');
+insert into ExcludedSites values (default, 'ehow.com');
+insert into ExcludedSites values (default, 'twitter.com');
+insert into ExcludedSites values (default, 'allpages.com');
+insert into ExcludedSites values (default, 'localguides.com');
+insert into ExcludedSites values (default, 'pinterest.com');
+insert into ExcludedSites values (default, 'instagram.com');
+insert into ExcludedSites values (default, 'ebay.com');
+insert into ExcludedSites values (default, 'yelp.com');
+insert into ExcludedSites values (default, 'angieslist.com');
+insert into ExcludedSites values (default, 'videolike.org');
+insert into ExcludedSites values (default, 'foto-mania.org');
+insert into ExcludedSites values (default, 'askjot.com');
+insert into ExcludedSites values (default, 'careerjet.com');
+insert into ExcludedSites values (default, 'wikimapia.com');
+insert into ExcludedSites values (default, 'osha.gov');
+insert into ExcludedSites values (default, 'dreamstime.com');
+insert into ExcludedSites values (default, 'magicyellow.com');
+insert into ExcludedSites values (default, 'manta.com');
+insert into ExcludedSites values (default, 'when.com');
+insert into ExcludedSites values (default, 'foto-mania.org');
+insert into ExcludedSites values (default, 'askjot.com');
+insert into ExcludedSites values (default, 'careerjet.com');
+insert into ExcludedSites values (default, 'dexknows.com');
+insert into ExcludedSites values (default, 'kudzu.com');
+insert into ExcludedSites values (default, 'osha.gov');
+insert into ExcludedSites values (default, 'wn.com');
+insert into ExcludedSites values (default, 'yellowusa.com');
+insert into ExcludedSites values (default, 'whitepages.com');
+insert into ExcludedSites values (default, 'merchantcircle.com');
+insert into ExcludedSites values (default, 'academic.ru');
+insert into ExcludedSites values (default, 'census.gov');
+insert into ExcludedSites values (default, 'sref.info');
+insert into ExcludedSites values (default, 'enacademic.com');
+insert into ExcludedSites values (default, 'google.co.uk');
+insert into ExcludedSites values (default, 'makeitwood.org');
+insert into ExcludedSites values (default, 'blogger.com');
+insert into ExcludedSites values (default, 'boothster.com');
+insert into ExcludedSites values (default, 'shopify.com');
+insert into ExcludedSites values (default, 'yellowpages.com');
+insert into ExcludedSites values (default, 't.co');
+insert into ExcludedSites values (default, 'wikimedia.org');
+insert into ExcludedSites values (default, 'wikimediafoundation.org');
+insert into ExcludedSites values (default, 'wiktionary.org');
+insert into ExcludedSites values (default, 'cltairport.com');
+insert into ExcludedSites values (default, 'poinphoto.com');
+insert into ExcludedSites values (default, 'craigslist.org');
+insert into ExcludedSites values (default, 'reddit.com');
+insert into ExcludedSites values (default, 'yellowpagesgoesgreen.org');
+insert into ExcludedSites values (default, 'wowcity.com');
+insert into ExcludedSites values (default, 'spreadprivacy.com');
+insert into ExcludedSites values (default, 'adobe.com');
+insert into ExcludedSites values (default, 'allegiancetech.com');
+insert into ExcludedSites values (default, 'flickr.com');
+insert into ExcludedSites values (default, 'socialsecurity.gov');
+insert into ExcludedSites values (default, 'facebook.com');
+insert into ExcludedSites values (default, 'nuance.com');
+insert into ExcludedSites values (default, 'apple.com');
+insert into ExcludedSites values (default, 'fordaq.com');
+insert into ExcludedSites values (default, 'freedictionary.com');
+insert into ExcludedSites values (default, 'thefreedictionary.com');
+insert into ExcludedSites values (default, 'ftc.gov');
+insert into ExcludedSites values (default, 'jobcorps.gov');
+insert into ExcludedSites values (default, 'fmc.gov');
+insert into ExcludedSites values (default, 'freethesaurus.com');
+insert into ExcludedSites values (default, 'thefreelibrary.com');
+insert into ExcludedSites values (default, 'pefc.org');
+insert into ExcludedSites values (default, 'charlotteobserver.com');
+insert into ExcludedSites values (default, 'jwu.edu');
+insert into ExcludedSites values (default, 'ama-assn.org'); 
+insert into ExcludedSites values (default, 'acronymfinder.com');
+insert into ExcludedSites values (default, 'worldplaces.me');
+insert into ExcludedSites values (default, 'homedepot.com');
+insert into ExcludedSites values (default, 'lowes.com');
+insert into ExcludedSites values (default, 'knoxvilletn.gov');
+insert into ExcludedSites values (default, 'acronymattic.com');
+insert into ExcludedSites values (default, 'foursquare.com');
+insert into ExcludedSites values (default, 'barnesandnoble.com');
+insert into ExcludedSites values (default, 'converse.com');
+insert into ExcludedSites values (default, 'chesapeakelighttackle.com');
+insert into ExcludedSites values (default, 'homedepot.ca');
+insert into ExcludedSites values (default, 'tumbler.com');
+insert into ExcludedSites values (default, 'internetslang.com');
+insert into ExcludedSites values (default, 'mediawiki.org');
+insert into ExcludedSites values (default, 'nike.com');
+insert into ExcludedSites values (default, 'lowes.ca');
+insert into ExcludedSites values (default, 'wikidata.org');
+insert into ExcludedSites values (default, 'statcounter.com');
+insert into ExcludedSites values (default, 'microsoft.com');
+insert into ExcludedSites values (default, 'lynda.com');
+insert into ExcludedSites values (default, 'proz.com');
+insert into ExcludedSites values (default, 'shawfloors.com');
+insert into ExcludedSites values (default, 'pergo.com');
+insert into ExcludedSites values (default, 'vimeo.com');
+insert into ExcludedSites values (default, 'homeadvisor.com');
+insert into ExcludedSites values (default, 'scribd.com');
+insert into ExcludedSites values (default, 'thaicompanylist.com');
+insert into ExcludedSites values (default, 'cltfirewood.com');
+insert into ExcludedSites values (default, 'tumblr.com');
+insert into ExcludedSites values (default, 'gunsamerica.com');
+insert into ExcludedSites values (default, 'zenlaser.com');
+insert into ExcludedSites values (default, 'hardwoodfloorscharlotte.com');
+insert into ExcludedSites values (default, 'city-data.com');
+insert into ExcludedSites values (default, 'thumbtack.com');
+insert into ExcludedSites values (default, 'houzz.com');
+insert into ExcludedSites values (default, 'inhabitat.com');
+insert into ExcludedSites values (default, 'ok.ru');
+insert into ExcludedSites values (default, 'musicbanter.com');
+insert into ExcludedSites values (default, 'mfg.com');
+insert into ExcludedSites values (default, 'huffingtonpost.ca');
+insert into ExcludedSites values (default, 'huffingtonpost.com');
+insert into ExcludedSites values (default, 'worldplaces.me');
+insert into ExcludedSites values (default, 'vividengineering.com');
+insert into ExcludedSites values (default, 'lumberliquidators.com');  
+insert into ExcludedSites values (default, 'lumberliquidators.ca');  
+insert into ExcludedSites values (default, 'wixsite.com');  
+insert into ExcludedSites values (default, 'pseudomyxomasurvivor.org');  
+insert into ExcludedSites values (default, 'hani.co.kr');  
+insert into ExcludedSites values (default, 'instapu.com ');  
+insert into ExcludedSites values (default, 'amazon.es');  
+insert into ExcludedSites values (default, 'amazon.co.uk');  
+insert into ExcludedSites values (default, 'amazon.co.jp');  
+insert into ExcludedSites values (default, 'amazon.com.au');  
+insert into ExcludedSites values (default, 'amazon.com.br');  
+insert into ExcludedSites values (default, 'amazon.com.mx');  
+insert into ExcludedSites values (default, 'amazon.it');  
+insert into ExcludedSites values (default, 'amazon.ca');  
+insert into ExcludedSites values (default, 'amazon.cn');  
+insert into ExcludedSites values (default, 'clt.com.my');  
+insert into ExcludedSites values (default, 'ihd.de');  
+insert into ExcludedSites values (default, 'booking.com');  
+insert into ExcludedSites values (default, 'travelocity.com');  
+insert into ExcludedSites values (default, 'dblp.org');  
+insert into ExcludedSites values (default, 'github.com');  
+insert into ExcludedSites values (default, 'shopbot.com');  
+insert into ExcludedSites values (default, 'w3.org');  
+insert into ExcludedSites values (default, 'wordpress.org');  
+insert into ExcludedSites values (default, 'alibaba.com');  
+insert into ExcludedSites values (default, 'alibabagroup.com ');  
+insert into ExcludedSites values (default, 'archive.org');  
+insert into ExcludedSites values (default, 'apache.org');  
+insert into ExcludedSites values (default, 'bloomberg.com');  
+insert into ExcludedSites values (default, 'surveymonkey.com');  
+insert into ExcludedSites values (default, 'eastdane.com');  
+insert into ExcludedSites values (default, 'apple.com');  
+insert into ExcludedSites values (default, 'acm.org');  
+insert into ExcludedSites values (default, 'fujitsu.com');  
+insert into ExcludedSites values (default, 'fotolia.com ');  
+insert into ExcludedSites values (default, 'gov.uk');  
+insert into ExcludedSites values (default, 'lagunatools.com');  
+insert into ExcludedSites values (default, 'weinig.com');  
+insert into ExcludedSites values (default, 'kpu.ca');  
+insert into ExcludedSites values (default, 'grainger.com');  
+insert into ExcludedSites values (default, 'sparkfun.com');  
+insert into ExcludedSites values (default, 'wordcamp.org');
+insert into ExcludedSites values (default, 'ferrari.com');
+insert into ExcludedSites values (default, 'doubleclick.net');
+insert into ExcludedSites values (default, 'addthis.com');
+insert into ExcludedSites values (default, 'donttrack.us');
+insert into ExcludedSites values (default, 'greatercharlotte.biz');
+insert into ExcludedSites values (default, 'arxiv.org');
+insert into ExcludedSites values (default, 'weinig.co.uk');
+insert into ExcludedSites values (default, 'weinig.com.au');
+insert into ExcludedSites values (default, 'weinigusa.com');
+insert into ExcludedSites values (default, 'weinigasia.com');
+insert into ExcludedSites values (default, 'weinig.cn');
+insert into ExcludedSites values (default, 'surveymonkey.de');
+insert into ExcludedSites values (default, 'surveymonkey.ru');
+insert into ExcludedSites values (default, 'pinterest.es');
+insert into ExcludedSites values (default, 'pinterest.fr');
+insert into ExcludedSites values (default, 'pinterest.nz');
+insert into ExcludedSites values (default, 'wikihow.cz');
+insert into ExcludedSites values (default, 'wikihow.it');
+insert into ExcludedSites values (default, 'wikihow.jp');
+insert into ExcludedSites values (default, 'wikihow.vn');
+insert into ExcludedSites values (default, 'youtu.be');
+insert into ExcludedSites values (default, 'zipcar.com');
+insert into ExcludedSites values (default, 'bbpress.org');
+insert into ExcludedSites values (default, 'cancer.org');
+insert into ExcludedSites values (default, 'cancer.gov');
+insert into ExcludedSites values (default, 'cancer.net');
+insert into ExcludedSites values (default, 'census.gov');
+insert into ExcludedSites values (default, 'buddypress.org');
+insert into ExcludedSites values (default, 'charlottefive.com');
+insert into ExcludedSites values (default, 'charlotteagenda.com');
+insert into ExcludedSites values (default, 'hokiesports.com');
+insert into ExcludedSites values (default, 'thebraintumorcharity.org');
+insert into ExcludedSites values (default, 'gizmodo.com');
+insert into ExcludedSites values (default, 'clt.biz');
+insert into ExcludedSites values (default, 'tesla.com');
+insert into ExcludedSites values (default, 'the-numbers.com');
+insert into ExcludedSites values (default, 'theconversation.com');
+insert into ExcludedSites values (default, 'shutterstock.com');
+insert into ExcludedSites values (default, 'abb.com');
+insert into ExcludedSites values (default, 'google.ca');
+insert into ExcludedSites values (default, 'artforum.com');
+insert into ExcludedSites values (default, 'lexus.com');
+insert into ExcludedSites values (default, 'lexisnexis.com');
+insert into ExcludedSites values (default, 'gocomics.com');
+insert into ExcludedSites values (default, 'hoobly.com');
+insert into ExcludedSites values (default, 'marines.mil');
+insert into ExcludedSites values (default, 'mozilla.org');
+insert into ExcludedSites values (default, 'charlottechamber.com');
+insert into ExcludedSites values (default, 'eventsight.co');
+insert into ExcludedSites values (default, 'clttech.com.sg');
+insert into ExcludedSites values (default, 'cltsa.com');
+insert into ExcludedSites values (default, 'mystarjob.com');
+insert into ExcludedSites values (default, 'menards.com');
+insert into ExcludedSites values (default, 'tractorsupply.com');
+insert into ExcludedSites values (default, 'agrisupply.com');
+insert into ExcludedSites values (default, 'wordpress.com');
+insert into ExcludedSites values (default, 'yankee-equipment.com');
+insert into ExcludedSites values (default, 'researchgate.net');
+insert into ExcludedSites values (default, 'northerntool.com');
+insert into ExcludedSites values (default, 'monster.com');
+insert into ExcludedSites values (default, 'etsy.com');
+insert into ExcludedSites values (default, 'resource.org');
+insert into ExcludedSites values (default, 'made-in-china.com');
+insert into ExcludedSites values (default, 'popularmechanics.com');
+insert into ExcludedSites values (default, 'terex.com');
+insert into ExcludedSites values (default, 'businesswire.com');
+insert into ExcludedSites values (default, 'tractorbynet.com');
+insert into ExcludedSites values (default, 'accumaxglobal.com.au');
+insert into ExcludedSites values (default, 'specialisedforce.com.au');
+insert into ExcludedSites values (default, 'strongtie.com');
+insert into ExcludedSites values (default, 'indiamart.com');
+insert into ExcludedSites values (default, 'yellowbot.com');
+insert into ExcludedSites values (default, 'thebarnpages.com');
+insert into ExcludedSites values (default, 'accuweather.com');
+insert into ExcludedSites values (default, 'canstockphoto.com');
+insert into ExcludedSites values (default, 'sfotp.com');
+insert into ExcludedSites values (default, 'washingtonpost.com');
+insert into ExcludedSites values (default, 'unicode.org');
+insert into ExcludedSites values (default, 'unboundgamer.com');
+insert into ExcludedSites values (default, 'turtleplastics.com');
+insert into ExcludedSites values (default, 'tpub.com');
+insert into ExcludedSites values (default, 'toolwell.com');
+insert into ExcludedSites values (default, 'thesaurus.com');
+insert into ExcludedSites values (default, 'tec-ledlighting.com.au');
+insert into ExcludedSites values (default, 'semantic-mediawiki.org');
+insert into ExcludedSites values (default, 'sourceforge.net');
+insert into ExcludedSites values (default, 'semanticscholar.org');
+insert into ExcludedSites values (default, 'sckpuppies.com');
+insert into ExcludedSites values (default, 'ourpastimes.com');
+insert into ExcludedSites values (default, 'noaa.gov');
+insert into ExcludedSites values (default, 'nintendo.com');
+insert into ExcludedSites values (default, 'knowermusic.com');
+insert into ExcludedSites values (default, 'kerbalspaceprogram.com');
+insert into ExcludedSites values (default, 'ilovehua.com');
+insert into ExcludedSites values (default, 'hippiemonk.com');
+insert into ExcludedSites values (default, 'hexchat.org');
+insert into ExcludedSites values (default, 'heavyequipmentforums.com');
+insert into ExcludedSites values (default, 'heavytruckforums.com');
+insert into ExcludedSites values (default, 'truthfinder.com');
+insert into ExcludedSites values (default, 'gutenberg.org');
+insert into ExcludedSites values (default, 'wapz.net');
+insert into ExcludedSites values (default, 'wood-database.com');
+insert into ExcludedSites values (default, 'dictionary.com');
+insert into ExcludedSites values (default, 'starbounder.org');
+insert into ExcludedSites values (default, 'ace.com');
+insert into ExcludedSites values (default, 'whitehouse.gov');
+insert into ExcludedSites values (default, 'gamepedia.com');
+insert into ExcludedSites values (default, 'wowonsales.com');
+insert into ExcludedSites values (default, 'hardcoreonsale.com');
+insert into ExcludedSites values (default, 'worldcat.org');
+insert into ExcludedSites values (default, 'schema.org');
+insert into ExcludedSites values (default, 'leisurecreationsfurniture.com');
+insert into ExcludedSites values (default, 'usfoods.com');
+insert into ExcludedSites values (default, 'refrigeratedfrozenfood.com');
+insert into ExcludedSites values (default, 'columbiaforestproducts.com');
+insert into ExcludedSites values (default, 'zillow.com');
+insert into ExcludedSites values (default, 'fandom.com');
+insert into ExcludedSites values (default, 'blackforestdecor.com');
+insert into ExcludedSites values (default, 'thomasnet.com');
+insert into ExcludedSites values (default, 'apacad.org');
+insert into ExcludedSites values (default, 'caesarmachinery.com');
+insert into ExcludedSites values (default, 'mybluprint.com');
+insert into ExcludedSites values (default, 'sketchup.com');
+insert into ExcludedSites values (default, 'dwarffortresswiki.org');
+insert into ExcludedSites values (default, 'trademachines.com');
+insert into ExcludedSites values (default, 'panjiva.com');
+insert into ExcludedSites values (default, 'myhomeus.com');
+insert into ExcludedSites values (default, 'mapei.com');
+insert into ExcludedSites values (default, 'tableau.com');
+insert into ExcludedSites values (default, 'microsofttranslator.com');
+insert into ExcludedSites values (default, 'fang.com');
+insert into ExcludedSites values (default, 'perfdrive.com');
+insert into ExcludedSites values (default, 'woodcraft.com');
+insert into ExcludedSites values (default, 'weather.gov');
+insert into ExcludedSites values (default, 'chairish.com');
+insert into ExcludedSites values (default, 'techlive.com');
+insert into ExcludedSites values (default, 'pcworld.com');
+insert into ExcludedSites values (default, 'macworld.com');
+insert into ExcludedSites values (default, 'indiana-register.com');
+insert into ExcludedSites values (default, 'auroramills.com');
+insert into ExcludedSites values (default, 'hilton.com');
+insert into ExcludedSites values (default, 'climatewebinars.com');
+insert into ExcludedSites values (default, 'puffin.com');
+insert into ExcludedSites values (default, 'puffinbrowser.com');
+insert into ExcludedSites values (default, 'hunker.com');
+insert into ExcludedSites values (default, 'agroturistika.info');
+insert into ExcludedSites values (default, 'kohls.com');
+insert into ExcludedSites values (default, 'nationalgeographic.com');
+insert into ExcludedSites values (default, '1stdibs.com');
+insert into ExcludedSites values (default, 'spanishcentral.com');
+insert into ExcludedSites values (default, 'zoom.us');
+insert into ExcludedSites values (default, 'zoom.ca');
+insert into ExcludedSites values (default, 'zoom.com');
+insert into ExcludedSites values (default, 'zoom.com.cn');
+insert into ExcludedSites values (default, 'zoom.cn');
+insert into ExcludedSites values (default, 'sierrapacificwindows.com');
+insert into ExcludedSites values (default, 'tinfoilhijab.com');
+insert into ExcludedSites values (default, 'typepad.com');
+insert into ExcludedSites values (default, 'islamicity.com');
+insert into ExcludedSites values (default, 'reclaimedwoodflooringguys.com');
+insert into ExcludedSites values (default, 'inasp.info');
+insert into ExcludedSites values (default, 'woodplanet.com');
+insert into ExcludedSites values (default, 'thinkchecksubmit.org');
+insert into ExcludedSites values (default, 'albankaldawli.org');
+insert into ExcludedSites values (default, 'worldbank.org');
+insert into ExcludedSites values (default, 'banquemondiale.org');
+insert into ExcludedSites values (default, 'itgovernance.eu');
+insert into ExcludedSites values (default, 'redcross.org');
+insert into ExcludedSites values (default, 'medium.com');
+insert into ExcludedSites values (default, 'hp.com');
+insert into ExcludedSites values (default, 'dell.com');
+insert into ExcludedSites values (default, 'ibm.com');
+insert into ExcludedSites values (default, 'oracle.com');
+insert into ExcludedSites values (default, 'debian.org');
+insert into ExcludedSites values (default, 'winzip.com');
+insert into ExcludedSites values (default, 'opera.com');
+insert into ExcludedSites values (default, 'gnu.org');
+insert into ExcludedSites values (default, 'linuxfoundation.org');
+insert into ExcludedSites values (default, 'cryptsoft.com');
+insert into ExcludedSites values (default, 'caiso.com');
+insert into ExcludedSites values (default, '2020census.gov');
+insert into ExcludedSites values (default, '2020census.org');
+insert into ExcludedSites values (default, 'rockler.com');
+insert into ExcludedSites values (default, 'payscale.com');
+insert into ExcludedSites values (default, 'wipo.int');
+insert into ExcludedSites values (default, 'soundcloud.com');
+insert into ExcludedSites values (default, 'orcid.org');
+insert into ExcludedSites values (default, 'undocs.org');
+insert into ExcludedSites values (default, 'AutismAwarenessShop.org');
+insert into ExcludedSites values (default, 'geartechnologyindia.com');
+insert into ExcludedSites values (default, 'wordpress.tv');
+insert into ExcludedSites values (default, 'biomedcentral.com');
+insert into ExcludedSites values (default, 'who.int');
+insert into ExcludedSites values (default, 'pluto.tv');
+insert into ExcludedSites values (default, 'ebayclassifiedsgroup.com');
+insert into ExcludedSites values (default, 'www.smogcheck.ca.gov');
+insert into ExcludedSites values (default, 'usgs.gov');
+#delete from knowledgebase where mainurl = '';
+
+
+# Chinese "scam" product sites
+insert into ExcludedSites values (default, 'tup.com.cn');
+insert into ExcludedSites values (default, 'qwiinc.com');
+insert into ExcludedSites values (default, 'abc628.com');
+insert into ExcludedSites values (default, 'hqcp9.com');
+insert into ExcludedSites values (default, 'fbi33.com');
+insert into ExcludedSites values (default, 'mamafranko.com');
+insert into ExcludedSites values (default, 'gameloji.com');
+insert into ExcludedSites values (default, 'zgnlm.com');
+insert into ExcludedSites values (default, 'njlac.com');
+insert into ExcludedSites values (default, 'gzjxw.com');
+insert into ExcludedSites values (default, 'jwdoye.com');
+insert into ExcludedSites values (default, 'ufobaike.com');
+insert into ExcludedSites values (default, 'sf6800.com');
+insert into ExcludedSites values (default, 'ppLkind.com');
+insert into ExcludedSites values (default, 'mywefirst.com');
+insert into ExcludedSites values (default, 'eelgenome.com');
+insert into ExcludedSites values (default, '668hao.com');
+insert into ExcludedSites values (default, 'barkodrulo.com');
+insert into ExcludedSites values (default, 'hitlerswar.com');
+insert into ExcludedSites values (default, 'telecompie.com');
+insert into ExcludedSites values (default, 'kkrenti.com');
+insert into ExcludedSites values (default, 'lyc567.com');
+insert into ExcludedSites values (default, 'infohielo.com');
+insert into ExcludedSites values (default, 'gzct168.com');
+insert into ExcludedSites values (default, 'gzykdq.com');
+insert into ExcludedSites values (default, 'marcsail.com');
+insert into ExcludedSites values (default, '7daysw.com');
+insert into ExcludedSites values (default, 'saisid.com');
+insert into ExcludedSites values (default, 'iambooking.com');
+insert into ExcludedSites values (default, 'anauye.com');
+insert into ExcludedSites values (default, 'goodyunfu.com');
+insert into ExcludedSites values (default, 'misterhide.com');
+insert into ExcludedSites values (default, 'qqdk517.com');
+insert into ExcludedSites values (default, 'sixpackget.com');
+insert into ExcludedSites values (default, 'sppvod.com');
+insert into ExcludedSites values (default, 'runnerknee.com');
+insert into ExcludedSites values (default, 'getkar.com');
+insert into ExcludedSites values (default, 'dfmstudio.com');
+insert into ExcludedSites values (default, 'vuithich.com');
+insert into ExcludedSites values (default, 'multipulsa.com');
+insert into ExcludedSites values (default, 'bf7721.com');
+insert into ExcludedSites values (default, 'jnqsxf.com');
+insert into ExcludedSites values (default, 'jianrencun');
+insert into ExcludedSites values (default, 'ravigadu.com');
+insert into ExcludedSites values (default, 'yoocard.com');
+insert into ExcludedSites values (default, 'jianhushi.com');
+insert into ExcludedSites values (default, 'bayhilltx.com');
+insert into ExcludedSites values (default, 'haagendas.com');
+insert into ExcludedSites values (default, 'goodgp.com');
+insert into ExcludedSites values (default, 'qnquye.com');
+insert into ExcludedSites values (default, 'cvhcolor.com');
+insert into ExcludedSites values (default, 'baige8.com');
+insert into ExcludedSites values (default, 'hausmerk.com');
+insert into ExcludedSites values (default, 'trucosgta5.com');
+insert into ExcludedSites values (default, 'ammarami.com');
+insert into ExcludedSites values (default, 'vuithich.com');
+insert into ExcludedSites values (default, 'haishengsu.com');
+insert into ExcludedSites values (default, 'mayafreaks.com');
+insert into ExcludedSites values (default, 'bocaisoft.com');
+insert into ExcludedSites values (default, 'zyrxjh.com');
+insert into ExcludedSites values (default, 'hopwoodlaw.com');
+insert into ExcludedSites values (default, '12sese.com');
+insert into ExcludedSites values (default, 'dannykadar.com');
+insert into ExcludedSites values (default, 'xxxbunkey.com');
+insert into ExcludedSites values (default, 'binarymesa.com');
+insert into ExcludedSites values (default, 'jxpa66.com');
+insert into ExcludedSites values (default, 'codeium.com');
+insert into ExcludedSites values (default, 'slwoool.com');
+insert into ExcludedSites values (default, 'deboerinc.com');
+insert into ExcludedSites values (default, 'parceLgift.com');
+insert into ExcludedSites values (default, '0752sou.com');
+insert into ExcludedSites values (default, 'nishline.com');
+insert into ExcludedSites values (default, 'bfmltd.com');
+insert into ExcludedSites values (default, 'acadimic.com');
+insert into ExcludedSites values (default, 'day27.com');
+insert into ExcludedSites values (default, 'westernach.com');
+insert into ExcludedSites values (default, 'fuck58.com');
+insert into ExcludedSites values (default, 'zyrxjh.com');
+insert into ExcludedSites values (default, 'cldw800.com');
+insert into ExcludedSites values (default, 'gopyrgos.com');
+insert into ExcludedSites values (default, '365wujin.com');
+insert into ExcludedSites values (default, '7sph.com');
+insert into ExcludedSites values (default, 'elizabethpbenton.com');
+
+################################################################################
+#
+# Preload the database with a set of url wildcards  that define sites and parts
+# of sites that should not be searched or indexed.
+#
+insert into ExcludedSubURLS values (default, '/construction-directory');
+insert into ExcludedSubURLS values (default, '/manufacturer-directory');
+insert into ExcludedSubURLS values (default, '/searchresults.aspx');
+insert into ExcludedSubURLS values (default, '?format=bibtex');
+insert into ExcludedSubURLS values (default, '?format=csv'); 
+insert into ExcludedSubURLS values (default, '?format=endnote'); 
+insert into ExcludedSubURLS values (default, '?format=refman');
+insert into ExcludedSubURLS values (default, '?format=ris');
+insert into ExcludedSubURLS values (default, 'account');
+insert into ExcludedSubURLS values (default, 'airport');
+insert into ExcludedSubURLS values (default, 'apawood.org/advan');
+insert into ExcludedSubURLS values (default, 'apawood.org/continuing');
+insert into ExcludedSubURLS values (default, 'apawood.org/directory#start');
+insert into ExcludedSubURLS values (default, 'apawood.org/help');
+insert into ExcludedSubURLS values (default, 'apawood.org/manufacturer-directory');
+insert into ExcludedSubURLS values (default, 'apawood.org/membermill');
+insert into ExcludedSubURLS values (default, 'apawood.org/registration');
+insert into ExcludedSubURLS values (default, 'apawood.org/upcoming-events');
+insert into ExcludedSubURLS values (default, 'aphis.usda.gov');
+insert into ExcludedSubURLS values (default, 'ars.usda.gov');
+insert into ExcludedSubURLS values (default, 'bath.co.uk/campaigns');
+insert into ExcludedSubURLS values (default, 'bath.co.uk/foi');
+insert into ExcludedSubURLS values (default, 'bath.co.uk/guides');
+insert into ExcludedSubURLS values (default, 'bath.co.uk/teams');
+insert into ExcludedSubURLS values (default, 'bath.co.uk/visa');
+insert into ExcludedSubURLS values (default, 'blog.weyerhaeuser.com');
+insert into ExcludedSubURLS values (default, 'cancer');
+insert into ExcludedSubURLS values (default, 'captcha');
+insert into ExcludedSubURLS values (default, 'career');
+insert into ExcludedSubURLS values (default, 'chemport.cas.org ');
+insert into ExcludedSubURLS values (default, 'contact-us');
+insert into ExcludedSubURLS values (default, 'contact_us');
+insert into ExcludedSubURLS values (default, 'contacts');
+insert into ExcludedSubURLS values (default, 'contactus');
+insert into ExcludedSubURLS values (default, 'cwc.ca/wall_thermal_design ');
+insert into ExcludedSubURLS values (default, 'derix.de/en/service/lexikon');
+insert into ExcludedSubURLS values (default, 'employment');
+insert into ExcludedSubURLS values (default, 'enquire');
+insert into ExcludedSubURLS values (default, 'espn');
+insert into ExcludedSubURLS values (default, 'facebook');
+insert into ExcludedSubURLS values (default, 'health ');
+insert into ExcludedSubURLS values (default, 'huffington');
+insert into ExcludedSubURLS values (default, 'jobs');
+insert into ExcludedSubURLS values (default, 'k12');
+insert into ExcludedSubURLS values (default, 'kontakt');
+insert into ExcludedSubURLS values (default, 'lexisnexis');
+insert into ExcludedSubURLS values (default, 'login');
+insert into ExcludedSubURLS values (default, 'nifa.usda.gov');
+insert into ExcludedSubURLS values (default, 'pinterest');
+insert into ExcludedSubURLS values (default, 'pinterest.com');
+insert into ExcludedSubURLS values (default, 'publiclibrary');
+insert into ExcludedSubURLS values (default, 'researchgate.net/post');
+insert into ExcludedSubURLS values (default, 'researchgate.net/profile');
+insert into ExcludedSubURLS values (default, 'sign-up');
+insert into ExcludedSubURLS values (default, 'signup');
+insert into ExcludedSubURLS values (default, 'strongtie.com/tag/ ');
+insert into ExcludedSubURLS values (default, 'trada.co.uk/case-studies/');
+insert into ExcludedSubURLS values (default, 'twitter');
+insert into ExcludedSubURLS values (default, 'undefined');
+insert into ExcludedSubURLS values (default, 'usda.gov/treesearch/search?keyword');
+insert into ExcludedSubURLS values (default, 'widencdn.net');
+insert into ExcludedSubURLS values (default, 'wikihow');
+insert into ExcludedSubURLS values (default, 'wiley.com/servlet/linkout');
+insert into ExcludedSubURLS values (default, 'woodmizer');
+insert into ExcludedSubURLS values (default, 'woodsolutions.com.au/blog');
+insert into ExcludedSubURLS values (default, 'woodsolutions.com.au/Glossary');
+insert into ExcludedSubURLS values (default, 'woodsolutions.com.au/inspiration-case-study');
+insert into ExcludedSubURLS values (default, 'woodsolutions.com.au/suppliers');
+insert into ExcludedSubURLS values (default, 'woodsolutions.com.au/wood-species');
+insert into ExcludedSubURLS values (default, 'wufi');
+insert into ExcludedSubURLS values (default, 'www.elections');
+insert into ExcludedSubURLS values (default, 'photos');
+insert into ExcludedSubURLS values (default, 'showme');
+insert into ExcludedSubURLS values (default, 'minecraft');
+insert into ExcludedSubURLS values (default, 'wishlist');
+insert into ExcludedSubURLS values (default, 'citations.springer.com/item?doi');
+insert into ExcludedSubURLS values (default, 'springer.com/search.rss');
+insert into ExcludedSubURLS values (default, 'springer.com/medicine');
+insert into ExcludedSubURLS values (default, 'springer.com/philosophy');
+insert into ExcludedSubURLS values (default, 'springer.com/physics');
+insert into ExcludedSubURLS values (default, 'link.springer.com/search?facet');
+insert into ExcludedSubURLS values (default, '/cart');
+insert into ExcludedSubURLS values (default, 'email');
+insert into ExcludedSubURLS values (default, 'subscribe');
+insert into ExcludedSubURLS values (default, '/register');
+insert into ExcludedSubURLS values (default, 'add-to-cart');
+insert into ExcludedSubURLS values (default, 'login.php');
+insert into ExcludedSubURLS values (default, 'cart.php');
+insert into ExcludedSubURLS values (default, 'about.php');
+insert into ExcludedSubURLS values (default, 'sign-up');
+insert into ExcludedSubURLS values (default, 'signup');
+insert into ExcludedSubURLS values (default, '/search.cfm');
+insert into ExcludedSubURLS values (default, 'autismawareness');
+insert into ExcludedSubURLS values (default, '/portfolio?lightbox');
+insert into ExcludedSubURLS values (default, 'invasivespeciesinfo.gov/resources-indexed?');
+insert into ExcludedSubURLS values (default, 'ca.gov/business');
+
+#  TLD_Country_Codes lists the top level Domain (TLD) extensions 
+#  as defined by ICANN.  This data is used the crawler to 
+#  determine the mainURL.
+# 
+
+DROP TABLE IF EXISTS TLD_Country_Codes;
+CREATE TABLE TLD_Country_Codes (
+       code	          char(2) NOT NULL,
+       countryName	  varchar(50) NOT NULL,
+       
+       PRIMARY KEY (code)
+);
+
+insert into TLD_Country_Codes values ('AD', 'Andorra');
+insert into TLD_Country_Codes values ('AE', 'United Arab Emirates');
+insert into TLD_Country_Codes values ('AF', 'Afghanistan');
+insert into TLD_Country_Codes values ('AG', 'Antigua and Barbuda');
+insert into TLD_Country_Codes values ('AI', 'Anguilla');
+insert into TLD_Country_Codes values ('AL', 'Albania');
+insert into TLD_Country_Codes values ('AM', 'Armenia');
+insert into TLD_Country_Codes values ('AN', 'Netherlands Antilles');
+insert into TLD_Country_Codes values ('AO', 'Angola');
+insert into TLD_Country_Codes values ('AQ', 'Antarctica');
+insert into TLD_Country_Codes values ('AR', 'Argentina');
+insert into TLD_Country_Codes values ('AS', 'American Samoa');
+insert into TLD_Country_Codes values ('AT', 'Austria');
+insert into TLD_Country_Codes values ('AU', 'Australia');
+insert into TLD_Country_Codes values ('AW', 'Aruba');
+insert into TLD_Country_Codes values ('AZ', 'Azerbaijan');
+insert into TLD_Country_Codes values ('BA', 'Bosnia and Herzegovina');
+insert into TLD_Country_Codes values ('BB', 'Barbados');
+insert into TLD_Country_Codes values ('BD', 'Bangladesh');
+insert into TLD_Country_Codes values ('BE', 'Belgium');
+insert into TLD_Country_Codes values ('BF', 'Burkina Faso');
+insert into TLD_Country_Codes values ('BG', 'Bulgaria');
+insert into TLD_Country_Codes values ('BH', 'Bahrain');
+insert into TLD_Country_Codes values ('BI', 'Burundi');
+insert into TLD_Country_Codes values ('BJ', 'Benin');
+insert into TLD_Country_Codes values ('BM', 'Bermuda');
+insert into TLD_Country_Codes values ('BN', 'Brunei Darussalam');
+insert into TLD_Country_Codes values ('BO', 'Bolivia');
+insert into TLD_Country_Codes values ('BR', 'Brazil');
+insert into TLD_Country_Codes values ('BS', 'Bahamas');
+insert into TLD_Country_Codes values ('BT', 'Bhutan');
+insert into TLD_Country_Codes values ('BV', 'Bouvet Island');
+insert into TLD_Country_Codes values ('BW', 'Botswana');
+insert into TLD_Country_Codes values ('BY', 'Belarus');
+insert into TLD_Country_Codes values ('BZ', 'Belize');
+insert into TLD_Country_Codes values ('CA', 'Canada');
+insert into TLD_Country_Codes values ('CC', 'Cocos (Keeling) Islands');
+insert into TLD_Country_Codes values ('CF', 'Central African Republic');
+insert into TLD_Country_Codes values ('CG', 'Congo');
+insert into TLD_Country_Codes values ('CH', 'Switzerland');
+insert into TLD_Country_Codes values ('CI', 'Cote DIvoire (Ivory Coast)');
+insert into TLD_Country_Codes values ('CK', 'Cook Islands');
+insert into TLD_Country_Codes values ('CL', 'Chile');
+insert into TLD_Country_Codes values ('CM', 'Cameroon');
+insert into TLD_Country_Codes values ('CN', 'China');
+insert into TLD_Country_Codes values ('CO', 'Colombia');
+insert into TLD_Country_Codes values ('CR', 'Costa Rica');
+insert into TLD_Country_Codes values ('CS', 'Czechoslovakia (former)');
+insert into TLD_Country_Codes values ('CU', 'Cuba');
+insert into TLD_Country_Codes values ('CV', 'Cape Verde');
+insert into TLD_Country_Codes values ('CX', 'Christmas Island');
+insert into TLD_Country_Codes values ('CY', 'Cyprus');
+insert into TLD_Country_Codes values ('CZ', 'Czech Republic');
+insert into TLD_Country_Codes values ('DE', 'Germany');
+insert into TLD_Country_Codes values ('DJ', 'Djibouti');
+insert into TLD_Country_Codes values ('DK', 'Denmark');
+insert into TLD_Country_Codes values ('DM', 'Dominica');
+insert into TLD_Country_Codes values ('DO', 'Dominican Republic');
+insert into TLD_Country_Codes values ('DZ', 'Algeria');
+insert into TLD_Country_Codes values ('EC', 'Ecuador');
+insert into TLD_Country_Codes values ('EE', 'Estonia');
+insert into TLD_Country_Codes values ('EG', 'Egypt');
+insert into TLD_Country_Codes values ('EH', 'Western Sahara');
+insert into TLD_Country_Codes values ('ER', 'Eritrea');
+insert into TLD_Country_Codes values ('ES', 'Spain');
+insert into TLD_Country_Codes values ('ET', 'Ethiopia');
+insert into TLD_Country_Codes values ('FI', 'Finland');
+insert into TLD_Country_Codes values ('FJ', 'Fiji');
+insert into TLD_Country_Codes values ('FK', 'Falkland Islands (Malvinas)');
+insert into TLD_Country_Codes values ('FM', 'Micronesia');
+insert into TLD_Country_Codes values ('FO', 'Faroe Islands');
+insert into TLD_Country_Codes values ('FR', 'France');
+insert into TLD_Country_Codes values ('FX', 'France, Metropolitan');
+insert into TLD_Country_Codes values ('GA', 'Gabon');
+insert into TLD_Country_Codes values ('GB', 'Great Britain (UK)');
+insert into TLD_Country_Codes values ('GD', 'Grenada');
+insert into TLD_Country_Codes values ('GE', 'Georgia');
+insert into TLD_Country_Codes values ('GF', 'French Guiana');
+insert into TLD_Country_Codes values ('GH', 'Ghana');
+insert into TLD_Country_Codes values ('GI', 'Gibraltar');
+insert into TLD_Country_Codes values ('GL', 'Greenland');
+insert into TLD_Country_Codes values ('GM', 'Gambia');
+insert into TLD_Country_Codes values ('GN', 'Guinea');
+insert into TLD_Country_Codes values ('GP', 'Guadeloupe');
+insert into TLD_Country_Codes values ('GQ', 'Equatorial Guinea');
+insert into TLD_Country_Codes values ('GR', 'Greece');
+insert into TLD_Country_Codes values ('GS', 'S. Georgia and S. Sandwich Isls.');
+insert into TLD_Country_Codes values ('GT', 'Guatemala');
+insert into TLD_Country_Codes values ('GU', 'Guam');
+insert into TLD_Country_Codes values ('GW', 'Guinea-Bissau');
+insert into TLD_Country_Codes values ('GY', 'Guyana');
+insert into TLD_Country_Codes values ('HK', 'Hong Kong');
+insert into TLD_Country_Codes values ('HM', 'Heard and McDonald Islands');
+insert into TLD_Country_Codes values ('HN', 'Honduras');
+insert into TLD_Country_Codes values ('HR', 'Croatia (Hrvatska)');
+insert into TLD_Country_Codes values ('HT', 'Haiti');
+insert into TLD_Country_Codes values ('HU', 'Hungary');
+insert into TLD_Country_Codes values ('ID', 'Indonesia');
+insert into TLD_Country_Codes values ('IE', 'Ireland');
+insert into TLD_Country_Codes values ('IL', 'Israel');
+insert into TLD_Country_Codes values ('IN', 'India');
+insert into TLD_Country_Codes values ('IO', 'British Indian Ocean Territory');
+insert into TLD_Country_Codes values ('IQ', 'Iraq');
+insert into TLD_Country_Codes values ('IR', 'Iran');
+insert into TLD_Country_Codes values ('IS', 'Iceland');
+insert into TLD_Country_Codes values ('IT', 'Italy');
+insert into TLD_Country_Codes values ('JM', 'Jamaica');
+insert into TLD_Country_Codes values ('JO', 'Jordan');
+insert into TLD_Country_Codes values ('JP', 'Japan');
+insert into TLD_Country_Codes values ('KE', 'Kenya');
+insert into TLD_Country_Codes values ('KG', 'Kyrgyzstan');
+insert into TLD_Country_Codes values ('KH', 'Cambodia');
+insert into TLD_Country_Codes values ('KI', 'Kiribati');
+insert into TLD_Country_Codes values ('KM', 'Comoros');
+insert into TLD_Country_Codes values ('KN', 'Saint Kitts and Nevis');
+insert into TLD_Country_Codes values ('KP', 'Korea (North)');
+insert into TLD_Country_Codes values ('KR', 'Korea (South)');
+insert into TLD_Country_Codes values ('KW', 'Kuwait');
+insert into TLD_Country_Codes values ('KY', 'Cayman Islands');
+insert into TLD_Country_Codes values ('KZ', 'Kazakhstan');
+insert into TLD_Country_Codes values ('LA', 'Laos');
+insert into TLD_Country_Codes values ('LB', 'Lebanon');
+insert into TLD_Country_Codes values ('LC', 'Saint Lucia');
+insert into TLD_Country_Codes values ('LI', 'Liechtenstein');
+insert into TLD_Country_Codes values ('LK', 'Sri Lanka');
+insert into TLD_Country_Codes values ('LR', 'Liberia');
+insert into TLD_Country_Codes values ('LS', 'Lesotho');
+insert into TLD_Country_Codes values ('LT', 'Lithuania');
+insert into TLD_Country_Codes values ('LU', 'Luxembourg');
+insert into TLD_Country_Codes values ('LV', 'Latvia');
+insert into TLD_Country_Codes values ('LY', 'Libya');
+insert into TLD_Country_Codes values ('MA', 'Morocco');
+insert into TLD_Country_Codes values ('MC', 'Monaco');
+insert into TLD_Country_Codes values ('MD', 'Moldova');
+insert into TLD_Country_Codes values ('ME', 'Montenegro');
+insert into TLD_Country_Codes values ('MG', 'Madagascar');
+insert into TLD_Country_Codes values ('MH', 'Marshall Islands');
+insert into TLD_Country_Codes values ('MK', 'Macedonia');
+insert into TLD_Country_Codes values ('ML', 'Mali');
+insert into TLD_Country_Codes values ('MM', 'Myanmar');
+insert into TLD_Country_Codes values ('MN', 'Mongolia');
+insert into TLD_Country_Codes values ('MO', 'Macau');
+insert into TLD_Country_Codes values ('MP', 'Northern Mariana Islands');
+insert into TLD_Country_Codes values ('MQ', 'Martinique');
+insert into TLD_Country_Codes values ('MR', 'Mauritania');
+insert into TLD_Country_Codes values ('MS', 'Montserrat');
+insert into TLD_Country_Codes values ('MT', 'Malta');
+insert into TLD_Country_Codes values ('MU', 'Mauritius');
+insert into TLD_Country_Codes values ('MV', 'Maldives');
+insert into TLD_Country_Codes values ('MW', 'Malawi');
+insert into TLD_Country_Codes values ('MX', 'Mexico');
+insert into TLD_Country_Codes values ('MY', 'Malaysia');
+insert into TLD_Country_Codes values ('MZ', 'Mozambique');
+insert into TLD_Country_Codes values ('NA', 'Namibia');
+insert into TLD_Country_Codes values ('NC', 'New Caledonia');
+insert into TLD_Country_Codes values ('NE', 'Niger');
+insert into TLD_Country_Codes values ('NF', 'Norfolk Island');
+insert into TLD_Country_Codes values ('NG', 'Nigeria');
+insert into TLD_Country_Codes values ('NI', 'Nicaragua');
+insert into TLD_Country_Codes values ('NL', 'Netherlands');
+insert into TLD_Country_Codes values ('NO', 'Norway');
+insert into TLD_Country_Codes values ('NP', 'Nepal');
+insert into TLD_Country_Codes values ('NR', 'Nauru');
+insert into TLD_Country_Codes values ('NT', 'Neutral Zone');
+insert into TLD_Country_Codes values ('NU', 'Niue');
+insert into TLD_Country_Codes values ('NZ', 'New Zealand (Aotearoa)');
+insert into TLD_Country_Codes values ('OM', 'Oman');
+insert into TLD_Country_Codes values ('PA', 'Panama');
+insert into TLD_Country_Codes values ('PE', 'Peru');
+insert into TLD_Country_Codes values ('PF', 'French Polynesia');
+insert into TLD_Country_Codes values ('PG', 'Papua New Guinea');
+insert into TLD_Country_Codes values ('PH', 'Philippines');
+insert into TLD_Country_Codes values ('PK', 'Pakistan');
+insert into TLD_Country_Codes values ('PL', 'Poland');
+insert into TLD_Country_Codes values ('PM', 'St. Pierre and Miquelon');
+insert into TLD_Country_Codes values ('PN', 'Pitcairn');
+insert into TLD_Country_Codes values ('PR', 'Puerto Rico');
+insert into TLD_Country_Codes values ('PT', 'Portugal');
+insert into TLD_Country_Codes values ('PW', 'Palau');
+insert into TLD_Country_Codes values ('PY', 'Paraguay');
+insert into TLD_Country_Codes values ('QA', 'Qatar');
+insert into TLD_Country_Codes values ('RE', 'Reunion');
+insert into TLD_Country_Codes values ('RO', 'Romania');
+insert into TLD_Country_Codes values ('RU', 'Russia');
+insert into TLD_Country_Codes values ('RW', 'Rwanda');
+insert into TLD_Country_Codes values ('SA', 'Saudi Arabia');
+insert into TLD_Country_Codes values ('SB', 'Solomon Islands');
+insert into TLD_Country_Codes values ('SC', 'Seychelles');
+insert into TLD_Country_Codes values ('SD', 'Sudan');
+insert into TLD_Country_Codes values ('SE', 'Sweden');
+insert into TLD_Country_Codes values ('SG', 'Singapore');
+insert into TLD_Country_Codes values ('SH', 'St. Helena');
+insert into TLD_Country_Codes values ('SI', 'Slovenia');
+insert into TLD_Country_Codes values ('SJ', 'Svalbard and Jan Mayen Islands');
+insert into TLD_Country_Codes values ('SK', 'Slovak Republic');
+insert into TLD_Country_Codes values ('SL', 'Sierra Leone');
+insert into TLD_Country_Codes values ('SM', 'San Marino');
+insert into TLD_Country_Codes values ('SN', 'Senegal');
+insert into TLD_Country_Codes values ('SO', 'Somalia');
+insert into TLD_Country_Codes values ('SR', 'Suriname');
+insert into TLD_Country_Codes values ('ST', 'Sao Tome and Principe');
+insert into TLD_Country_Codes values ('SU', 'USSR (former)');
+insert into TLD_Country_Codes values ('SV', 'El Salvador');
+insert into TLD_Country_Codes values ('SY', 'Syria');
+insert into TLD_Country_Codes values ('SZ', 'Swaziland');
+insert into TLD_Country_Codes values ('TC', 'Turks and Caicos Islands');
+insert into TLD_Country_Codes values ('TD', 'Chad');
+insert into TLD_Country_Codes values ('TF', 'French Southern Territories');
+insert into TLD_Country_Codes values ('TG', 'Togo');
+insert into TLD_Country_Codes values ('TH', 'Thailand');
+insert into TLD_Country_Codes values ('TJ', 'Tajikistan');
+insert into TLD_Country_Codes values ('TK', 'Tokelau');
+insert into TLD_Country_Codes values ('TM', 'Turkmenistan');
+insert into TLD_Country_Codes values ('TN', 'Tunisia');
+insert into TLD_Country_Codes values ('TO', 'Tonga');
+insert into TLD_Country_Codes values ('TP', 'East Timor');
+insert into TLD_Country_Codes values ('TR', 'Turkey');
+insert into TLD_Country_Codes values ('TT', 'Trinidad and Tobago');
+insert into TLD_Country_Codes values ('TV', 'Tuvalu');
+insert into TLD_Country_Codes values ('TW', 'Taiwan');
+insert into TLD_Country_Codes values ('TZ', 'Tanzania');
+insert into TLD_Country_Codes values ('UA', 'Ukraine');
+insert into TLD_Country_Codes values ('UG', 'Uganda');
+insert into TLD_Country_Codes values ('UK', 'United Kingdom');
+insert into TLD_Country_Codes values ('UM', 'US Minor Outlying Islands');
+insert into TLD_Country_Codes values ('US', 'United States');
+insert into TLD_Country_Codes values ('UY', 'Uruguay');
+insert into TLD_Country_Codes values ('UZ', 'Uzbekistan');
+insert into TLD_Country_Codes values ('VA', 'Vatican City State');
+insert into TLD_Country_Codes values ('VC', 'Saint Vincent and the Grenadines');
+insert into TLD_Country_Codes values ('VE', 'Venezuela');
+insert into TLD_Country_Codes values ('VG', 'Virgin Islands (British)');
+insert into TLD_Country_Codes values ('VI', 'Virgin Islands (U.S.)');
+insert into TLD_Country_Codes values ('VN', 'Viet Nam');
+insert into TLD_Country_Codes values ('VU', 'Vanuatu');
+insert into TLD_Country_Codes values ('WF', 'Wallis and Futuna Islands');
+insert into TLD_Country_Codes values ('WS', 'Samoa');
+insert into TLD_Country_Codes values ('YE', 'Yemen');
+insert into TLD_Country_Codes values ('YT', 'Mayotte');
+insert into TLD_Country_Codes values ('YU', 'Yugoslavia');
+insert into TLD_Country_Codes values ('ZA', 'South Africa');
+insert into TLD_Country_Codes values ('ZM', 'Zambia');
+insert into TLD_Country_Codes values ('ZR', 'Zaire');
+insert into TLD_Country_Codes values ('ZW', 'Zimbabwe');
+
+GRANT ALL PRIVILEGES ON UrbanWoodDB.* to SpiderRoot;
+GRANT ALL PRIVILEGES ON UrbanWoodDB.* to thomas;
