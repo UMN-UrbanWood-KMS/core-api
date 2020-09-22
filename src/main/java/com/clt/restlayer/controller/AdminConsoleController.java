@@ -67,9 +67,11 @@ public class AdminConsoleController {
 
     mysqlConnect dBase = new mysqlConnect();
     Connection connection = dBase.dbConnect();
-    CrawlerControl control = new CrawlerControl(dBase);
+    StatusMonitor statusMonitor = new StatusMonitor(1, 2, 0);
+    CrawlerControl control = new CrawlerControl(dBase, statusMonitor);
     DB_Interface crawlerDB = new DB_Interface(control);
     spiderData spiderDB = new spiderData(control);
+
 
     //get all papers that are
     @GetMapping(path = "/info")
