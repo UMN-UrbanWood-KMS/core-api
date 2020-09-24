@@ -33,7 +33,10 @@ public class HibernateSearchService {
     public void initializeHibernateSearch(){
         try{
             FullTextEntityManager fullTextEntityManager = Search.getFullTextEntityManager(entityManager);
-            fullTextEntityManager.createIndexer().startAndWait();
+            fullTextEntityManager.createIndexer().
+                    batchSizeToLoadObjects(1000).  // Experimental settings to improve load time
+                    threadsToLoadObjects(4).       //  ""
+                    startAndWait();
 
         }catch(InterruptedException e){
             e. printStackTrace();
