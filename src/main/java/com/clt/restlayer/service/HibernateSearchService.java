@@ -31,6 +31,13 @@ public class HibernateSearchService {
     }
 
     public void initializeHibernateSearch(){
+        try{
+            FullTextEntityManager fullTextEntityManager = Search.getFullTextEntityManager(entityManager);
+            fullTextEntityManager.createIndexer().startAndWait();
+
+        }catch(InterruptedException e){
+            e. printStackTrace();
+        }
     }
 
     @Transactional
