@@ -214,6 +214,12 @@ CREATE VIEW NonRelevantURLS AS
      order by mainURL;
 
 
+DROP VIEW IF EXISTS CategoryCounts;
+create view CategoryCounts as select count(linkID) as Occurence, category
+    from KnowledgeBase
+    where category is not null and isRelevant is true
+    group by category
+    order by Occurence desc;
 
 ################################################################################ 
 # DESCRIPTION: Tracks the linkage among the knowledgebase entries to the
@@ -1064,6 +1070,18 @@ insert into Keywords values ('UPCYCLED PLANKS',			4324);
 insert into Keywords values ('UPCYCLED TIMBER',			4326);
 insert into Keywords values ('UPCYCLED TREE',			4328);
 insert into Keywords values ('UPCYCLED WOOD',			4330);
+
+
+DROP VIEW IF EXISTS KeywordCounts;
+
+create view KeywordCounts as select count(KeywordLinkage.linkID) as Occurence, Keyword
+  from Keywords, KeywordLinkage, KnowledgeBase
+  where Keywords.id=KeywordLinkage.keywordID and
+  KeywordLinkage.linkID = KnowledgeBase.linkID and
+  isRelevant=true
+  group by Keyword
+  order by Occurence desc;
+
 
 
 
