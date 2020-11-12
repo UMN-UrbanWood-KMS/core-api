@@ -262,6 +262,22 @@ CREATE TABLE ReferrerTrack(
 );
 
 
+DROP TABLE IF EXISTS contact_messages;
+create table contact_messages(
+  id int auto_increment primary key,
+  name varchar(253) not null,
+  email varchar(253) null,
+  subject varchar(253) null,
+  message varchar(1024) not null,
+  date date not null
+);
+
+DROP TABLE IF EXISTS ui_info;
+create table ui_info(
+  id int default '1' not null PRIMARY KEY,
+  message varchar(10000) not null
+);
+
 ################################################################################
 # DESCRIPTION: Temporary storage for documents downloaded by the crawler and
 #              serves as shared storage between the crawler and the docker
