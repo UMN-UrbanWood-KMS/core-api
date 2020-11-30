@@ -13,7 +13,7 @@ import java.io.Serializable;
 @Entity
 public class Keywords implements Serializable {
     @Id
-    private int keywordID;
+    private int ID;
     private String keyword;
 
     //private Keywords() {
@@ -26,11 +26,11 @@ public class Keywords implements Serializable {
     //}
 
 
-    public void setkeywordID(int ID) {
-        this.keywordID = ID;
+    public void setID(int ID) {
+        this.ID = ID;
     }
-    public int getkeywordID(){
-        return this.keywordID;
+    public int getID(){
+        return this.ID;
     }
 
 
