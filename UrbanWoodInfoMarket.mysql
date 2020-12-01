@@ -1,7 +1,7 @@
 ################################################################################
 #     file: UrbanWoodInfoMarket.mysql
 #   author: Ed Thomas
-# modified: 8-September-2020
+# modified: 1-December-2020
 #  purpose: This mysql script defines the data entities of the Urban Wood 
 #           knowledge base crawler and decision support and marketing system.
 #
@@ -328,11 +328,20 @@ insert into subjectArea VALUES (11, 'Safety');
 insert into subjectArea VALUES (12, 'Human Health');
 insert into subjectArea VALUES (13, 'Youth Education');
 insert into subjectArea VALUES (14, 'Adult Education');
-insert into subjectArea VALUES (15, 'Urban Forest Sucess Stories and Reports');
+insert into subjectArea VALUES (15, 'Urban Forest Success Stories and Reports');
 insert into subjectArea VALUES (16, 'Using Urban Wood');
 insert into subjectArea VALUES (17, 'Sawing and Sawmills');
 insert into subjectArea VALUES (18, 'Lumber Drying');
 insert into subjectArea VALUES (19, 'State and Federal Web Pages and Programs');
+insert into subjectArea VALUES (20, 'Urban Wood Products, General');
+insert into subjectArea VALUES (21, 'Urban Wood Products, Artistic/Crafts Wood');
+insert into subjectArea VALUES (22, 'Urban Wood Products, Logs');
+insert into subjectArea VALUES (23, 'Urban Wood Products, Lumber');
+insert into subjectArea VALUES (24, 'Urban Wood Products, Slabs');
+insert into subjectArea VALUES (25, 'Urban Wood Products, Finished Products');
+insert into subjectArea VALUES (26, 'Urban Wood Products, Standing Timber');
+insert into subjectArea VALUES (27, 'Urban Wood Products, Firewood');
+insert into subjectArea VALUES (28, 'Urban Wood Products, Mulch, Chips, & Bark');
 insert into subjectArea VALUES (99, 'Unclassified/Other');
 
 
@@ -433,37 +442,37 @@ CREATE TABLE Commodity (
        index (description)
 );
 
-insert into Commodity values ('Artistic / Craft Wood',				100);
+insert into Commodity values ('Artistic / Craft Wood',				    100);
 
 insert into Commodity values ('Hardwood Slabs < 2-inch Thick',			200);
-insert into Commodity values ('Hardwood Slabs 2-inches or more Thick',		205);
+insert into Commodity values ('Hardwood Slabs 2-inches or more Thick',	205);
 insert into Commodity values ('Softwood Slabs < 2-inch Thick',			210);
-insert into Commodity values ('Softwood Slabs 2-inches or more Thick',		215);
+insert into Commodity values ('Softwood Slabs 2-inches or more Thick',	215);
 insert into Commodity values ('Tropical Slabs < 2-inch Thick',			220);
-insert into Commodity values ('Tropical Slabs 2-inches or more Thick',		225);
+insert into Commodity values ('Tropical Slabs 2-inches or more Thick',	225);
 
 insert into Commodity values ('Lumber for Farm and Industrial Use',		110);
-insert into Commodity values ('Lumber, Hardwood',				115);
-insert into Commodity values ('Lumber, Softwood',				120);
-insert into Commodity values ('Lumber, Tropical or Exotic',  	      	    	125);
-insert into Commodity values ('Lumber, Mixed/Unspecified',			130);
+insert into Commodity values ('Lumber, Hardwood',				        115);
+insert into Commodity values ('Lumber, Softwood',				        120);
+insert into Commodity values ('Lumber, Tropical or Exotic',  	      	125);
+insert into Commodity values ('Lumber, Mixed/Unspecified',			    130);
 
-insert into Commodity values ('Wood Mulch and Compost',				160);
-insert into Commodity values ('Tree Bark',					165);
+insert into Commodity values ('Wood Mulch and Compost',				    160);
+insert into Commodity values ('Tree Bark',					            165);
 
-Insert into Commodity values ('Logs, Hardwood',					300);
-Insert into Commodity values ('Logs, Softwood',					305);
-Insert into Commodity values ('Logs, Tropical or Exotic',			310);
-Insert into Commodity values ('Logs, Mixed/Unspecified',			315);
+Insert into Commodity values ('Logs, Hardwood',					        300);
+Insert into Commodity values ('Logs, Softwood',					        305);
+Insert into Commodity values ('Logs, Tropical or Exotic',			    310);
+Insert into Commodity values ('Logs, Mixed/Unspecified',			    315);
 
-Insert into Commodity values ('Standing Timber, Hardwood',			350);
-Insert into Commodity values ('Standing Timber, Softwood',			355);
+Insert into Commodity values ('Standing Timber, Hardwood',			    350);
+Insert into Commodity values ('Standing Timber, Softwood',			    355);
 Insert into Commodity values ('Standing Timber, Mixed/Unspecified',		360);
 
-Insert into Commodity values ('Firewood, Hardwood, Green',			520);
+Insert into Commodity values ('Firewood, Hardwood, Green',			    520);
 Insert into Commodity values ('Firewood, Hardwood, Seasoned',			525);
 Insert into Commodity values ('Firewood, Hardwood, Unspecified',		530);
-Insert into Commodity values ('Firewood, Softwood, Green',			535);
+Insert into Commodity values ('Firewood, Softwood, Green',			    535);
 Insert into Commodity values ('Firewood, Softwood, Seasoned',			540);
 Insert into Commodity values ('Firewood, Softwood, Unspecified',		545);
 
