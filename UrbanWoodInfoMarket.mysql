@@ -283,6 +283,14 @@ create table ui_info(
   id int default '1' not null PRIMARY KEY,
   message varchar(10000) not null
 );
+insert into ui_info VALUES (1,  'Welcome to the Urban Wood Database. This library contains links to information related to Urban Wood,
+ including peer-reviewed journal articles, conference papers and presentations, standards, reports, news notes, projects, manufacturers,
+ suppliers, and much more. This database is targeted to anyone interested in learning about or using wood from the urban environment.
+ We strive to maintain this database current; however if you think some information is missing, please let us know at
+ <strong>UrbanWood@umn.edu.</strong><br/><br/>  The work upon which this publication is based was funded in whole or
+ in part through a joint venture agreement with the USDA Forest Service, Northern Research Station.<br/>University of
+ Minnesota is an equal opportunity provider.</p>');
+
 
 ################################################################################
 # DESCRIPTION: Temporary storage for documents downloaded by the crawler and
