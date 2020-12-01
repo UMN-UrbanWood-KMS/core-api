@@ -9,20 +9,20 @@ import javax.persistence.Table;
 public class ExcludedSite {
 
     @Id
-    private String MainURL;
+    private String URL;
 
     public ExcludedSite(){
 
     }
-    public ExcludedSite(String MainURL){
-        this.MainURL = MainURL;
+    public ExcludedSite(String URL){
+        this.URL = URL;
     }
-    public String getMainUrl() {
-        return MainURL;
+    public String getUrl() {
+        return URL;
     }
 
-    public void setMainUrl(String MainURL) {
-        this.MainURL = MainURL;
+    public void setUrl(String URL) {
+        this.URL = URL;
     }
 
 }
