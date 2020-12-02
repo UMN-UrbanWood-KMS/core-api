@@ -15,7 +15,7 @@ public class TestClass {
     }
     public void Persistance(){
         ExcludedSite excludedSite = new ExcludedSite();
-        excludedSite.setMainUrl("TESTING_BOOM");
+        excludedSite.setUrl("TESTING_BOOM");
         excludedSiteRepository.save(excludedSite);
     }
 }
