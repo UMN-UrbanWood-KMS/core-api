@@ -29,6 +29,6 @@ public interface KeywordsRepository extends CrudRepository<Keywords, Integer> {
     List<Keywords> getKeywords();
 
     @Modifying
-    @Query("delete from Keywords keyword where keyword.keywordID in ?1")
+    @Query("delete from Keywords keyword where keyword.ID in ?1")
     void deleteKeywordsByIds(List<Integer> ids);
 }
