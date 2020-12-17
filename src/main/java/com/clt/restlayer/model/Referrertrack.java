@@ -10,17 +10,17 @@ import java.io.Serializable;
 public class Referrertrack implements Serializable {
 
     @Id
-    private int sourceID;
+    private String sourceURL;
 
     @Id
     private int destID;
 
-    public int getSourceID() {
-        return sourceID;
+    public String getSourceURL() {
+        return sourceURL;
     }
 
-    public void setSourceID(int sourceID) {
-        this.sourceID = sourceID;
+    public void setSourceURL(String sourceURL) {
+        this.sourceURL = sourceURL;
     }
 
     public int getDestID() {

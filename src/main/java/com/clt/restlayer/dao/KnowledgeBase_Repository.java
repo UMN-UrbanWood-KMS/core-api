@@ -125,8 +125,8 @@ public interface KnowledgeBase_Repository extends CrudRepository<KnowledgeBase, 
     List<KnowledgeBase>  getInformationLinkByLinkURL(@Param("linkURL") String linkURL);
 
     @Modifying
-    @Query(value = "delete from Referrertrack where sourceID = :#{#sourceID}")
-    int deleteFromReferrerTrack(@Param("sourceID") int sourceID);
+    @Query(value = "delete from Referrertrack where sourceURL = :#{#sourceURL}")
+    int deleteFromReferrerTrack(@Param("sourceURL") String sourceURL);
 
     @Query(value= "SELECT refferer from Referrertrack refferer")
     List<Referrertrack> getAllReferrerTracks();

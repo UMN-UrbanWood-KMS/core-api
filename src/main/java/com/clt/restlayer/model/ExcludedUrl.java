@@ -21,7 +21,7 @@ public class ExcludedUrl {
     }
 
     public Date getTimestamp() {
-        return timestamp;
+        return this.timestamp;
     }
 
     public void setTimestamp(Date timestamp) {
@@ -30,7 +30,7 @@ public class ExcludedUrl {
 
 
     public String getURL() {
-        return URL;
+        return this.URL;
     }
 
     public void setURL(String URL) {

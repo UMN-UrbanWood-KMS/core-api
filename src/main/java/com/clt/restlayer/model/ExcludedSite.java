@@ -18,7 +18,7 @@ public class ExcludedSite {
         this.URL = URL;
     }
     public String getUrl() {
-        return URL;
+        return this.URL;
     }
 
     public void setUrl(String URL) {

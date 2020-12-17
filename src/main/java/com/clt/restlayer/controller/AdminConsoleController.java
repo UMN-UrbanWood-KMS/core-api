@@ -389,7 +389,7 @@ public class AdminConsoleController {
             idList.forEach((linkId)->{
                 if(infoLinkRespository.exists(linkId)){
                     String excludedUrl = infoLinkRespository.findOne(linkId).getLinkURL();
-                    infoLinkRespository.deleteFromReferrerTrack(linkId);
+                    infoLinkRespository.deleteFromReferrerTrack(excludedUrl);
                     infoLinkRespository.deleteFromkeywordlinkage(linkId);
                     infoLinkRespository.delete(linkId);
                     if((isHardDelete != null) && !isHardDelete){
@@ -528,7 +528,7 @@ public class AdminConsoleController {
     private void safeDeleteFromInfolink(List<KnowledgeBase> links) {
         List<Integer> idList = new ArrayList<>();
         links.forEach((link) -> {
-            infoLinkRespository.deleteFromReferrerTrack(link.getLinkID());
+            infoLinkRespository.deleteFromReferrerTrack(link.getLinkURL());
             infoLinkRespository.deleteFromkeywordlinkage(link.getLinkID());
             idList.add(link.getLinkID());
         });

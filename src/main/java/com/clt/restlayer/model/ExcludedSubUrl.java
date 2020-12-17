@@ -12,7 +12,7 @@ public class ExcludedSubUrl {
     private String subURL;
 
     public String getSubURL() {
-        return subURL;
+        return this.subURL;
     }
 
     public void setSubURL(String subURL) {
