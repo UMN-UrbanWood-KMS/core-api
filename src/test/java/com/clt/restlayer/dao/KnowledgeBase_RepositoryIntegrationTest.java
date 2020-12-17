@@ -235,17 +235,17 @@ public class KnowledgeBase_RepositoryIntegrationTest {
 
         //given
         Referrertrack refTrack_1 = new Referrertrack();
-        refTrack_1.setSourceID(100);
+        refTrack_1.setSourceURL("www.linkID_2.com");
         refTrack_1.setDestID(200);
         Referrertrack refTrack_2 = new Referrertrack();
-        refTrack_2.setSourceID(100);
+        refTrack_2.setSourceURL("www.linkID_2.com");
         refTrack_2.setDestID(201);
         entityManager.persist(refTrack_1);
         entityManager.persist(refTrack_2);
         entityManager.flush();
 
         //when
-        knowledgeBase_repository.deleteFromReferrerTrack(100);
+        knowledgeBase_repository.deleteFromReferrerTrack("www.linkID_2.com");
 
         //then
         List<Referrertrack> found = knowledgeBase_repository.getAllReferrerTracks();
