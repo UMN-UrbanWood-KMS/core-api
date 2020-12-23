@@ -401,6 +401,20 @@ CREATE TABLE ProductIDTrack (
 insert into ProductIDTrack values(100);
 
 
+DROP TABLE IF EXISTS ErrorLog;
+
+create table ErrorLog (
+        linkID         int,
+        linkURL        varchar(256),
+        encountered    datetime DEFAULT NOW(),
+        isError        boolean,
+        message        varchar(256),
+
+        index (linkID),
+        index (linkURL),
+        index(encountered)
+);
+
 
 #
 # This table contains a list of site names (main URLS) that should not
