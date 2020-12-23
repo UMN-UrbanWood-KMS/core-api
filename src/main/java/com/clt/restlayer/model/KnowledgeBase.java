@@ -61,15 +61,17 @@ public class KnowledgeBase implements Serializable {
     private String year;
     private Boolean isRelevant;
     
-    /*
-    private KnowledgeBase() {
+
+
+    public KnowledgeBase() {
+
     }
-    
+
+/*
     public KnowledgeBase(int ID) {
         this.linkID = ID;
         this.level = 0;
         this.status = 0;
-        this.languageCode = 0;
         this.keywordCount = 0;
         this.linkURL= null;
         this.mainURL = null;
@@ -85,7 +87,7 @@ public class KnowledgeBase implements Serializable {
         this.goLive = false;
         this.isRelevant = false;
     } 
-    */
+*/
 
     public void printInformationLink() {
         System.out.print("-----------------------------------------------------------------\r\n");
@@ -174,6 +176,12 @@ public class KnowledgeBase implements Serializable {
         this.category = text;
     }
 
+    public String getSecondaryCategory() {
+        return this.secondaryCategory;
+    }
+    public void setSecondaryCategory(String text) {
+        this.secondaryCategory = text;
+    }
 
     public String getSynopsis() {
         return this.synopsis;
@@ -228,14 +236,6 @@ public class KnowledgeBase implements Serializable {
     }
     public void setIsRelevant(Boolean relevance) {
         this.isRelevant = relevance;
-    }
-
-
-    public String getSecondaryCategory(){
-        return this.secondaryCategory;
-    }
-    public void setSecondaryCategory(String secondaryCategory) {
-        this.secondaryCategory = secondaryCategory;
     }
 
     public Boolean getgoLive(){
