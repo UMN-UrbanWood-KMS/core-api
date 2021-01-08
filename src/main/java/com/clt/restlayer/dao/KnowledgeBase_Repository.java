@@ -138,7 +138,6 @@ public interface KnowledgeBase_Repository extends CrudRepository<KnowledgeBase, 
     @Query(value= "SELECT keywordLinkage from Keywordlinkage keywordLinkage")
     List<Keywordlinkage> getAllKeywordLinkage();
 
-    /*@Query("SELECT link from InforamtionLink link where link.linkID = :id")
+    @Query("SELECT link from KnowledgeBase link where link.linkID = :id")
     KnowledgeBase findByLinkID(@Param("id") Long id);
-*/
 }

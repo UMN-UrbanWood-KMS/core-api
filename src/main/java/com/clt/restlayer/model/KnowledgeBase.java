@@ -60,8 +60,50 @@ public class KnowledgeBase implements Serializable {
     @SortableField
     private String year;
     private Boolean isRelevant;
-    
 
+    /*
+    @Id
+    private int linkID;
+    @Field
+    private String linkURL;
+    @Field
+    private String mainURL;
+    @Field
+    private String linkTitle;
+    @Field
+    private String linkType;
+    @Field
+    private String category;
+    @Field
+    private String secondaryCategory;
+    @Field
+    private String synopsis;
+    @Field
+    private String authors;
+    @Field
+    private String keywords;
+    @Field
+    private Date discovered;
+    @Field
+    private Date lastExplored;
+    @Field
+    private Integer keywordCount;
+    @Field
+    @SortableField
+    private String year;
+    @Field
+    private Integer status;
+    @Field
+    private Integer level;
+    @Field
+    private Boolean goLive;
+    @Field
+    private Boolean isRelevant;
+    @Field
+    //@Type(type = "json")
+    //@Column(columnDefinition = "json")
+    private String metadata;
+*/
 
     public KnowledgeBase() {
 
@@ -94,7 +136,7 @@ public class KnowledgeBase implements Serializable {
         System.out.format("LinkID: %d  Status: %3d isLive?: %B   is Relevant?: %B\r\n", linkID, status, goLive, isRelevant);
         System.out.format("KeywordCount: %3d   linkLevel: %2d \r\n", keywordCount, level);
         System.out.format("Discovered: %s   Last Explored: %s\r\n", discovered, lastExplored);
-        System.out.format("Year Publised: %4s   Category: %s   Type: %s\r\n", year, category, linkType);
+        System.out.format("Year Published: %4s   Category: %s   Type: %s\r\n", year, category, linkType);
         System.out.format("mainURL: %s\r\n", mainURL);
         System.out.format("linkURL: %s\r\n", linkURL);
         System.out.format("Title: %s\r\n", linkTitle);
