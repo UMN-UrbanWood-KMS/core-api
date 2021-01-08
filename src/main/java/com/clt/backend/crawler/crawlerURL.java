@@ -387,7 +387,7 @@ public class crawlerURL {
             if (cleanURL.length() < 5)  // URL too short to be legitimate URL.
                 return cleanURL;
 
-            for (i=0; i<2; i++) { // loop to filter combinations of trailing symbols.
+            for (i=0; i<4; i++) { // loop to filter combinations of trailing symbols.
                 // remove trailing '/'
                 if (cleanURL.charAt(cleanURL.length() - 1) == '/')
                     cleanURL = cleanURL.substring(0, cleanURL.length() - 1);
