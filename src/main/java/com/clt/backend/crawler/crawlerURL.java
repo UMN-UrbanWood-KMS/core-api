@@ -57,16 +57,18 @@ public class crawlerURL {
         this.accessError = false;
         this.lib = library;
 
-        if (!this.isMalformed()) {
-            this.URL = standardize(this.URL);
-            this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
-            determineRootURL();
-            determineMainURL();
-        } else {
+        if (isMalformed()) {
             this.rootURL = null;
             this.mainURL = null;
+            return;
         }
-    }
+
+        updateRedirection();
+        standardizeURL();
+        this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
+        determineRootURL();
+        determineMainURL();
+    } // constructor
 
 
     public String getURL() {
@@ -103,7 +105,6 @@ public class crawlerURL {
         return this.URL_StatusCode;
     }
 
-
     public void setLinkID(int id) {
         this.linkID = id;
     }
@@ -111,17 +112,18 @@ public class crawlerURL {
     public void setURL(String url) {
         this.URL = url.trim();
         this.lcURL = URL.toLowerCase();
-        if (!this.isMalformed()) {
-            this.URL = standardize(url);
-            this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
-            determineRootURL();
-            determineMainURL();
-        } else {
+
+        if (isMalformed()) {
             this.rootURL = null;
             this.mainURL = null;
+            return;
         }
 
-    }
+        this.URL = standardize(url);
+        this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
+        determineRootURL();
+        determineMainURL();
+    } // setURL
 
 
     /*
@@ -625,7 +627,7 @@ public class crawlerURL {
         Connection con = control.getMySQLConnect().connection;
 
         String statusQuery = "Select status, discovered, (to_Days(?)- to_days(discovered)) " +
-                "from InformationLink where linkID = ?";
+                "from KnowledgeBase where linkID = ?";
 
         try {
             st = con.prepareStatement(statusQuery);
