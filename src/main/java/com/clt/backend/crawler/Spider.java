@@ -563,11 +563,10 @@ public class Spider extends Thread {
                                 if (addedLinks > 1)
                                     this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
                             } else {
+                                prevRootURL = " ";
+                                this.statusMonitor.incrementExploredLinkCount(1);
                                 this.statusMonitor.reportAliveStatus();
                             }
-
-                            if (addedLinks < 0)  // processURL returns -1 when it has found and deleted a excluded or malformed URL
-                                prevRootURL = " "; // when this occurs, no web connection has been made, and there is no need for a pause.
 
                             System.gc(); // Hint to the VM to run garbage collection
                             count++;

@@ -300,7 +300,7 @@ public class StatusMonitor extends Thread {
         int logLength;
 
         // echo thread messages to stdout
-        System.out.println("Thread: "+this.threadID+" "+ Message);
+        System.out.println("Thread: "+this.threadID+" " + Message);
 
         this.ErrorLog.append(Message);
         logLength = this.ErrorLog.length();
@@ -314,7 +314,7 @@ public class StatusMonitor extends Thread {
     void appendToProcessLog(String Message){
         int logLength;
 
-        System.out.print("Thread: "+this.threadID+" "+ Message);
+        System.out.println("Thread: "+this.threadID+" " + Message);
 
         this.ProcessLog.append(Message);
         logLength = this.ProcessLog.length();
