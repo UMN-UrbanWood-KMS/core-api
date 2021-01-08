@@ -56,7 +56,7 @@ public class DB_Interface {
         // Don't store referrer linkage for links from the seed file. ie: the fact that it
         // was referred to by the seed file is meaningless for us.
         if (sourceURL == null || destID <=0) {
-            System.out.print("ERROR Store InformationLink SourceID = "+ sourceURL+"  destID = "+destID+"\r\n");
+            System.out.print("ERROR Store Knowledgebase SourceID = "+ sourceURL+"  destID = "+destID+"\r\n");
             control.getLogger().WriteErrMsg(null, "URL not available! ", destID,
                     "StoreReferrerLink (Error) Attempt to create null or error referrer link for:",
                     (sourceURL + " ---> " + destID), true);
@@ -72,7 +72,7 @@ public class DB_Interface {
                 st.execute();
                 st.close();
             } catch (Exception e) {
-                System.out.print("ERROR during InformationLink data insert!\r\n");
+                System.out.print("ERROR during Knowledgebase data insert!\r\n");
                 System.out.print("General Exception: " + e.getMessage()+"\r\n");
 
                 control.getLogger().WriteErrMsg(e, "URL not available! ", destID,
@@ -135,7 +135,7 @@ public class DB_Interface {
         PreparedStatement st;
         ResultSet rs;
         Connection connection = control.getMySQLConnect().getConnection();
-        String AgeQuery = "select datediff(now(), lastExplored) from InformationLink " +
+        String AgeQuery = "select datediff(now(), lastExplored) from KnowledgeBase " +
                 " where linkID = ? and lastExplored is not null";
 
         try {
