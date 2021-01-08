@@ -63,8 +63,10 @@ public class crawlerURL {
             return;
         }
 
+        control.monitor.appendToProcessLog("crawlerURL (constructor) original url: <<"+url+">>");
         updateRedirection();
         standardizeURL();
+        control.monitor.appendToProcessLog("crawlerURL (constructor) standardized url: <<"+this.URL+">>");
         this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
         determineRootURL();
         determineMainURL();
@@ -111,7 +113,6 @@ public class crawlerURL {
 
     public void setURL(String url) {
         this.URL = url.trim();
-        this.lcURL = URL.toLowerCase();
 
         if (isMalformed()) {
             this.rootURL = null;
@@ -119,8 +120,11 @@ public class crawlerURL {
             return;
         }
 
-        this.URL = standardize(url);
+        control.monitor.appendToProcessLog("crawlerURL.setURL: original url: <<"+url+">>");
+        updateRedirection();
+        standardizeURL();
         this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
+        control.monitor.appendToProcessLog("crawlerURL.setURL: standardized url: <<"+this.URL+">>");
         determineRootURL();
         determineMainURL();
     } // setURL
