@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -207,6 +208,25 @@ public class KnowledgeBase_RepositoryIntegrationTest {
         link5.setCategory("market");
         link5.setKeywordCount(1);
         link5.setIsRelevant(true);
+
+        // tests added 8-Jan-2021
+        link5.setLinkURL("https:://www.linkID_5.com/test.html");
+        link5.setDiscovered(Date.valueOf("2021-01-08"));
+        link5.setLastExplored(Date.valueOf("2021-01-08"));
+        link5.setStatus(88);
+        link5.setKeywords("URBAN FORESTRY MARKETS DEVELOPMENT HARDWOOD");
+        link5.setAuthors("Dr. Omar Espinoza");
+        link5.setLinkTitle("Developing Markets for Hardwood Urban Forest Products");
+        link5.setSynopsis("This is sample text. This is sample text. This is sample text. This is sample text.");
+        link5.setLevel(2);
+        link5.setSecondaryCategory("business development");
+        link5.setGoLive(true);
+        link5.setIsRelevant(true);
+        link5.setLinkType("Journal Article");
+        link5.setYear("2021");
+
+        knowledgeBase_repository.save(link5);
+
 
         linksToBedeleted.add(link5.getLinkID());
 
