@@ -39,7 +39,7 @@ public class jsScraper extends Thread {
             soupDoc = Jsoup
                     .connect(link.getURL().getURL())
                     .maxBodySize(0)
-                    .userAgent("Mozilla/5.0 (compatible; CLTbot/0.5; +http://cfans-oaespino-prd-web-01.oit.umn.edu/clt/)")
+                    .userAgent("Mozilla/5.0 (compatible; UrbanWoodbot/0.5; +http://cfans-oaespino-prd-web-01.oit.umn.edu/urbanwood/)")
                     .timeout(15000)  // 15 second timeout  this seems to do nothing!
                     .get();
             this.contentLoaded = true;
@@ -47,10 +47,7 @@ public class jsScraper extends Thread {
             this.ErrorMessage =  "jsScraper(Warning) IOException encountered retrieving web document from "+
                     link.getURL().getURL();
             this.errorCondition = true;
-
-            //     storeInformationLink(url.path(), url, " ", " ", null, null,
-            //                         discoverDate, todaysDate,null, 0, STATUS_WEB_ERROR,
-            //                         level, null, null, linkID,  null, false, false);
+            // in earlier release, the crawler updated the DB regarding the failed access.
         } catch (Exception e) {
             this.ErrorMessage =  "jsScraper(Warning) Exception encountered retrieving web document from "+
                     link.getURL().getURL();
