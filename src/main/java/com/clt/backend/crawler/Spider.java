@@ -214,8 +214,7 @@ public class Spider extends Thread {
 
         dBase.dbClose();
     } //addLink
-
-
+    
 
     /**
      * Interface method that facilitates the loading of an excel .XLS or .CSV file into the crawler.  The links and
@@ -441,8 +440,7 @@ public class Spider extends Thread {
         String ErrorCorrectCountQuery = "select count(*) from KnowledgeBase " +
                 "where status = 50";
 
-        String UnexploredCountQuery = "select count(*) from KnowledgeBase " +
-                "where status = 30";
+        String UnexploredCountQuery = "select count(*) from KnowledgeBase where status = 30";
 
         String ExpiredCountQuery = "select count(*) from KnowledgeBase " +
                 "where to_days(now()) - to_days(discovered) > 30";
@@ -669,8 +667,8 @@ public class Spider extends Thread {
                 return 0;
         }
 
-        link.getURL().updateRedirection();
-        link.getURL().standardizeURL();
+        //link.getURL().updateRedirection();
+        //link.getURL().standardizeURL();
 
         if (link.getURL().accessErrorEncountered()) {
             if (excelData != null) {
@@ -908,7 +906,7 @@ public class Spider extends Thread {
                     try {
                         response = cs.predict(bodyText);
                     } catch (Exception e){
-                        this.statusMonitor.appendToProcessLog("Error occured while calling predict API:\n");
+                        this.statusMonitor.appendToProcessLog("Error occurred while calling predict API:\n");
                         this.statusMonitor.appendToProcessLog(e.getMessage() + "\n");
                     }
                     ArrayList<Prediction> predictions = response.getCategories();
@@ -960,12 +958,10 @@ public class Spider extends Thread {
             }
             link.updateLastExplored();
             link.save(adminOveride);
-
             return 0;
         }
 
         try {
-
             if (matchKeywordCount < 1 && link.getLevel() >= control.getNO_KEYWORD_SEARCH_DEPTH())
                 return 1; // we have reached max traverse depth for links that have no relevant keywords
 
