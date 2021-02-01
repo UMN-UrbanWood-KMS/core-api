@@ -30,86 +30,31 @@ import java.sql.Date;
 @Entity
 @Table(name = "KnowledgeBase")
 public class KnowledgeBase implements Serializable {
-
     @Id
     private int linkID;
     private String linkURL;
     private String mainURL;
-    @Field
-    //@SortableField disabled to test if this stops run-on log messages
     private String linkTitle;
-    @Field
     private String linkType;
-    @Field
     private String category;
-    @Field
+    private String secondaryCategory;
     private String synopsis;
-    @Field
     private String authors;
     private String keywords;
-    private String secondaryCategory;
     private Date discovered;
     private Date lastExplored;
-    @Field
     private Integer keywordCount;
+    private String year;
     private Integer status;
     private Integer level;
-    @Field
     private Boolean goLive;
-    @Field
-    @SortableField
-    private String year;
     private Boolean isRelevant;
 
-    /*
-    @Id
-    private int linkID;
-    @Field
-    private String linkURL;
-    @Field
-    private String mainURL;
-    @Field
-    private String linkTitle;
-    @Field
-    private String linkType;
-    @Field
-    private String category;
-    @Field
-    private String secondaryCategory;
-    @Field
-    private String synopsis;
-    @Field
-    private String authors;
-    @Field
-    private String keywords;
-    @Field
-    private Date discovered;
-    @Field
-    private Date lastExplored;
-    @Field
-    private Integer keywordCount;
-    @Field
-    @SortableField
-    private String year;
-    @Field
-    private Integer status;
-    @Field
-    private Integer level;
-    @Field
-    private Boolean goLive;
-    @Field
-    private Boolean isRelevant;
-    @Field
-    //@Type(type = "json")
-    //@Column(columnDefinition = "json")
-    private String metadata;
-*/
 
     public KnowledgeBase() {
 
     }
 
-/*
     public KnowledgeBase(int ID) {
         this.linkID = ID;
         this.level = 0;
@@ -128,8 +73,7 @@ public class KnowledgeBase implements Serializable {
         this.lastExplored = null;
         this.goLive = false;
         this.isRelevant = false;
-    } 
-*/
+    }
 
     public void printInformationLink() {
         System.out.print("-----------------------------------------------------------------\r\n");
