@@ -52,7 +52,7 @@ public class HibernateDataInjector {
 
         infoLink.printInformationLink();
 
-        informationLinkRepository.save();
+        informationLinkRepository.save(infoLink);
     } // saveLink
 
 
