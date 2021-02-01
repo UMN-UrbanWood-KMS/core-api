@@ -28,7 +28,7 @@ import java.sql.Date;
 
 @Indexed
 @Entity
-@Table(name = "KnowledgeBase")
+@Table(name = "knowledgebase")
 public class KnowledgeBase implements Serializable {
     @Id
     private int linkID;
@@ -92,12 +92,11 @@ public class KnowledgeBase implements Serializable {
 
     public int getLinkID() {
         return this.linkID;
-
     }
+
     public void setLinkID(int linkID) {
         this.linkID = linkID;
     }
-
 
     public Integer getLevel() {
         return this.level;
@@ -106,14 +105,12 @@ public class KnowledgeBase implements Serializable {
         this.level = level;
     }
 
-
     public Integer getStatus() {
         return this.status;
     }
     public void setStatus(Integer status) {
         this.status = status;
     }
-
 
     public Integer getKeywordCount() {
         return this.keywordCount;
@@ -122,14 +119,12 @@ public class KnowledgeBase implements Serializable {
         this.keywordCount = keywordCount;
     }
 
-
     public String getMainURL() {
         return this.mainURL;
     }
     public void setMainURL(String mainURL) {
         this.mainURL = mainURL;
     }
-
 
     public String getLinkURL() {
         return this.linkURL;
@@ -138,7 +133,6 @@ public class KnowledgeBase implements Serializable {
         this.linkURL = linkURL;
     }
 
-
     public String getLinkTitle() {
         return this.linkTitle;
     }
@@ -146,14 +140,12 @@ public class KnowledgeBase implements Serializable {
         this.linkTitle = title;
     }
 
-
     public String getLinkType() {
         return this.linkType;
     }
     public void setLinkType(String type) {
         this.linkType = type;
     }
-
 
     public String getCategory() {
         return this.category;
@@ -176,14 +168,12 @@ public class KnowledgeBase implements Serializable {
         this.synopsis = synopsis;
     }
 
-
     public String getAuthors() {
         return this.authors;
     }
     public void setAuthors(String text) {
         this.authors = text;
     }
-
 
     public String getKeywords() {
         return this.keywords;
@@ -192,14 +182,12 @@ public class KnowledgeBase implements Serializable {
         this.keywords = text;
     }
 
-
     public String getYear() {
         return this.year;
     }
     public void setYear(String text) {
         this.year = text;
     }
-
 
     public Date getDiscovered() {
         return this.discovered;
@@ -208,14 +196,12 @@ public class KnowledgeBase implements Serializable {
         this.discovered = discovered;
     }
 
-
     public Date getLastExplored() {
         return this.lastExplored;
     }
     public void setLastExplored(Date explored) {
         this.lastExplored = explored;
     }
-
 
     public Boolean getIsRelevant() {
         return this.isRelevant;
@@ -233,5 +219,4 @@ public class KnowledgeBase implements Serializable {
     public Boolean isLive() {
         return this.goLive;
     }
-
 } // CLTDataLink
