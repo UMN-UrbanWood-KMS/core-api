@@ -396,7 +396,7 @@ public class crawlerURL {
              */
             for (i=0; i< cleanURL.length(); i++) {
                  if (cleanURL.charAt(i) == '#')
-                     cleanURL = cleanURL.substring(0, i - 1);
+                     cleanURL = cleanURL.substring(0, i);
             }
 
             for (i=0; i<4; i++) { // loop to filter combinations of trailing symbols.
