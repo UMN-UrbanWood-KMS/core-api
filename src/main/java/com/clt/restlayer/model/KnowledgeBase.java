@@ -30,6 +30,9 @@ import java.sql.Date;
 @Entity
 @Table(name = "knowledgebase")
 public class KnowledgeBase implements Serializable {
+    /*
+     * Field directives below caused test failures.  Not sure which variables caused the issue EDT 2-Feb-21
+     */
     @Id
     //@Field
     private int linkID;
