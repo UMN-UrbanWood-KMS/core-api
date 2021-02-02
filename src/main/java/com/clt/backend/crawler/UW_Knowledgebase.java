@@ -251,85 +251,10 @@ public class UW_Knowledgebase {
             if (this.url.getURL().endsWith("/"))
                 throw new URL_ProcessException("URL encountered with trailing slash before save:");
 
-            //HibernateDataInjector dataInjector = this.control.getDataInjector();
-            //dataInjector.
-
             this.control.getDataInjector().saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                     this.secondaryCategory, this.discovered,  this.lastExplored, keywordCount, status,
                     keywordList, authors, category, goLive, isRelevant, this.linkType, year);
 
-            /*
-            PreparedStatement st;
-            Connection connection = control.getMySQLConnect().getConnection();
-
-            if (!loadedLink) {
-                String URL_Store = "INSERT into KnowledgeBase (linkID, " +
-                        "linkURL, mainURL, linkTitle, linkType, category, synopsis, authors, keywords,"+
-                        "discovered, lastExplored, keywordCount, year, status, level, goLive, " +
-                        "secondaryCategory, metadata) " +
-                        "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                st = connection.prepareStatement(URL_Store);
-                st.setInt(1, linkID);
-                st.setString(2, this.url.getURL());
-                st.setString(3, this.url.getMainURL());
-                st.setString(4, this.linkTitle);
-                st.setString(5, this.linkType);
-                st.setString(6, this.category);
-                st.setString(7, this.synopsis);
-                st.setString(8, this.authors);
-                st.setString(9, this.keywordList);
-                st.setDate(10, this.discovered);
-                st.setDate(11, this.lastExplored);
-                st.setInt(12, this.keywordCount);
-                st.setString(13, this.year);
-                st.setInt(14, this.status);
-                st.setInt(15, this.level);
-                st.setBoolean(16, this.goLive);
-                st.setString(17, this.secondaryCategory);
-                try {
-                    st.setString(18, mapper.writeValueAsString(this.metadata));
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-
-                st.executeUpdate();
-
-                st.close();
-            } else {
-                String URL_Update = "Update KnowledgeBase set " +
-                        "linkURL=?, mainURL=?, linkTitle=?, linkType=?, category=?, synopsis=?, " +
-                        "authors=?, keywords=?, lastExplored=?, keywordCount=?, year=?, status=?, " +
-                        "goLive=?, secondaryCategory=?, metadata=?  where linkID=?";
-                st = connection.prepareStatement(URL_Update);
-
-                st.setString(1, this.url.getURL());
-                st.setString(2, this.url.getMainURL());
-                st.setString(3, this.linkTitle);
-                st.setString(4, this.linkType);
-                st.setString(5, this.category);
-                st.setString(6, this.synopsis);
-                st.setString(7, this.authors);
-                st.setString(8, keywordList);
-                st.setDate(9, this.lastExplored);
-                st.setInt(10, keywordCount);
-                st.setString(11, year);
-                st.setInt(12, status);
-                st.setBoolean(13, goLive);
-                st.setString(14, this.secondaryCategory);
-                try {
-                    st.setString(15, mapper.writeValueAsString(this.metadata));
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-                st.setInt(16, linkID);
-
-                st.executeUpdate();
-                control.getMonitor().appendToProcessLog("LINK " + linkID + " UPDATED to Database!\n");
-
-                st.close();
-            }
-
-        */
         } catch (URL_ProcessException e) {
             control.getMonitor().appendToProcessLog("TRAILING SLASH ERROR!\n");
             control.getMonitor().appendToProcessLog("ERROR LINK " + linkID + " " + url.getURL()+"\n");
