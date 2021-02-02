@@ -391,6 +391,14 @@ public class crawlerURL {
             if (cleanURL.length() < 5)  // URL too short to be legitimate URL.
                 return cleanURL;
 
+            /*
+             * Search string for "#"
+             */
+            for (i=0; i< cleanURL.length(); i++) {
+                 if (cleanURL.charAt(i) == '#')
+                     cleanURL = cleanURL.substring(0, i - 1);
+            }
+
             for (i=0; i<4; i++) { // loop to filter combinations of trailing symbols.
                 // remove trailing '/'
                 if (cleanURL.charAt(cleanURL.length() - 1) == '/')
@@ -402,10 +410,6 @@ public class crawlerURL {
 
                 // remove trailing ';' Odd error seen on several urls
                 if (cleanURL.charAt(cleanURL.length() - 1) == ';')
-                    cleanURL = cleanURL.substring(0, cleanURL.length() - 1);
-
-                // remove trailing '#'
-                if (cleanURL.charAt(cleanURL.length() - 1) == '#')
                     cleanURL = cleanURL.substring(0, cleanURL.length() - 1);
             } // i
         } catch (Exception e) {
