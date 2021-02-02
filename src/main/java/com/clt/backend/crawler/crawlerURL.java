@@ -337,7 +337,6 @@ public class crawlerURL {
             return true;
 
         if (lcURL.contains(" ")) {// if URL contains a space, then error
-            //System.out.println("Malformed Test: contains whitespace");
             return true;
         }
 
