@@ -72,6 +72,7 @@ public class CrawlerControl {
     ErrorLogger logger;
     StatusMonitor monitor;
     mysqlConnect myconnection;
+    HibernateDataInjector DataInjector;
 
 
     /**
@@ -81,6 +82,7 @@ public class CrawlerControl {
         this.logger = null;
         this.monitor = null;
         this.myconnection = null;
+        this.DataInjector = null;
     } // CrawlerControl
 
 
@@ -88,19 +90,30 @@ public class CrawlerControl {
         this.logger = null;
         this.monitor = s;
         this.myconnection = null;
+        this.DataInjector = null;
     }
 
     public CrawlerControl(mysqlConnect m){
         this.myconnection = m;
         this.logger = null;
         this.monitor = null;
+        this.DataInjector = null;
     }
+
     public CrawlerControl(mysqlConnect m, StatusMonitor s){
         this.myconnection = m;
         this.logger = null;
         this.monitor = s;
+        this.DataInjector = null;
     }
 
+    void setDataInjector(HibernateDataInjector di) {
+        this.DataInjector = di;
+    }
+
+     HibernateDataInjector getDataInjector() {
+        return this.DataInjector;
+    }
 
     void setMySQLConnect(mysqlConnect m) {
         this.myconnection = m;

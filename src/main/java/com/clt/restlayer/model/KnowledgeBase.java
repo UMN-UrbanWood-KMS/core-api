@@ -76,7 +76,7 @@ public class KnowledgeBase implements Serializable {
     }
 
     public void printInformationLink() {
-        System.out.print("-----------------------------------------------------------------\r\n");
+        System.out.print("Knowledge: Spring Layer--------------------------------------------\r\n");
         System.out.format("LinkID: %d  Status: %3d isLive?: %B   is Relevant?: %B\r\n", linkID, status, goLive, isRelevant);
         System.out.format("KeywordCount: %3d   linkLevel: %2d \r\n", keywordCount, level);
         System.out.format("Discovered: %s   Last Explored: %s\r\n", discovered, lastExplored);

@@ -62,11 +62,11 @@ public class UW_Knowledgebase {
 
     static final int MAX_URL_LENGTH = 512;
 
-    @Autowired
-    private KnowledgeBase_Repository KMS_Repo;
+    //@Autowired
+    //private KnowledgeBase_Repository KMS_Repo;
 
-    @Autowired
-    private ErrorLogRepository ERR_Repo;
+    //@Autowired
+    //private ErrorLogRepository ERR_Repo;
 
     /**
      * Default creator method for an UrbanWood Knowledge database entry.
@@ -163,7 +163,7 @@ public class UW_Knowledgebase {
     }
 
     public void printDataLink() {
-        System.out.print("-----------------------------------------------------------------\r\n");
+        System.out.print("UW_Knowledgebase--------------------------------------------------\r\n");
         System.out.format("LinkID: %d  Status: %3d isLive?: %B\r\n", linkID, status, goLive);
         System.out.format("KeywordCount: %3d   linkLevel: %2d \r\n", keywordCount, level);
         System.out.format("Discovered: %s   Last Explored: %s\r\n", discovered, lastExplored);
@@ -251,8 +251,10 @@ public class UW_Knowledgebase {
             if (this.url.getURL().endsWith("/"))
                 throw new URL_ProcessException("URL encountered with trailing slash before save:");
 
-            HibernateDataInjector dataInjector= new HibernateDataInjector(KMS_Repo, ERR_Repo);
-            dataInjector.saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
+            //HibernateDataInjector dataInjector = this.control.getDataInjector();
+            //dataInjector.
+
+            this.control.getDataInjector().saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                     this.secondaryCategory, this.discovered,  this.lastExplored, keywordCount, status,
                     keywordList, authors, category, goLive, isRelevant, this.linkType, year);
 
@@ -752,7 +754,7 @@ public class UW_Knowledgebase {
     /**
      * Remove referral links for a link
      * <p>
-     *    Removes the linkages to the link specified in the parameter list from the RefferrerTrack
+     *    Removes the linkages to the link specified in the parameter list from the ReferrerTrack
      *    table.  Code last modified, 26-May-2020.
      * </p>
      * @since Version 1

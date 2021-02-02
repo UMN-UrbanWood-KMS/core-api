@@ -22,6 +22,7 @@ package com.clt.backend.crawler;
  */
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.ParseContext;
@@ -59,6 +60,8 @@ import com.clt.restlayer.dao.KnowledgeBase_Repository;
 import com.clt.restlayer.model.KnowledgeBase;
 import org.springframework.beans.factory.annotation.Autowired;
 
+//import javax.swing.text.Document;
+
 public class Spider extends Thread {
     private mysqlConnect dBase;
     private Connection connection;
@@ -88,6 +91,7 @@ public class Spider extends Thread {
     public Spider(int mode, int option, String path, HibernateDataInjector di) {
         control = new CrawlerControl();
         control.setLINK_LIMIT(50000);
+        control.setDataInjector(di);
 
         this.runMode = mode;
         this.crawlOption = option;
@@ -114,8 +118,9 @@ public class Spider extends Thread {
         this.statusMonitor.setProcessingOption(option);
         this.statusMonitor.reportAliveStatus();
 
-        control = new CrawlerControl(monitorThread);
-        control.setLINK_LIMIT(50000);
+        this.control = new CrawlerControl(monitorThread);
+        this.control.setLINK_LIMIT(50000);
+        this.control.setDataInjector(di);
 
         this.statusMonitor.reportAliveStatus();
         this.runMode = mode;
@@ -185,8 +190,8 @@ public class Spider extends Thread {
 
         dBase = new mysqlConnect();
         dBase.dbConnect();
-        control.setErrorLogger(StartErrorLog());
-        control.setMySQLConnect(dBase);
+        this.control.setErrorLogger(StartErrorLog());
+        this.control.setMySQLConnect(dBase);
         spiderLib = new spiderData(control);
         crawlerDB = new DB_Interface(control);
 
