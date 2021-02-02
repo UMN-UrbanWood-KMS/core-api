@@ -31,33 +31,32 @@ import java.sql.Date;
 @Table(name = "knowledgebase")
 public class KnowledgeBase implements Serializable {
     @Id
-    @Field
+    //@Field
     private int linkID;
     private String linkURL;
     private String mainURL;
-    @Field
+    //@Field
     private String linkTitle;
-    @Field
+    //@Field
     private String linkType;
-    @Field
+    //@Field
     private String category;
-    @Field
+    //@Field
     private String secondaryCategory;
     private String synopsis;
-    @Field
+    //@Field
     private String authors;
     private String keywords;
     private Date discovered;
     private Date lastExplored;
     private Integer keywordCount;
-    @Field
+    //@Field
     private String year;
     private Integer status;
     private Integer level;
-    @Field
+    //@Field
     private Boolean goLive;
     private Boolean isRelevant;
-
 
     public KnowledgeBase() {
 
