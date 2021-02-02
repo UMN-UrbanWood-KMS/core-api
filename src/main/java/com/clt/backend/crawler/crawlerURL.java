@@ -63,10 +63,10 @@ public class crawlerURL {
             return;
         }
 
-        control.monitor.appendToProcessLog("crawlerURL (constructor) original url: <<"+url+">>");
+        //control.monitor.appendToProcessLog("crawlerURL (constructor) original url: <<"+url+">>");
         updateRedirection();
         standardizeURL();
-        control.monitor.appendToProcessLog("crawlerURL (constructor) standardized url: <<"+this.URL+">>");
+        //control.monitor.appendToProcessLog("crawlerURL (constructor) standardized url: <<"+this.URL+">>");
         this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
         determineRootURL();
         determineMainURL();
@@ -120,11 +120,11 @@ public class crawlerURL {
             return;
         }
 
-        control.monitor.appendToProcessLog("crawlerURL.setURL: original url: <<"+url+">>");
+        //control.monitor.appendToProcessLog("crawlerURL.setURL: original url: <<"+url+">>");
         updateRedirection();
         standardizeURL();
         this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
-        control.monitor.appendToProcessLog("crawlerURL.setURL: standardized url: <<"+this.URL+">>");
+        //control.monitor.appendToProcessLog("crawlerURL.setURL: standardized url: <<"+this.URL+">>");
         determineRootURL();
         determineMainURL();
     } // setURL
