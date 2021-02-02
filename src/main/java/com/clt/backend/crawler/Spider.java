@@ -1374,6 +1374,8 @@ public class Spider extends Thread {
                  * Remove when operation of grobid is confirmed.
                  */
                 if (infoMap != null) {
+                    System.out.println("GROBID results available for "+filePath);
+
                     if (infoMap.containsKey("Title"))
                         System.out.println("GROBID: Title = " + infoMap.get("Title"));
                     if (infoMap.containsKey("Abstract"))
@@ -1382,6 +1384,8 @@ public class Spider extends Thread {
                         System.out.println("GROBID: Keywords = " + infoMap.get("Keywords"));
                     if (infoMap.containsKey("Authors"))
                         System.out.println("GROBID: Authors = " + infoMap.get("Authors"));
+                } else {
+                    System.out.println("ERROR:: GROBID results not available for "+filePath);
                 }
 
             }
@@ -1397,7 +1401,7 @@ public class Spider extends Thread {
         /*
          * Store the downloaded document in the Downloads Table. Note, the document is added to the
          * Downloads table if it contains keywords.
-         */
+
         try {
             Connection connection = control.getMySQLConnect().getConnection();
             String UploadDocument = "insert into Downloads (linkID, filename, document) values (?, ?, ?)";
@@ -1414,6 +1418,7 @@ public class Spider extends Thread {
             statusMonitor.appendToProcessLog(e.getMessage());
             e.printStackTrace();
         }
+        */
 
         if (excelData != null) {
             printToExcelLog("| Keywords found:" + matchKeywordCount + "\r\n");
