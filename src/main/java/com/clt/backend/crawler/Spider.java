@@ -1324,6 +1324,12 @@ public class Spider extends Thread {
         finder = new FindKeywords(resourceText, spiderLib, link.getKeywords());
         int matchKeywordCount = finder.find();
 
+        this.statusMonitor.appendToProcessLog("ResourceInterceptor::KeywordMatchCount = "+matchKeywordCount);
+        this.statusMonitor.appendToProcessLog("ResourceInterceptor::Junk = "+junk);
+        this.statusMonitor.appendToProcessLog("ResourceInterceptor::excelData = "+excelData);
+        this.statusMonitor.appendToProcessLog("ResourceInterceptor::adminOveride = "+adminOveride);
+        this.statusMonitor.appendToProcessLog("ResourceInterceptor::isExtendedMatch = "+link.getKeywords().isExtendedMatch());
+
         if (excelData != null) { // Search Admin supplied fields for addition keywords
             finder.setSearchText(excelData.getKeywords());
             matchKeywordCount = finder.find2();
