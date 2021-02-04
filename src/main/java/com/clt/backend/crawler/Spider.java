@@ -771,7 +771,7 @@ public class Spider extends Thread {
                 !(link.getURL().getURLStatusCode() == 301 ||
                         link.getURL().getURLStatusCode() == 303)) {
             this.statusMonitor.appendToProcessLog("Starting resource interceptor...\n");
-            if (!resourceInterceptor(link, excelData, adminOveride)) {
+            if (!resourceInterceptor(link, excelData, adminOveride, 0)) {
                 this.statusMonitor.appendToErrorLog("Error encountered in resourceInterceptor!\n");
                 this.statusMonitor.appendToErrorLog("Processing continuing...\n");
 
@@ -1009,7 +1009,7 @@ public class Spider extends Thread {
                     if (!subLink.isDuplicateLink()) {
                         if (subLink.getURL().isResource()) {     // PDF or other information resource
                             control.CourtesyPause();
-                            if (!resourceInterceptor(subLink, excelData, adminOveride)) {
+                            if (!resourceInterceptor(subLink, excelData, adminOveride, 0)) {
                                 //System.out.print("Error handling resource at: " + linkURL+"\r\n");
                                 this.statusMonitor.appendToProcessLog("Error handling resource at: " + subLink.getURL().getURL() + "\n");
                                 ErrorLog.WriteErrMsg(null, subLink.getURL().getURL(), subLink.getLinkID(),
@@ -1218,7 +1218,7 @@ public class Spider extends Thread {
      *  subject areas of Urban wood or Urban Forestry.  Note, this version  deletes
      *  the downloaded PDF regardless of whether keywords are found or not.  This
      *  prevents the crawler from running the UMN VM out of disk.
-     * @// TODO: 04/24/20 Removed echo of infomap data to stdout once proper grobid operation confirmed.
+     * @// TODO: 04/24/20 Remove echo of infomap data to stdout once proper grobid operation confirmed.
      *
      * @since Version 1. 22-October-2019
      * @param  link (UW_Knowledegbase)
@@ -1226,7 +1226,7 @@ public class Spider extends Thread {
      * @param adminOveride (boolean)
      * @return  boolean true if resource downloaded and processed successfully, false if any operation failed
      */
-    boolean resourceInterceptor(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride) {
+    boolean resourceInterceptor(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride, int level) {
         FindKeywords finder;
         String category = "undetermined";
         boolean junk =false, isRelevant=false;
@@ -1234,6 +1234,14 @@ public class Spider extends Thread {
         String resourceText = "";
         Keywords keywords = link.getKeywords();
         Map<String, String> infoMap = new HashMap<String, String>();
+
+        /*
+         * Some PDFs contain links to other PDFS, which then back to the first pdf. This pdf link chain
+         * will create an infinite loop.  To avoid this, resourceInterceptor recursion is limited to 5
+         * levels deep.
+         */
+        if (level > 5)
+            return true;
 
         if (link.getLinkID() == -1)
             link.getNewLinkID();
@@ -1249,9 +1257,8 @@ public class Spider extends Thread {
         if (link.isExistingLink() && link.getLastExplored()!=null && excelData == null) {
             if (ResourceDownloader(link.getURL().getURL(), filePath)) {
                 /*
-                 * If the resource still exists under the same name, it likely has
-                 * not been changed, therefore update the explore date of the resource
-                 * and return.
+                 * If the resource still exists under the same name, it likely has not been
+                 * changed, therefore update the explore date of the resource and return.
                  * However, if excelData is set, then the user is wanting to update an
                  * existing record in the database, with user-supplied info.
                  */
@@ -1459,7 +1466,7 @@ public class Spider extends Thread {
 
                         if (linkURL.isResource()) {     // PDF or other information resource
                             control.CourtesyPause();
-                            resourceInterceptor(subLink, null, false);
+                            resourceInterceptor(subLink, null, false, level+1);
                         } else {                       // Standard web page link
                             subLink.setStatus(control.STATUS_UNEXPLORED);
                             subLink.save();
@@ -1468,9 +1475,7 @@ public class Spider extends Thread {
                         crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID());
                     }
                 } // URL contained no Junk Keywords
-
                 this.statusMonitor.reportAliveStatus();
-
             } // pdfLinks iterator
         } // keywords found, or if no keywords found, max traverse level not reached
 
