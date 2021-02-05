@@ -143,35 +143,6 @@ public class AdminConsoleController {
         return new ResponseEntity<KnowledgeBase>(currentLink, HttpStatus.OK);
     }
 
-    /****** Original singleurlupload
-    @RequestMapping(value = "/singleurlupload", method = RequestMethod.POST)
-    public @ResponseBody
-    KnowledgeBase addSingleUrl(@RequestBody KnowledgeBase knowledgeBase) {
-        UW_Knowledgebase link = new UW_Knowledgebase(control, spiderDB);
-        int linkId = link.getNewLinkID();
-        System.out.println(linkId);
-        knowledgeBase.setLinkID(linkId);
-        return infoLinkRespository.save(knowledgeBase);
-    }
-
-    //API to add a multiple URLs to the database
-     @RequestMapping(value = "/multipleurlupload", method = RequestMethod.POST)
-     public @ResponseBody
-     int[] addSingleUrl(@RequestBody KnowledgeBase[] knowledgeBases) {
-     int[] linkIds = new int[knowledgeBases.length];
-     for (int i=0; i<linkIds.length; i++) {
-     UW_Knowledgebase link = new UW_Knowledgebase(control, spiderDB);
-     int linkId = link.getNewLinkID();
-     System.out.println(linkId);
-     knowledgeBases[i].setLinkID(linkId);
-     infoLinkRespository.save(knowledgeBases[i]);
-     linkIds[i] = linkId;
-     }
-     return linkIds;
-     }
-     ******/
-
-
     //API to add a single URL to the database
     @RequestMapping(value = "/singleurlupload", method = RequestMethod.POST)
     public @ResponseBody
