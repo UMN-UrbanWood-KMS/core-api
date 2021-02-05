@@ -1168,6 +1168,10 @@ public class UW_Knowledgebase {
 
     void setSeededLink(boolean b) {
         this.seededLink = b;
+        if (b) {
+            this.goLive = true;
+            this.isRelevant = true;
+        }
     }
 
 
