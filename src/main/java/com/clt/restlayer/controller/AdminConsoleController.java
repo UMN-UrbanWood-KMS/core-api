@@ -143,7 +143,7 @@ public class AdminConsoleController {
         return new ResponseEntity<KnowledgeBase>(currentLink, HttpStatus.OK);
     }
 
-    //API to add a single URL to the database
+    /****** Original singleurlupload
     @RequestMapping(value = "/singleurlupload", method = RequestMethod.POST)
     public @ResponseBody
     KnowledgeBase addSingleUrl(@RequestBody KnowledgeBase knowledgeBase) {
@@ -154,21 +154,38 @@ public class AdminConsoleController {
         return infoLinkRespository.save(knowledgeBase);
     }
 
+    //API to add a multiple URLs to the database
+     @RequestMapping(value = "/multipleurlupload", method = RequestMethod.POST)
+     public @ResponseBody
+     int[] addSingleUrl(@RequestBody KnowledgeBase[] knowledgeBases) {
+     int[] linkIds = new int[knowledgeBases.length];
+     for (int i=0; i<linkIds.length; i++) {
+     UW_Knowledgebase link = new UW_Knowledgebase(control, spiderDB);
+     int linkId = link.getNewLinkID();
+     System.out.println(linkId);
+     knowledgeBases[i].setLinkID(linkId);
+     infoLinkRespository.save(knowledgeBases[i]);
+     linkIds[i] = linkId;
+     }
+     return linkIds;
+     }
+     ******/
+
+
     //API to add a single URL to the database
-    @RequestMapping(value = "/multipleurlupload", method = RequestMethod.POST)
+    @RequestMapping(value = "/singleurlupload", method = RequestMethod.POST)
     public @ResponseBody
-    int[] addSingleUrl(@RequestBody KnowledgeBase[] knowledgeBases) {
-        int[] linkIds = new int[knowledgeBases.length];
-        for (int i=0; i<linkIds.length; i++) {
-            UW_Knowledgebase link = new UW_Knowledgebase(control, spiderDB);
-            int linkId = link.getNewLinkID();
-            System.out.println(linkId);
-            knowledgeBases[i].setLinkID(linkId);
-            infoLinkRespository.save(knowledgeBases[i]);
-            linkIds[i] = linkId;
+    String addSingleUrl(@RequestBody String url) {
+        try {
+            CrawlerThreadManager ctm = CrawlerThreadManager.getInstance();
+            HibernateDataInjector dataInjector = new HibernateDataInjector(infoLinkRespository, errorLogRepositoy);
+            return ctm.addThread(4, 0, url, dataInjector);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return e.getMessage();
         }
-        return linkIds;
     }
+
 
     // Adding links via Excel File upload :
     @RequestMapping(value = "/exceluploadlink", method = RequestMethod.POST)
@@ -191,7 +208,7 @@ public class AdminConsoleController {
         }
     }
 
-    //Mehtod to retrieve the logs of the Excel Upload
+    //Method to retrieve the logs of the Excel Upload
     @RequestMapping(value = "/getexcelupload", method = RequestMethod.GET)
     public @ResponseBody
     String getExcelUploadOutput() {
