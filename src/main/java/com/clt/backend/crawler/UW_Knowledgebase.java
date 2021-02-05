@@ -234,11 +234,17 @@ public class UW_Knowledgebase {
          *  if title empty, but substring has content, use first part of substring
          *  to form a makeshift title.
          */
-        if (linkTitle.length() < 5 && synopsis.length()> 20) {
-            int len = synopsis.length();
-            if (len > 40)
-                len = 40;
-            linkTitle = synopsis.substring(0,len);
+        System.out.println("title: <<"+linkTitle+">>");
+        System.out.println("synopsis: <<"+synopsis+">>");
+        try {
+            if (linkTitle.length() < 5 && synopsis.length() > 20) {
+                int len = synopsis.length();
+                if (len > 40)
+                    len = 40;
+                linkTitle = synopsis.substring(0, len);
+            }
+        } catch (Exception e) {
+
         }
 
         keywordCount = keywords.getKeywordCount() + keywords.getSpeciesCount();
