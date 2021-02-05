@@ -230,6 +230,17 @@ public class UW_Knowledgebase {
         authors = cleanString(authors, AUTHORS_MAX_LENGTH);
         year = cleanString(year, YEAR_MAX_LENGTH);
 
+        /*
+         *  if title empty, but substring has content, use first part of substring
+         *  to form a makeshift title.
+         */
+        if (linkTitle.length() < 5 && synopsis.length()> 20) {
+            int len = synopsis.length();
+            if (len > 40)
+                len = 40;
+            linkTitle = synopsis.substring(0,len);
+        }
+
         keywordCount = keywords.getKeywordCount() + keywords.getSpeciesCount();
         if (keywordList != null & keywordCount > 0)
             keywordList = keywords.buildKeywordList();
