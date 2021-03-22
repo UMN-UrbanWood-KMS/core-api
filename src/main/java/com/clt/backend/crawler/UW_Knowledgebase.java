@@ -212,15 +212,6 @@ public class UW_Knowledgebase {
         if (discovered == null)
             setDiscovered();
 
-        if (this.category != "other" && this.keywordCount >=4)
-            this.isRelevant = true;
-
-        if (this.isRelevant == true) {
-            System.out.println("isRelevant = true");
-        } else {
-            System.out.println("isRelevant = false");
-        }
-
         if (level > control.getMAX_TRAVERSE_DEPTH() ||
                 url.isInvalidResource() || url.isMailTo() ||
                 url.getURL().contains("@"))
@@ -256,6 +247,16 @@ public class UW_Knowledgebase {
         keywordCount = keywords.getKeywordCount() + keywords.getSpeciesCount();
         if (keywordList != null & keywordCount > 0)
             keywordList = keywords.buildKeywordList();
+
+        if (this.category != "other" && this.keywordCount >=4)
+            this.isRelevant = true;
+
+        if (this.isRelevant == true) {
+            System.out.println("isRelevant = true");
+        } else {
+            System.out.println("isRelevant = false");
+        }
+
 
         // fail-safe, if no linkID yet, then it is a new link
         if (this.linkID < 100) { // get linkID if missing
