@@ -212,8 +212,14 @@ public class UW_Knowledgebase {
         if (discovered == null)
             setDiscovered();
 
-        if (this.category != "Other" && this.keywordCount >=4)
+        if (this.category != "other" && this.keywordCount >=4)
             this.isRelevant = true;
+
+        if (this.isRelevant == true) {
+            System.out.println("isRelevant = true");
+        } else {
+            System.out.println("isRelevant = false");
+        }
 
         if (level > control.getMAX_TRAVERSE_DEPTH() ||
                 url.isInvalidResource() || url.isMailTo() ||
