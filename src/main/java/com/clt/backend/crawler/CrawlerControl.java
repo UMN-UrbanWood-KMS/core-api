@@ -5,7 +5,7 @@ import java.io.File;
 
 /**
  * CrawlerControl sets and stores the configuration variables and settings that control various aspects
- * of the CLT Crawler.
+ * of the Crawler.
  *
  * @author  Ed Thomas
  * @version 1.0
@@ -22,7 +22,6 @@ public class CrawlerControl {
     private int DAYS_TO_LIVE = 90;   // Maximum number of days a web page link lives before it
     // must be updated.
 
-    private int LINK_LIMIT = 50000;  // Limits the number of links traversed during web crawl. Set to
     // arbitrary high number to traverse a large number of links in
     // a for a production session. Or, to a low number for testing
 
