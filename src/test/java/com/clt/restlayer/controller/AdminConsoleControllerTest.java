@@ -71,7 +71,7 @@ public class AdminConsoleControllerTest {
 
     /**
      * Method: getLinks(@RequestParam(value="option") String option)
-     */
+
     @Test
     public void testGetLinks() throws Exception {
         //TODO: Test goes here...
@@ -91,10 +91,11 @@ public class AdminConsoleControllerTest {
                 .andExpect(jsonPath("$.newLinks", is(10)))
                 .andExpect(jsonPath("$.junkLinks", is(0)));
     }
+     */
 
     /**
      * Method: updateInformationLink(@PathVariable("id") int linkId, @RequestBody KnowledgeBase link)
-     */
+
     @Test
     public void testUpdateInformationLink() throws Exception {
         //TODO: Test goes here...
@@ -198,8 +199,8 @@ public class AdminConsoleControllerTest {
 
 
 
-    }
-
+    }*/
+    
     @Test
     public void testBulkUpload() throws Exception {
         //TODO
