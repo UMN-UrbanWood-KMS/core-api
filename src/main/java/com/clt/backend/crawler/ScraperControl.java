@@ -32,7 +32,7 @@ public class ScraperControl {
     ScraperControl(UW_Knowledgebase link, boolean chromeOnly){
         boolean done;
         chromeDownload = false;
-        int count;
+        int count, jsoupBodyLength=0;
         this.doc=null;
         this.ErrorMessage = null;
 
@@ -68,15 +68,24 @@ public class ScraperControl {
                         //jsScraperThread = null;
                     }
                 }
+                jsoupBodyLength = doc.body().text().length();
+
             } catch (Exception e) {
                 jsScraper_TO_Error = true;
             }
         }
 
+        System.out.println("jsoupBodyLength "+jsoupBodyLength);
+
+        if (jsoupBodyLength <512) {
+            System.out.println("JSOUP returned document body less than 512 bytes. Retrying with Chrome.");
+        }
+
         /*
          * If document load via jsoup failed or uses https, then try to obtain the file using headless chrome.
          */
-        if (jsScraper_TO_Error || link.getURL().isSSL() || chromeOnly) {
+        if (jsScraper_TO_Error || link.getURL().isSSL() || chromeOnly
+                || doc == null || jsoupBodyLength < 512) {
             try {
                 chromeScraperThread = new chromeScraper(link);
                 chromeScraperThread.run();
