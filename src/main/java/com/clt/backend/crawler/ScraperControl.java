@@ -127,7 +127,7 @@ public class ScraperControl {
             else if (jsScraper_TO_Error)
                 this.ErrorMessage = jsScraperThread.getErrorMessage();
         } catch (Exception E) {
-            this.ErrorMessage = "Uknown Error related to scraper thread failure: URL caused multiple failures!";
+            this.ErrorMessage = "Unknown Error related to scraper thread failure: URL caused multiple failures!";
         }
     } // ScraperControl
 
