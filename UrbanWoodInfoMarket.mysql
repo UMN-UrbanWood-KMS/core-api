@@ -546,13 +546,15 @@ insert into Keywords values ('STREET TREE',			108);
 insert into Keywords values ('URBAN TREE',			110);
 insert into Keywords values ('CITY',				112);
 insert into Keywords values ('CITIES',				114);
-insert into Keywords values ('METROPOLITAN',		116);
-insert into Keywords values ('PARK',				118);
-insert into Keywords values ('TREE',				120);
-insert into Keywords values ('FOREST',				122);
-insert into Keywords values ('CANOPY',				124);
-insert into Keywords values ('WOOD',				126);
-insert into Keywords values ('URBAN',				128);
+insert into Keywords values ('SALVAGED',	        116);
+insert into Keywords values ('UPCYCLED',	        117);
+insert into Keywords values ('RESAWN',	            118);
+insert into Keywords values ('REUSED',	            119);
+insert into Keywords values ('RECYCLED',	        120);
+insert into Keywords values ('REPURPOSED',	        121);
+insert into Keywords values ('RECOVERED',	        122);
+insert into Keywords values ('RECLAIMED',       	123);
+#insert into Keywords values ('URBAN',				128);
 
 
 ################################################################################
@@ -577,6 +579,25 @@ insert into Keywords values ('SURVIVORSHIP',		232);
 insert into Keywords values ('RISK',				236);
 insert into Keywords values ('GROWTH',				238);
 
+################################################################################
+##
+##		250 Series Keywords -- General Tree/Forest Keywords
+##
+################################################################################
+
+insert into Keywords values ('METROPOLITAN',		250);
+insert into Keywords values ('PARK',				252);
+insert into Keywords values ('TREE',				254);
+insert into Keywords values ('FOREST',				256);
+insert into Keywords values ('CANOPY',				258);
+insert into Keywords values ('WOOD',				260);
+
+insert into Keywords values ('METROPOLITAN',		116);
+insert into Keywords values ('PARK',				118);
+insert into Keywords values ('TREE',				120);
+insert into Keywords values ('FOREST',				122);
+insert into Keywords values ('CANOPY',				124);
+insert into Keywords values ('WOOD',				126);
 
 ################################################################################
 ##
@@ -807,7 +828,7 @@ insert into Keywords values ('EDUCATION',			1406);
 
 ################################################################################
 ##
-##		1500 Series Keywords -- Urban Forest Sucess Stories and Reports
+##		1500 Series Keywords -- Urban Forest Success Stories and Reports
 ##
 ################################################################################
 insert into Keywords values ('POLLUTION REMOVAL',		1500);
