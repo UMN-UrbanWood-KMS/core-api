@@ -77,7 +77,7 @@ public class ScraperControl {
 
         System.out.println("jsoupBodyLength "+jsoupBodyLength);
 
-        if (jsoupBodyLength <512) {
+        if (jsoupBodyLength <1024) {
             System.out.println("JSOUP returned document body less than 512 bytes. Retrying with Chrome.");
         }
 
@@ -85,7 +85,7 @@ public class ScraperControl {
          * If document load via jsoup failed or uses https, then try to obtain the file using headless chrome.
          */
         if (jsScraper_TO_Error || link.getURL().isSSL() || chromeOnly
-                || doc == null || jsoupBodyLength < 512) {
+                || doc == null || jsoupBodyLength < 1024) {
             try {
                 chromeScraperThread = new chromeScraper(link);
                 chromeScraperThread.run();
