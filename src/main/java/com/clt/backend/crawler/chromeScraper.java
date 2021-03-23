@@ -80,7 +80,7 @@ public class chromeScraper extends Thread{
             chrome_output.delete(); // cleanup the temporary file.
             System.out.println("chrome completed successfully!");
 
-            p.destroy();
+            p.destroyForcibly();
         } catch (IOException E) {
             if (p != null)
                 p.destroyForcibly();
