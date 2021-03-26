@@ -881,30 +881,27 @@ public class Spider extends Thread {
             }
             this.statusMonitor.appendToProcessLog("keyword Count: "+ matchKeywordCount + "\n");
 
-            if (matchKeywordCount > 0)
+            SynopsisExtraction extractor = new SynopsisExtraction(control, 20);
+            extractor.process(bodyText);
+            synopsis = extractor.getSynopsis();
+            synopsis = synopsis.substring(0, Math.min(1024, synopsis.length()));
+            link.setLinkTitle(linkTitle);
+            link.setSynopsis(synopsis);
+
+            control.getMonitor().appendToProcessLog("SynopsisExtraction:");
+            control.getMonitor().appendToProcessLog(synopsis);
+
+            if (matchKeywordCount > 0) {
                 link.buildKeywordList();
-
-            if (matchKeywordCount >= 4  && !cannedSearch) {
-                //synopsis = TextAnalyzer.extractSummaryFromText(bodyText, link.getLinkTitle());
-
-                SynopsisExtraction extractor = new SynopsisExtraction(control, 20);
-                extractor.process(bodyText);
-                synopsis = extractor.getSynopsis();
-
-                control.getMonitor().appendToProcessLog("SynopsisExtraction:");
-                control.getMonitor().appendToProcessLog(synopsis);
-
-                synopsis = synopsis.substring(0, Math.min(1024, synopsis.length()));
-                link.setStatus(control.STATUS_EXPLORED_A);
-            } else if (matchKeywordCount > 0) {
                 link.setStatus(control.STATUS_EXPLORED_A);
             } else { // no keywords found
                 link.setStatus(control.STATUS_EXPLORED_F);
             }
 
-            if (link.getStatus() == control.STATUS_EXPLORED_A && matchKeywordCount >= 4) {
-                link.setLinkTitle(linkTitle);
-                link.setSynopsis(synopsis);
+            /*
+             * If at least one keyword was found, then attempt classification.
+             */
+            if (link.getStatus() == control.STATUS_EXPLORED_A && matchKeywordCount > 0) {
                 if (bodyText != null) {
                     ClassifyService cs = new ClassifyService();
                     Response response = new Response();
@@ -939,7 +936,6 @@ public class Spider extends Thread {
             } else {
                 link.setCategory(category);
             }
-
 
             link.updateLastExplored();
             link.save(adminOveride); // keyword storage is handled by the save operation in the UW_Knowledgebase class
