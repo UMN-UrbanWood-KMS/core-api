@@ -248,7 +248,9 @@ public class UW_Knowledgebase {
         if (keywordList != null & keywordCount > 0)
             keywordList = keywords.buildKeywordList();
 
-        if (this.category != "other" && this.keywordCount >=4)
+        if (this.category != "other" &&
+                this.category != "undetermined" &&
+                this.keywordCount >= 3)
             this.isRelevant = true;
 
         if (this.isRelevant == true) {
@@ -293,7 +295,8 @@ public class UW_Knowledgebase {
                     "KnowledgeBase data insert!", true);
             return -1;
         }
-*/
+        */
+
         keywords.delete(linkID);
         keywords.save(linkID);
 
