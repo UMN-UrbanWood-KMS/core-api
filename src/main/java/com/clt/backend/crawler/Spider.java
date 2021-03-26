@@ -891,17 +891,14 @@ public class Spider extends Thread {
             control.getMonitor().appendToProcessLog("SynopsisExtraction:");
             control.getMonitor().appendToProcessLog(synopsis);
 
+
             if (matchKeywordCount > 0) {
                 link.buildKeywordList();
                 link.setStatus(control.STATUS_EXPLORED_A);
-            } else { // no keywords found
-                link.setStatus(control.STATUS_EXPLORED_F);
-            }
 
-            /*
-             * If at least one keyword was found, then attempt classification.
-             */
-            if (link.getStatus() == control.STATUS_EXPLORED_A && matchKeywordCount > 0) {
+                /*
+                 * If at least one keyword was found, then attempt classification.
+                 */
                 if (bodyText != null) {
                     ClassifyService cs = new ClassifyService();
                     Response response = new Response();
@@ -933,7 +930,8 @@ public class Spider extends Thread {
                 statusMonitor.appendToProcessLog("Predicted resource category:"+link.getCategory()+"\n");
                 if (excelData != null)
                     printToExcelLog("| Crawler determined category: "+link.getCategory()+"\r\n");
-            } else {
+            } else { // no keywords found
+                link.setStatus(control.STATUS_EXPLORED_F);
                 link.setCategory(category);
             }
 
