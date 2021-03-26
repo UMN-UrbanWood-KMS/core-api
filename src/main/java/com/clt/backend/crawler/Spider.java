@@ -1303,7 +1303,6 @@ public class Spider extends Thread {
             return false;
         }
 
-
         /*
          * if not an admin supplied link, and junk or exclusionary keywords found,
          * store the link and its status in the database
@@ -1347,16 +1346,15 @@ public class Spider extends Thread {
         if (matchKeywordCount > 0) {
             link.buildKeywordList();
             link.setStatus(control.STATUS_EXPLORED_A);
-            if (matchKeywordCount >= 4 && link.getKeywords().isExtendedMatch()) {
+            if (link.getKeywords().isExtendedMatch()) {
                 statusMonitor.appendToProcessLog("---> Keyword matches: " + matchKeywordCount + "\n");
-
 
                 ClassifyService cs = new ClassifyService();
                 Response response = new Response();
                 try {
                     response = cs.predict(resourceText);
                 } catch (Exception e){
-                    this.statusMonitor.appendToProcessLog("Error occured while calling predict API:\n");
+                    this.statusMonitor.appendToProcessLog("Error occurred while calling predict API:\n");
                     this.statusMonitor.appendToProcessLog(e.getMessage() + "\n");
                 }
                 ArrayList<Prediction> predictions = response.getCategories();
