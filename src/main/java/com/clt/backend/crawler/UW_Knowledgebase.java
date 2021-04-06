@@ -248,8 +248,7 @@ public class UW_Knowledgebase {
         if (keywordList != null & keywordCount > 0)
             keywordList = keywords.buildKeywordList();
 
-        if (this.category != "other" &&
-                this.category != "undetermined" &&
+        if (this.category != "Other" && this.category != "undetermined" &&
                 this.keywordCount >= 3)
             this.isRelevant = true;
 
