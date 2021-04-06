@@ -881,6 +881,18 @@ public class Spider extends Thread {
             }
             this.statusMonitor.appendToProcessLog("keyword Count: "+ matchKeywordCount + "\n");
 
+            /* Typically, the bodyText has html menu/header text at the beginning. Attempt to
+             * Remove this by stripping away all text up to the first period. Note, this will
+             * remove the first sentence, but results in overall a clean synopsis.
+             */
+            int periodPos = bodyText.indexOf('.');
+            String strippedBodyText = bodyText.substring(periodPos, bodyText.length());
+
+            // See if there is potentially enough information in the stripped text body...
+            if (strippedBodyText.length() > 256)
+                bodyText = strippedBodyText;
+
+
             SynopsisExtraction extractor = new SynopsisExtraction(control, 20);
             extractor.process(bodyText);
             synopsis = extractor.getSynopsis();
