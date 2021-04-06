@@ -18,7 +18,7 @@ public class spiderData {
 
     private static final int MAX_SEARCH_KEYWORDS = 500;
     private static final int MAX_EXCLUDE_KEYWORDS = 100;
-    private static final int MAX_EXCLUDE_SITES = 500;
+    private static final int MAX_EXCLUDE_SITES = 750;
     private static final int MAX_SUB_URL_EXCLUDES = 500;
     private static final int MAX_TLD_CODES = 250;
 
@@ -263,7 +263,7 @@ public class spiderData {
             } // rs.next()
 
         } catch (Exception e) {
-            //System.out.println("loadExcluded: Error loading exlusion keywords and site names");
+            //System.out.println("loadExcluded: Error loading exclusion keywords and site names");
             //System.out.println(e.getMessage());
 
             ErrorLog.WriteErrMsg(e, " ", 0, "loadExcluded (ERROR): Unable to load exclusion keywords and/or site names!", " ", true);
