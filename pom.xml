@@ -113,14 +113,14 @@
             <version>3.1.0</version>
         </dependency>
 
-        <!-- https://mvnrepository.com/artifact/org.apache.tika/tika-bundle -->
+        <!-- https://mvnrepository.com/artifact/org.apache.tika/tika-bundle
         <dependency>
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-bundle</artifactId>
             <version>1.25</version>
         </dependency>
+        -->
 
-<!--
         <dependency>
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-bundle</artifactId>
@@ -132,23 +132,21 @@
                 </exclusion>
             </exclusions>
         </dependency>
--->
 
-<!--
+
             <dependency>
                 <groupId>org.jsoup</groupId>
                 <artifactId>jsoup</artifactId>
                 <version>1.9.2</version>
             </dependency>
--->
 
-        <!-- https://mvnrepository.com/artifact/org.jsoup/jsoup -->
+        <!-- https://mvnrepository.com/artifact/org.jsoup/jsoup
         <dependency>
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
             <version>1.13.1</version>
         </dependency>
-
+        -->
 
         <!-- We no longer run the weka-based classifier so this is no longer used
                     <dependency>
