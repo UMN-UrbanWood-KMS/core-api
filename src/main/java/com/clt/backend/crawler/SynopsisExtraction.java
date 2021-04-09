@@ -1,181 +1,246 @@
 package com.clt.backend.crawler;
-//package umn.edu.urbandb.crawler;
 
 /**
  * SynopsisExtraction
- * <p>Class runs the Open Text Summarization program which is used to generate an accurate, brief summarization
- * of a web document.  The document is passed in as plain text with html tags removed. The binary 'ots' must be
- * in the path.</p>
- * <p>Note the crawler previously used the Aylien interface to submit the text to their server and then
- * download the summarization.  This was abandoned due to difficulties with conflicting dependencies.</p>
- * @Since Version 1.0, 18-June-2020
+ *
+ * Based upon source code from Karim Oumghar
+ *       https://github.com/karimo94/Text-Summarizer
  */
 
 import java.io.*;
 import java.util.Random;
+import java.util.*;
+import java.util.regex.Pattern;
 
 public class SynopsisExtraction {
-    String SourceText;
     String synopsis;
     String tempSourcePath;
     String tempOutputPath;
-    int summaryPercent;
     CrawlerControl control;
     boolean errorState = false;
     StatusMonitor monitor;
 
-
     public SynopsisExtraction(CrawlerControl control) {
         this.control = control;
         this.monitor = control.getMonitor();
-        this.summaryPercent = 20;
     }
 
-
-    public SynopsisExtraction(CrawlerControl control, int percent) {
-        this.control = control;
-        this.monitor = control.getMonitor();
-        this.summaryPercent = percent;
-    }
-
-
-    /**
-     * process
-     * <p>
-     *  The ots tool is an external command-line driven program.  process coordinates the storage of the
-     *  source document to a temporary file, the running of the ots tool, and the reading of the summary
-     *  from a second temporary file.
-     * </p>
-     * @param source String containing the document to be summarized
-     */
-    public void process(String source)
+    private Map<String, Integer> getWordCounts(String text)
     {
-        this.SourceText = source;
-        Random r = new Random();
-        int fileID = r.nextInt();
-        tempSourcePath = "/swadm/Download/ots-in"+fileID+".txt";
-        tempOutputPath = "/swadm/Download/ots-out"+fileID+".txt";
+        Map<String,Integer> allWords = new HashMap<String, Integer>();
 
-        writeSourceText();
-        runOTS();
-        readSynopsis();
-        control.removeResourceFile(tempOutputPath);
-        control.removeResourceFile(tempSourcePath);
-    } // process
+        /* start with raw frequencies
+         * scan entire text and record all words and word counts
+         * so if a word appears multiple times, increment the word count for that particular word
+         * if a word appears only once, add the new word to the Map
+         */
+        text.trim();
+        String[] words = text.split("\\s+");//split with white space delimiters
 
+        for(int i = 0; i < words.length; i++)
+        {
 
-    private void writeSourceText() {
-        BufferedWriter writer;
-        try {
-            File sourceFile = new File(tempSourcePath);
-            writer = new BufferedWriter(new FileWriter(sourceFile));
-            writer.write(this.SourceText);
-            writer.close();
-        } catch (Exception e) {
-            monitor.appendToErrorLog("Error: exception thrown attempting to write source text!");
-            monitor.appendToErrorLog(e.getMessage());
-            e.printStackTrace();
-            errorState = true;
-        }
-    } // writeSourceText
-
-    /**
-     *
-     */
-    private void readSynopsis() {
-        BufferedReader reader;
-        String line;
-        StringBuilder synopsisBuild = new StringBuilder();
-        String ls = System.getProperty("line.separator");
-
-        if (errorState) return;
-
-        try {
-            reader = new BufferedReader(new FileReader (tempOutputPath));
-            while((line = reader.readLine()) != null) {
-                synopsisBuild.append(line);
-                synopsisBuild.append(ls);
+            if(allWords.containsKey(words[i]))//do a check to see if a word already exists in the collection
+            {
+                allWords.put(words[i], allWords.get(words[i]) + 2);
             }
-
-            synopsis = synopsisBuild.toString();
-
-            reader.close();
-        } catch (Exception e) {
-            monitor.appendToErrorLog("Error: exception thrown attempting to read synopsis text!");
-            monitor.appendToErrorLog(e.getMessage());
-            synopsis = "OTS ERROR encountered. synopsis unavailable!";
-            errorState = true;
-            return;
+            else
+            {
+                allWords.put(words[i], 1);
+            }
         }
+        return allWords;
+    }
+
+
+    private Map<String,Integer> filterStopWords(Map<String, Integer> d)
+    {
+        //filter any stop words here, so remove from the dictionary collection
+        //return a dictionary, use the dictionary to store the frequency of a word and the word itself
+        String[] stop_words = { "a","able","about","after","all","also","am",
+                "an","and","any","are","as","at","be","been","but","by","can","cannot","could","did",
+                "do","does","either","else","ever","every","for","from","get","got","had","has","have","he","her","hers","him","his","how","I",
+                "if","in","into","is","it","its","just","let","like","likely","may","me",
+                "might","most","must","my","neither","no","not","of","off",
+                "often","on","only","or","other","our","own","said","say","says","she",
+                "should","so","some","than","that","the","their","them","then","there",
+                "these","they","this","they're","to","too","that's","us","was","we","were",
+                "what","when","where","which","while","who","whom","why","will","with",
+                "would","yet","you","your", "you're" };
+
+        for(int i= 0; i < stop_words.length; i++)
+        {
+            if(d.containsKey(stop_words[i]))
+            {
+                d.remove(stop_words[i]);
+            }
+        }
+
+        return d;
+    }
+
+
+    private String[] getSentences(String text)
+    {
+        text = text.replace("Mr.", "Mr").replace("Ms.", "Ms").replace("Dr.", "Dr").replace("Jan.", "Jan").replace("Feb.", "Feb")
+                .replace("Mar.", "Mar").replace("Apr.", "Apr").replace("Jun.", "Jun").replace("Jul.", "Jul").replace("Aug.", "Aug")
+                .replace("Sep.","Sep").replace("Sept.", "Sept").replace("Oct.", "Oct").replace("Nov.", "Nov").replace("Dec.", "Dec")
+                .replace("St.", "St").replace("Prof.", "Prof").replace("Mrs.", "Mrs").replace("Gen.", "Gen")
+                .replace("Corp.", "Corp").replace("Mrs.", "Mrs").replace("Sr.","Sr").replace("Jr.", "Jr").replace("cm.", "cm")
+                .replace("Ltd.", "Ltd").replace("Col.", "Col").replace("vs.", "vs").replace("Capt.", "Capt")
+                .replace("Univ.", "University").replace("Sgt.", "Sgt").replace("ft.","ft").replace("in.","in")
+                .replace("Ave.", "Ave").replace("Univ.", "University").replace("Lt.", "Lt").replace("etc.", "etc").replace("mm.", "mm")
+                .replace("\n\n", "").replace("\n", "").replace("\r", "");
+
+        //we need to fix alphabet letters like A. B. etc...use a regex
+        text = text.replaceAll("([A-Z])\\.", "$1");
+
+        //split using ., !, ?, and omit decimal numbers
+        String pattern = "(?<!\\d)\\.(?!\\d)|(?<=\\d)\\.(?!\\d)|(?<!\\d)\\.(?=\\d)";
+        Pattern pt = Pattern.compile(pattern);
+
+        String[] sentences = pt.split(text);
+        return sentences;
+    }
+
+
+    private String search(String[] sentences, String word)
+    {
+        //search for a particular sentence containing a particular word
+        //this function will return the first matching sentence that has a value word
+        String first_matching_sentence = null;
+        for(int i = 0; i < sentences.length; i++)
+        {
+            if(sentences[i].contains(word))
+            {
+                first_matching_sentence = sentences[i];
+            }
+        }
+        return first_matching_sentence;
+    }
+
+
+    private List<String> sortByFreqThenDropFreq(Map<String,Integer> wordFrequencies)
+    {
+        //sort the dictionary, sort by frequency and drop counts ['code', language']
+        //return a List<string>
+        List<String> sortedCollection = new ArrayList<String>(wordFrequencies.keySet());
+        Collections.sort(sortedCollection);
+        Collections.reverse(sortedCollection);	//largest to smallest
+        return sortedCollection;
+    }
+
+
+    private String formatFirstSentence(String firstSentence, String[] sentences) {
+        String datePatternString = "(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\\s\\d{1,2}\\s(January|February|March|April|May|June|July|August|September|October|November|December)\\s\\d{4}\\s\\d{1,2}\\.\\d{2}(\\sEST|\\sPST)";
+
+        firstSentence = firstSentence.replace("Last modified on", "");
+        firstSentence = firstSentence.replaceAll(datePatternString,"");
+
+        String bbcArticles = "Share this with Email Facebook Messenger Messenger Twitter Pinterest WhatsApp LinkedIn Copy this link These are external links and will open in a new window ";
+        String guardianArticles = "We use cookies to improve your experience on our site and to show you personalised advertising";
+
+        //account for bbc articles
+        if(firstSentence.contains(bbcArticles)) {
+            firstSentence = firstSentence.replace(bbcArticles, "");
+            sentences[0] = firstSentence;
+        }
+
+        //handle guardian articles, get index 2 for first sentence
+        if(firstSentence.contains("First published on") || firstSentence.contains(guardianArticles))
+        {
+            //remove
+            firstSentence = firstSentence.replace("First published on", "");
+
+            //re-order first sentence to index 2
+            firstSentence = sentences[2];
+
+        }
+
+        return firstSentence;
+    }
+
+
+    public String process(String text, int maxSummarySize)
+    {
+        /*
+         * Cleanup and standardize the text to summarized.
+         */
 
         // remove leading and trailing white space
-        synopsis = synopsis.stripLeading();
-        synopsis = synopsis.stripTrailing();
+        text = text.stripLeading();
+        text = text.stripTrailing();
 
         // remove new lines (Windows and Unix)
-        synopsis = synopsis.replace("\r\n", " ").replace("\n", " ");
+        text = text.replace("\r\n", " ").replace("\n", " ");
 
         // remove tabs
-        synopsis = synopsis.replace("\t", " ");
+        text = text.replace("\t", " ");
 
         // remove extra spaces
-        synopsis = synopsis.replace("  ", " ");
-    } // readSynopsis
+        text = text.replace("  ", " ");
 
-
-    /**
-     * runOTS
-     * <p>
-     *     builds the commandline and runs the ots tool. the command line for running ots looks like:
-     *       ots <<tempSourcePath>>  -r <<summaryPercent>> -o <<tempOutputPath>>
-     * </p>
-     */
-    private void runOTS() {
-        String commandLine = "ots "+tempSourcePath+" -r "+summaryPercent+" -o "+tempOutputPath;
-
-        //System.out.println("<<"+commandLine+">>");
-
-        try {
-            final Process p = Runtime.getRuntime().exec(commandLine);
-
-            new Thread(new Runnable() {
-                public void run() {
-
-                    BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-                    String line;
-
-                    try {
-                        while ((line = input.readLine()) != null)
-                            System.out.println(line);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-
-                }
-            }).start();
-            p.waitFor();
-        } catch (Exception e) {
-
-            monitor.appendToErrorLog("Error: exception thrown during ots process execution!");
-            monitor.appendToErrorLog(e.getMessage());
-            synopsis = "OTS ERROR encountered. synopsis unavailable!";
-            errorState = true;
+        if(text.equals("") || text.equals(" ") || text.equals("\n")) {
+            String msg = "Nothing to summarize...";
+            return msg;
         }
-    } // runOTS
 
-    /**
-     * setSummaryPercent
-     * <p>
-     *     Controls the size of the summary created based on a percentage of the size of the
-     *     orginal document.
-     * </p>
-     * @param pct integer target size of summary in percent of source document.
-     */
-    public void setSummaryPercent(int pct) {
-        this.summaryPercent = pct;
-    }
+        //start with raw freqs
+        Map<String, Integer> wordFrequencies = getWordCounts(text);
 
-    public String getSynopsis() {
-        return this.synopsis;
+        //filter
+        Map<String, Integer> filtered = filterStopWords(wordFrequencies);
+
+        //sort
+        List<String> sorted = sortByFreqThenDropFreq(filtered);
+
+        //split the sentences
+        String[] sentences = getSentences(text);
+
+        //we should have the first sentence be part of the summary
+        String firstSentence = sentences[0];
+
+
+        //format the first sentence to remove useless text
+        firstSentence = formatFirstSentence(firstSentence, sentences);
+
+        //after formatting, re-assign the first sentence to index 0 of the array
+        //sentences[0] = firstSentence;
+
+        //select up to maxSummarySize sentences, so create a List<String>
+        List<String> setSummarySentences = new ArrayList<String>();
+
+        //add first sentence to setSummarySentences
+        setSummarySentences.add(firstSentence);
+
+        //foreach string in the sorted list
+        for(String word : sorted)
+        {
+            String first_matching_sentence = search(sentences, word);
+            //add to summary list
+            setSummarySentences.add(first_matching_sentence);
+            if(setSummarySentences.size() > maxSummarySize)
+            {
+                //remove any duplicate sentences that might come up
+                if(setSummarySentences.size() > maxSummarySize)
+                {
+                    setSummarySentences.remove(maxSummarySize);
+                }
+                break;
+            }
+        }
+
+        //construct the summary size out of select sentences
+        StringBuilder summary = new StringBuilder();
+
+        for(String sentence : sentences)//foreach string sentence in sentences list
+        {
+            if(setSummarySentences.contains(sentence))
+            {
+                //produce each sentence with a bullet point and good amounts of spacing
+                summary.append(" " + sentence +  System.getProperty("line.separator") + System.getProperty("line.separator"));
+            }
+        }
+        return summary.toString();
     }
-}
+} // SynopsisExtraction

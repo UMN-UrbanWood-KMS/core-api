@@ -889,13 +889,12 @@ public class Spider extends Thread {
             String strippedBodyText = bodyText.substring(periodPos, bodyText.length());
 
             // See if there is potentially enough information in the stripped text body...
-            if (strippedBodyText.length() > 256)
+            if (strippedBodyText.length() > 128)
                 bodyText = strippedBodyText;
 
 
-            SynopsisExtraction extractor = new SynopsisExtraction(control, 20);
-            extractor.process(bodyText);
-            synopsis = extractor.getSynopsis();
+            SynopsisExtraction extractor = new SynopsisExtraction(control);
+            synopsis = extractor.process(bodyText, 1024);
             synopsis = synopsis.substring(0, Math.min(1024, synopsis.length()));
             link.setLinkTitle(linkTitle);
             link.setSynopsis(synopsis);
