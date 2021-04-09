@@ -7,17 +7,11 @@ package com.clt.backend.crawler;
  *       https://github.com/karimo94/Text-Summarizer
  */
 
-import java.io.*;
-import java.util.Random;
 import java.util.*;
 import java.util.regex.Pattern;
 
 public class SynopsisExtraction {
-    String synopsis;
-    String tempSourcePath;
-    String tempOutputPath;
     CrawlerControl control;
-    boolean errorState = false;
     StatusMonitor monitor;
 
     public SynopsisExtraction(CrawlerControl control) {
