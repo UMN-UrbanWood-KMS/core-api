@@ -114,7 +114,7 @@
         </dependency>
 
 
-<<!-- https://mvnrepository.com/artifact/org.apache.tika/tika-bundle -->
+<!-- https://mvnrepository.com/artifact/org.apache.tika/tika-bundle -->
 <dependency>
     <groupId>org.apache.tika</groupId>
     <artifactId>tika-bundle</artifactId>
