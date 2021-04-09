@@ -121,7 +121,7 @@
         </dependency>
 
 
-/*
+<!--
         <dependency>
             <groupId>org.apache.tika</groupId>
             <artifactId>tika-bundle</artifactId>
@@ -133,7 +133,7 @@
                 </exclusion>
             </exclusions>
         </dependency>
-*/
+-->
 
             <dependency>
                 <groupId>org.jsoup</groupId>
