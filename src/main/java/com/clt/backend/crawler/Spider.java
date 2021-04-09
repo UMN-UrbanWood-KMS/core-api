@@ -1384,8 +1384,8 @@ public class Spider extends Thread {
                     }
                 }
 
-                infoMap = extractInfo(filePath); // could resourceText be used here instead and
-                // avoid the file reference?
+                infoMap = extractInfo(filePath);
+
                 /*
                  * Echo the text fields reported by grobid to stdout.
                  * Remove when operation of grobid is confirmed.
@@ -1405,6 +1405,15 @@ public class Spider extends Thread {
                     System.out.println("ERROR:: GROBID results not available for "+filePath);
                 }
 
+                /*
+                 * Just in case the grobid synopsis extraction fails, attempt to do a pure
+                 * text synopsis extraction and save the results to the Link synopsis element.
+                 */
+                SynopsisExtraction extractor = new SynopsisExtraction(control);
+                String tempSynopsis = extractor.process(resourceText, 1024);
+                tempSynopsis = tempSynopsis.substring(0, Math.min(1024, tempSynopsis.length()));
+
+                link.setSynopsis(tempSynopsis);
             }
         } else {
             link.setStatus(control.STATUS_EXPLORED_F);
