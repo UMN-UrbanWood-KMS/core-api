@@ -222,7 +222,10 @@ public class UW_Knowledgebase {
         }
 
         linkTitle = cleanString(linkTitle, TITLE_MAX_LENGTH);
+        if (synopsis == null) // trap null synopsis field and update
+            synopsis = "";
         synopsis = cleanString(synopsis, SYNOPSIS_MAX_LENGTH);
+
         keywordList = cleanString(keywordList, KEYWORDS_MAX_LENGTH);
         authors = cleanString(authors, AUTHORS_MAX_LENGTH);
         year = cleanString(year, YEAR_MAX_LENGTH);
