@@ -34,7 +34,7 @@ public class KnowledgeBase implements Serializable {
      * Field directives below caused test failures.  Not sure which variables caused the issue EDT 2-Feb-21
      */
     @Id
-    @Field
+    //@Field
     private int linkID;
     private String linkURL;
     private String mainURL;
