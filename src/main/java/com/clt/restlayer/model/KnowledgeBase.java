@@ -38,7 +38,7 @@ public class KnowledgeBase implements Serializable {
     private int linkID;
     private String linkURL;
     private String mainURL;
-    //@Field
+    @Field
     private String linkTitle;
     //@Field
     private String linkType;
@@ -47,17 +47,17 @@ public class KnowledgeBase implements Serializable {
     //@Field
     private String secondaryCategory;
     private String synopsis;
-    //@Field
+    @Field
     private String authors;
     private String keywords;
     private Date discovered;
     private Date lastExplored;
     private Integer keywordCount;
-    //@Field
+    @Field
     private String year;
     private Integer status;
     private Integer level;
-    //@Field
+    @Field
     private Boolean goLive;
     private Boolean isRelevant;
 
