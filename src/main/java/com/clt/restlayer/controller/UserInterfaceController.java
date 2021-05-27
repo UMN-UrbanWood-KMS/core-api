@@ -107,9 +107,9 @@ public class UserInterfaceController {
         model.addAttribute("prevCategory", category);
         model.addAttribute("prevLinkType", linktype);
         model.addAttribute("totallinks", page.getTotalElements());
-        page.forEach(link -> {
-            link.setCategory(categoryConversionMap.get(link.getCategory()));
-        });
+        //page.forEach(link -> {
+        //    link.setCategory(categoryConversionMap.get(link.getCategory()));
+        //});
         model.addAttribute("page", page);
 
         String sortString = "";
