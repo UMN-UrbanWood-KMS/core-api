@@ -124,6 +124,9 @@ public class AdminConsoleController {
         if (link.getCategory() != null) {
             currentLink.setCategory(link.getCategory());
         }
+        if (link.getSecondaryCategory() != null) {
+            currentLink.setSecondaryCategory((link.getSecondaryCategory()));
+        }
         if (link.getSynopsis() != null) {
             currentLink.setSynopsis(link.getSynopsis());
         }
