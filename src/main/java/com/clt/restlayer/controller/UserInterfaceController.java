@@ -16,7 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
+//import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -35,9 +35,10 @@ public class UserInterfaceController {
     @Autowired
     private HibernateSearchService searchService;
 
-    HashMap<String, String> categoryConversionMap = new HashMap<>();
+    //HashMap<String, String> categoryConversionMap = new HashMap<>();
 
     public UserInterfaceController(){
+        /*
         categoryConversionMap.put("market","Markets");
         categoryConversionMap.put("economics","Economics/Costs");
         categoryConversionMap.put("caseStudy","Case Study/Projects");
@@ -57,6 +58,7 @@ public class UserInterfaceController {
         categoryConversionMap.put("environmental","Environmental Performance");
         categoryConversionMap.put("other","Other");
         categoryConversionMap.put("connectors","Connectors");
+        */
     }
 
     @GetMapping(path="/")
@@ -156,5 +158,3 @@ public class UserInterfaceController {
         return sDate;
     }
 }
-
-//http://localhost:8080/demo/startCrawler?mode=1&option=3
