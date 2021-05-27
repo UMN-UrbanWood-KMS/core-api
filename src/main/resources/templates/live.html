@@ -33,28 +33,24 @@
                 <form action="#" th:action="@{/}" th:object="${search}" class="form-inline my-2 my-lg-0">
                     <input id="search" name="search" th:value="${prevSearch}"  class="form-control mr-sm-2 mt-2" type="search" placeholder="Search" aria-label="Search"/>
                     <select  class="selectpicker mr-sm-2 mt-2" id="category"  name="category" multiple="true" data-live-search="true" actionsBox="true" >
+                        <option th:selected="${#arrays.contains(prevCategory, 'Urban Forestry')}" value="Urban Forestry">Urban Forestry</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'Education')}" value="Education">Education</option>
                         <option th:selected="${#arrays.contains(prevCategory, 'Invasive Species')}" value="Invasive Species">Invasive Species</option>
                         <option th:selected="${#arrays.contains(prevCategory, 'Fire Risk Management')}" value="Fire Risk Management">Fire Risk Management</option>
                         <option th:selected="${#arrays.contains(prevCategory, 'Environment and Sustainability')}" value="Environment and Sustainability">Environment and Sustainability</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'Safety and Health')}" value="Safety and Health">Safety and Health</option>
+
                         <option th:selected="${#arrays.contains(prevCategory, 'Urban Wood Utilization')}" value="Urban Wood Utilization">Urban Wood Utilization</option>
-
-                        <option th:selected="${#arrays.contains(prevCategory, 'Drying')}" value="Drying">Drying</option>
-                        <option th:selected="${#arrays.contains(prevCategory, 'Education')}" value="Education">Education</option>
-                        <option th:selected="${#arrays.contains(prevCategory, 'Urban Forestry')}" value="Urban Forestry">Urban Forestry</option>
-
-                        <option th:selected="${#arrays.contains(prevCategory, 'Sawing and Sandmills')}" value="Sawing and Sandmills">Sawing and Sandmills</option>
-                        <option th:selected="${#arrays.contains(prevCategory, 'firePerformance')}" value="firePerformance">Fire Performance</option>
-                        <option th:selected="${#arrays.contains(prevCategory, 'Networks and Associations')}" value="Networks and Associations">Networks and Associations</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'Sawing and Sawmills')}" value="Sawing and Sawmills">Sawing and Sawmills</option>
                         <option th:selected="${#arrays.contains(prevCategory, 'Reclaimed Wood')}" value="Reclaimed Wood">Reclaimed Wood</option>
                         <option th:selected="${#arrays.contains(prevCategory, 'Log and Lumber Quality Grading')}" value="Log and Lumber Quality Grading">Log and Lumber Quality Grading</option>
-
+                        <option th:selected="${#arrays.contains(prevCategory, 'Drying')}" value="Drying">Drying</option>
 
                         <option th:selected="${#arrays.contains(prevCategory, 'Companies and Products')}" value="Companies and Products">Companies and Products</option>
                         <option th:selected="${#arrays.contains(prevCategory, 'Success Stories and Reports')}" value="Success Stories and Reports">Success Stories and Reports</option>
-
-                        <option th:selected="${#arrays.contains(prevCategory, 'Safety and Health')}" value="Safety and Health">Safety and Health</option>
                         <option th:selected="${#arrays.contains(prevCategory, 'Management and Market')}" value="Management and Market">Management and Marketing</option>
-                        <option th:selected="${#arrays.contains(prevCategory, 'Health and Safety')}" value="Health and Safety">Health and Safety</option>
+                        <option th:selected="${#arrays.contains(prevCategory, 'Networks and Associations')}" value="Networks and Associations">Networks and Associations</option>
+
                         <option th:selected="${#arrays.contains(prevCategory, 'general')}" value="general">General Information</option>
                         <option th:selected="${#arrays.contains(prevCategory, 'other')}" value="other">Others</option>
                     </select>
