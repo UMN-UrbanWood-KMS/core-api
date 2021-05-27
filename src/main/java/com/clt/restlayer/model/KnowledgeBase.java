@@ -52,10 +52,12 @@ public class KnowledgeBase implements Serializable {
     private String authors;
     private String keywords;
     private Date discovered;
+    @SortableField
     private Date lastExplored;
     @Field
     private Integer keywordCount;
     @Field
+    @SortableField
     private String year;
     private Integer status;
     private Integer level;
