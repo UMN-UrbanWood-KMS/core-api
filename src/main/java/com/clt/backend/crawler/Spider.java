@@ -432,7 +432,7 @@ public class Spider extends Thread {
 
         String HighYieldQuery = "select linkID, linkURL, level from KnowledgeBase "+
                 "where status = 30 and mainURL in "+
-                "(select mainURL from KnowledgeBase where keywordCount > 30 and goLive is true) "+
+                "(select mainURL from KnowledgeBase where goLive is true) "+
                 "ORDER BY RAND() LIMIT ?";
 
         String UpdateQuery = "select linkID, linkURL, level from KnowledgeBase " +
@@ -452,7 +452,7 @@ public class Spider extends Thread {
 
         String HighYieldCountQuery = "select count(linkID) from KnowledgeBase "+
                 "where status = 30 and mainURL in "+
-                "(select mainURL from KnowledgeBase where keywordCount > 30)"; // was 25
+                "(select mainURL from KnowledgeBase where golive is true)"; // was 25
 
         String UpdateQueryCount = "select count(linkID) from KnowledgeBase " +
                 "where to_days(now())- to_days(discovered) > 30  and " +
