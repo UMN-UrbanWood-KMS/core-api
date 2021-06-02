@@ -261,7 +261,6 @@ public class UW_Knowledgebase {
             System.out.println("isRelevant = false");
         }
 
-
         // fail-safe, if no linkID yet, then it is a new link
         if (this.linkID < 100) { // get linkID if missing
             control.getMonitor().appendToProcessLog("WARNING UW_Knowledgebase.save LinkID not assigned! "+linkID+" \n");
