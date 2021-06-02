@@ -54,14 +54,16 @@ public interface KnowledgeBase_Repository extends CrudRepository<KnowledgeBase, 
 */
 
 
-    @Query("SELECT link from KnowledgeBase link WHERE link.keywordCount > 0 and link.category in :#{#category} and link.goLive is true")
+    @Query("SELECT link from KnowledgeBase link WHERE link.keywordCount > 0 and " + "" +
+            "(link.category in :#{#category} or link.secondaryCategory in :#{#category})" +
+            "and link.goLive is true")
     Page<KnowledgeBase> AllPapers_category(Pageable pageable, @Param("category") String[] category);
 
     @Query("SELECT link from KnowledgeBase link WHERE link.keywordCount > 0 and (link.linkType in :#{#linktype}) and link.goLive is true")
     Page<KnowledgeBase> AllPapers_linkType(Pageable pageable, @Param("linktype") String[] linktype);
 
     @Query("SELECT link from KnowledgeBase link WHERE link.keywordCount > 0 and " +
-            "link.linkType in (:linktype) and link.category in (:category)  and link.goLive is true")
+            "link.linkType in (:linktype) and (link.category in (:category) or link.secondaryCategory in (:category)) and link.goLive is true")
     Page<KnowledgeBase> AllPapers_bothFilters(Pageable pageable, @Param("linktype") String []linktype, @Param("category") String []category);
 
     @Query("SELECT link from KnowledgeBase link WHERE link.keywordCount > 0 " +
