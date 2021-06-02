@@ -985,7 +985,7 @@ public class Spider extends Thread {
                 pdfLinks = new ArrayList<String>();
                 for (Element dlink : doclinks) {
                     tempLink = dlink.attr("abs:href");
-                    if (tempLink.length() > 8) // exclude too short, erroroneous links
+                    if (tempLink.length() > 8) // exclude too short, erroneous links
                         pdfLinks.add(tempLink);
                 }
             }
@@ -995,6 +995,9 @@ public class Spider extends Thread {
              */
             if (pdfLinks == null)  // no additional links to examine
                 return(1);
+
+            this.statusMonitor.appendToProcessLog("Processing pdfLinks...");
+            this.statusMonitor.appendToProcessLog(pdfLinks.size() + " links to process");
 
             for (String dlink : pdfLinks) {
                 crawlerURL subLinkURL = new crawlerURL(dlink, spiderLib, control);
@@ -1014,8 +1017,9 @@ public class Spider extends Thread {
                 {
                     if (!subLink.isDuplicateLink()) {
                         if (subLink.getURL().isResource()) {     // PDF or other information resource
+                            this.statusMonitor.appendToProcessLog("Link is a resource file!");
                             control.CourtesyPause();
-                            if (!resourceInterceptor(subLink, excelData, adminOveride, 0)) {
+                            if (!resourceInterceptor(subLink, excelData, adminOveride, 1)) {
                                 //System.out.print("Error handling resource at: " + linkURL+"\r\n");
                                 this.statusMonitor.appendToProcessLog("Error handling resource at: " + subLink.getURL().getURL() + "\n");
                                 ErrorLog.WriteErrMsg(null, subLink.getURL().getURL(), subLink.getLinkID(),
