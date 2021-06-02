@@ -893,7 +893,7 @@ public class Spider extends Thread {
                 bodyText = strippedBodyText;
 
 
-            SynopsisExtraction extractor = new SynopsisExtraction(control);
+            SynopsisExtraction extractor = new SynopsisExtraction(control, link.getURL());
             synopsis = extractor.process(bodyText, 1024);
             synopsis = synopsis.substring(0, Math.min(1024, synopsis.length()));
             link.setLinkTitle(linkTitle);
@@ -1409,7 +1409,7 @@ public class Spider extends Thread {
                  * Just in case the grobid synopsis extraction fails, attempt to do a pure
                  * text synopsis extraction and save the results to the Link synopsis element.
                  */
-                SynopsisExtraction extractor = new SynopsisExtraction(control);
+                SynopsisExtraction extractor = new SynopsisExtraction(control, link.getURL());
                 String tempSynopsis = extractor.process(resourceText, 1024);
                 tempSynopsis = tempSynopsis.substring(0, Math.min(1024, tempSynopsis.length()));
 

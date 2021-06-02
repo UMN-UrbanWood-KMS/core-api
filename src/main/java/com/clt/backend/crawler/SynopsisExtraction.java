@@ -13,11 +13,19 @@ import java.util.regex.Pattern;
 public class SynopsisExtraction {
     CrawlerControl control;
     StatusMonitor monitor;
+    String mainURL;
 
     public SynopsisExtraction(CrawlerControl control) {
         this.control = control;
         this.monitor = control.getMonitor();
     }
+
+    public SynopsisExtraction(CrawlerControl control, crawlerURL url) {
+        this.control = control;
+        this.monitor = control.getMonitor();
+        this.mainURL = url.getMainURL();
+    }
+
 
     private Map<String, Integer> getWordCounts(String text)
     {
@@ -29,6 +37,22 @@ public class SynopsisExtraction {
          * if a word appears only once, add the new word to the Map
          */
         text.trim();
+
+        /*
+          As an experiment, see if the text includes "abstract" or "Description". If so, delete text up to
+          that point in the string.
+         */
+        if (mainURL =="usda.gov" || mainURL = "fs.fed.us" || mainURL == "urbanforestrysouth.org") {
+            int index = text.toLowerCase().indexOf("abstract");
+            if (index < 0)
+               index = text.toLowerCase().indexOf("description");
+            if (index > 0) {
+                text = text.substring(index);
+            }
+        }
+
+
+
         String[] words = text.split("\\s+");//split with white space delimiters
 
         for(int i = 0; i < words.length; i++)
