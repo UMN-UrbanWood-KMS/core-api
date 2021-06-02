@@ -42,7 +42,9 @@ public class SynopsisExtraction {
           As an experiment, see if the text includes "abstract" or "Description". If so, delete text up to
           that point in the string.
          */
-        if (mainURL =="usda.gov" || mainURL = "fs.fed.us" || mainURL == "urbanforestrysouth.org") {
+        if (mainURL.equals("usda.gov") ||
+            mainURL.equals("fs.fed.us") ||
+            mainURL.equals("urbanforestrysouth.org")) {
             int index = text.toLowerCase().indexOf("abstract");
             if (index < 0)
                index = text.toLowerCase().indexOf("description");
