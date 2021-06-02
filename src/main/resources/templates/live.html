@@ -108,7 +108,7 @@
                             <a target="_blank" th:href="${link.linkURL}" th:text="${link.linkTitle}"/><br/>
                             <span class="text-success" th:text="${ #strings.length(link.linkURL)> 50 ? #strings.substring(link.linkURL,0,50) : link.linkURL}+${'...'}"></span>
                             <span class="text-muted" th:text="${'['}+${link.category}+${']'}"></span>
-                            <span class="text-muted" th:text="${'['}+${link.secondaryCategory}+${']'}"></span>
+                            <span class="text-muted" th:text="${link.secondaryCategory} != null ? ${'['}+${link.secondaryCategory}+${']'} : '' "></span>
                             <span class="text-muted" th:text="${' ['}+${link.linkType}+${'] '}"></span>
                             <span class="text-muted" th:text="${link.year} != null ? ${link.year} : '' "></span>
                             <br/>
