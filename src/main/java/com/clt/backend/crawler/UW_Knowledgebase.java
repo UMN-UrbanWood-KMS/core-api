@@ -448,7 +448,8 @@ public class UW_Knowledgebase {
             if (infoMap.containsKey("Keywords")) infoKeywords = infoMap.get("Keywords");
             if (infoMap.containsKey("Authors")) infoAuthors = infoMap.get("Authors");
 
-            if (infoSummary.length() < 4) infoSummary = null;
+            if (infoSummary != null)
+                if (infoSummary.length() < 4) infoSummary = null;
         } // check for infoMap data
 
         /*
