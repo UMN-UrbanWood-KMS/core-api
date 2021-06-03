@@ -44,15 +44,61 @@ public class SynopsisExtraction {
          */
         if (mainURL.equals("usda.gov") ||
             mainURL.equals("fs.fed.us") ||
+            mainURL.equals("umass.edu") ||
+            mainURL.equals("arbordayblog.org") ||
+            mainURL.equals("wisconsinurbanwood.org") ||
             mainURL.equals("urbanforestrysouth.org")) {
             int index = text.toLowerCase().indexOf("abstract");
             if (index < 0)
                index = text.toLowerCase().indexOf("description");
+            if (index < 0 && mainURL.equals("urbanforestrysouth.org")) {
+                index = text.toLowerCase().indexOf("search our library");
+                index += 18;
+            }
+            if (index < 0) {
+                index = text.toLowerCase().indexOf("home >");
+                index += 6;
+            }
+            if (index < 0) {
+                index = text.toLowerCase().indexOf("[contact]");
+                index += 9;
+            }
+            if (index < 0) {
+                index = text.toLowerCase().indexOf("you are here:");
+                index += 14;
+            }
+            if (index < 0) {
+                index = text.toLowerCase().indexOf("search in");
+                index += 10;
+            }
             if (index > 0) {
                 text = text.substring(index);
             }
-        }
+        } else {
+            int index = text.toLowerCase().indexOf("search");
+            if (index >0 )
+                index += 10;
 
+            if (index < 0) {
+                index = text.toLowerCase().indexOf("get involved");
+                index += 13;
+            }
+            if (index < 0) {
+                index = text.toLowerCase().indexOf("latest news");
+                index += 12;
+            }
+            if (index < 0) {
+                index = text.toLowerCase().indexOf("quick links");
+                index += 11;
+            }
+            if (index < 0) {
+                index = text.toLowerCase().indexOf("contact us");
+                index += 10;
+            }
+
+            if (index > 0)
+                text = text.substring(index);
+        }
 
 
         String[] words = text.split("\\s+");//split with white space delimiters
