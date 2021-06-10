@@ -55,6 +55,8 @@ import java.util.List;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.clt.restlayer.dao.KnowledgeBase_Repository;
 import com.clt.restlayer.model.KnowledgeBase;
@@ -1071,85 +1073,25 @@ public class Spider extends Thread {
      * and returns them
      *
      * @since 21-December-2018
-     *
+     * @modified 10-June-2021; revised method to more efficient regular expresssion approach.
      * @param resourceText
      * @return String list of links
      */
     private List extractLinks(String resourceText) {
-        int pos, tail=-1, head;
-        boolean done;
-        List<String> pdfLinks = new ArrayList<String>();
-        String link;
+        String regex = "href\\s?=\\s?\"([^\"]+)\">";
+    	Pattern pattern = Pattern.compile(regex);
+    	Matcher matcher = pattern.matcher(resourceText);
+        List<String> linkList = new ArrayList<String>();
 
-        try {
-            head = resourceText.indexOf("http:"); // Extract the http links
-            while (head >= 0) {
-                pos = head + 8;
-                done = false;
-                while(!done) {
-                    char c = resourceText.charAt(pos);
-                    if (c <= 32 || c >= 123 || c == 41 || c == 93 || c == 34 || c == 39) {
-                        tail = pos;
-                        done = true;
-                    }
-                    pos++;
+    	int index = 0;
+    	while (matcher.find(index)) {
+        	String link = matcher.group(1); // just the link
+            if (link.length() > 10) // exclude short, erroneous links
+                linkList.add(link);
+        	index = matcher.end();
+    	} // while
 
-                    if (!done && pos >= resourceText.length()) {
-                        done = true;
-                        tail = pos;
-                    }
-                } // !done
-
-                link = resourceText.substring(head, tail);
-
-                //System.out.println("http EXtract\n"+"<<"+link+">>\n");
-
-                if (link.length() > 10) // exclude short, erroneous links
-                    pdfLinks.add(link);
-
-                head = resourceText.indexOf("http:", tail);
-            } // while
-
-
-            head = resourceText.indexOf("https:"); // extract the https links
-            while (head >= 0) {
-                pos = head + 9;
-                done = false;
-                while(!done) {
-                    char c = resourceText.charAt(pos);
-                    if (c <= 32 || c >= 123 || c == 41 || c == 93 || c == 34 || c == 39) {
-                        tail = pos;
-                        done = true;
-                    }
-                    pos++;
-
-                    if (!done && pos >= resourceText.length()) {
-                        done = true;
-                        tail = pos;
-                    }
-                } // !done
-
-                link = resourceText.substring(head, tail);
-
-                //System.out.println("https EXtract\n"+"<<"+link+">>\n");
-
-                if (link.length() > 10) // exclude short, erroneous links
-                    pdfLinks.add(link);
-
-                head = resourceText.indexOf("https:", tail);
-            } // while
-        } catch (Exception E) {
-            this.statusMonitor.appendToProcessLog("ERROR: Exception thrown while extracting "+
-                    " links from pdf conversion, via chromium of web page");
-            this.statusMonitor.appendToProcessLog(E.getMessage());
-            this.statusMonitor.appendToErrorLog("ERROR: Exception thrown while extracting "+
-                    " links from pdf conversion, via chromium of web page");
-            this.statusMonitor.appendToErrorLog(E.getMessage());
-            // exception not regarded as serious, returns all links discovered up until
-            // the exception was thrown.
-        }
-
-        return pdfLinks;
+        return linkList;
     } // extractLinks
 
 
