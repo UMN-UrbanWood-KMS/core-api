@@ -259,33 +259,30 @@ public class SynopsisExtraction {
         setSummarySentences.add(firstSentence);
 
         //foreach string in the sorted list
-        for(String word : sorted)
-        {
-            String first_matching_sentence = search(sentences, word);
+        for (String Word : sorted) {
+            String first_matching_sentence = search(sentences, Word);
             //add to summary list
             setSummarySentences.add(first_matching_sentence);
-            if(setSummarySentences.size() > maxSummarySize)
-            {
+            if (setSummarySentences.size() > maxSummarySize) {
                 //remove any duplicate sentences that might come up
-                if(setSummarySentences.size() > maxSummarySize)
-                {
+                if(setSummarySentences.size() > maxSummarySize) {
                     setSummarySentences.remove(maxSummarySize);
-                }
+                } // if
                 break;
-            }
-        }
+            } // if
+        } //for
 
         //construct the summary size out of select sentences
         StringBuilder summary = new StringBuilder();
 
-        for(String sentence : sentences)//foreach string sentence in sentences list
+        for(String Sentence : sentences)//foreach string sentence in sentences list
         {
-            if(setSummarySentences.contains(sentence))
+            if(setSummarySentences.contains(Sentence))
             {
                 //produce each sentence with a bullet point and good amounts of spacing
-                summary.append(" " + sentence +  System.getProperty("line.separator") + System.getProperty("line.separator"));
+                summary.append(" " + Sentence +  System.getProperty("line.separator") + System.getProperty("line.separator"));
             }
         }
         return summary.toString();
-    }
+    } // process
 } // SynopsisExtraction
