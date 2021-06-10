@@ -38,69 +38,6 @@ public class SynopsisExtraction {
          */
         text.trim();
 
-        /*
-          As an experiment, see if the text includes "abstract" or "Description". If so, delete text up to
-          that point in the string.
-         */
-        if (mainURL.equals("usda.gov") ||
-            mainURL.equals("fs.fed.us") ||
-            mainURL.equals("umass.edu") ||
-            mainURL.equals("arbordayblog.org") ||
-            mainURL.equals("wisconsinurbanwood.org") ||
-            mainURL.equals("urbanforestrysouth.org")) {
-            int index = text.toLowerCase().indexOf("abstract");
-            if (index < 0)
-               index = text.toLowerCase().indexOf("description");
-            if (index < 0 && mainURL.equals("urbanforestrysouth.org")) {
-                index = text.toLowerCase().indexOf("search our library");
-                index += 18;
-            }
-            if (index < 0) {
-                index = text.toLowerCase().indexOf("home >");
-                index += 6;
-            }
-            if (index < 0) {
-                index = text.toLowerCase().indexOf("[contact]");
-                index += 9;
-            }
-            if (index < 0) {
-                index = text.toLowerCase().indexOf("you are here:");
-                index += 14;
-            }
-            if (index < 0) {
-                index = text.toLowerCase().indexOf("search in");
-                index += 10;
-            }
-            if (index > 0) {
-                text = text.substring(index);
-            }
-        } else {
-            int index = text.toLowerCase().indexOf("search");
-            if (index >0 )
-                index += 10;
-
-            if (index < 0) {
-                index = text.toLowerCase().indexOf("get involved");
-                index += 13;
-            }
-            if (index < 0) {
-                index = text.toLowerCase().indexOf("latest news");
-                index += 12;
-            }
-            if (index < 0) {
-                index = text.toLowerCase().indexOf("quick links");
-                index += 11;
-            }
-            if (index < 0) {
-                index = text.toLowerCase().indexOf("contact us");
-                index += 10;
-            }
-
-            if (index > 0)
-                text = text.substring(index);
-        }
-
-
         String[] words = text.split("\\s+");//split with white space delimiters
 
         for(int i = 0; i < words.length; i++)
@@ -229,19 +166,61 @@ public class SynopsisExtraction {
 
     public String process(String text, int maxSummarySize)
     {
-        /*
-         * Cleanup and standardize the text to summarized.
-         */
+        int i = 0;
+        int wordCount = 0;
+        int wordlength = 0;
+        int whitespaceCount = 0;
 
-        // remove leading and trailing white space
-        text = text.stripLeading();
-        text = text.stripTrailing();
+		StringBuilder paragraph = new StringBuilder();
+		StringBuilder sentence = new StringBuilder();
+		StringBuilder word = new StringBuilder();
+
+		while (i < text.length()) {
+			char c = text.charAt(i);
+			if (c > 32 && c < 127) { // valid character;
+				if (wordlength == 0)
+					word = new StringBuilder();
+				word.append(c);
+				whitespaceCount = 0;
+				wordlength++;
+			} else {				// whitespace
+				if (whitespaceCount == 0) {
+					// first whitespace
+					if (wordlength >= 1) {
+						// whitespace marks the end of a word.
+						sentence.append(" ");
+						sentence.append(word);
+						wordlength = 0;
+						wordCount++;
+					}
+				} else if (whitespaceCount >=1) {
+					// > 1 consecutive whitespace
+					if (wordCount > 5) {  // min of 4 words needed to make a sentence
+						String tempSentence = sentence.toString();
+						if (!(tempSentence.equalsIgnoreCase(" Caring for the land and serving people"))) { // filter out the FS slogan
+							paragraph.append(" ");
+							paragraph.append(sentence);
+						} // Not the FS slogan.  Will other common slogans be added.
+					}
+					sentence.delete(0, sentence.length());
+					wordCount = 0;
+				}
+				whitespaceCount++;
+			}
+			i++;
+			//System.out.println("[["+c+"]] <"+word.toString()+"> <"+sentence.toString()+">");
+		} // while
+		if (wordCount > 5) {
+			paragraph.append(" ");
+			paragraph.append(sentence);
+		}
+
+        text = paragraph.toString().trim();
 
         // remove new lines (Windows and Unix)
-        text = text.replace("\r\n", " ").replace("\n", " ");
-
+        //text = text.replace("\r\n", " ").replace("\n", " ");
         // remove tabs
-        text = text.replace("\t", " ");
+        //text = text.replace("\t", " ");
 
         // remove extra spaces
         text = text.replace("  ", " ");
