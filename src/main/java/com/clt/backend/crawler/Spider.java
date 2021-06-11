@@ -45,6 +45,7 @@ import java.io.*;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.*;
 
@@ -825,7 +826,9 @@ public class Spider extends Thread {
              * pass the link object and the path to the downloaded file off the to resource interceptor.
              */
             if (scraper.isResourceFileDownloaded()) {
-
+                Path resourceFile = scraper.getResourceFilePath();
+                resourceInterceptor(link, excelData, adminOveride, resourceFile, 1);
+                return 1;
             }
 
             if (scraper.isChromeDownload()) {
@@ -1267,13 +1270,17 @@ public class Spider extends Thread {
      *  prevents the crawler from running the UMN VM out of disk.
      * @// TODO: 04/24/20 Remove echo of infomap data to stdout once proper grobid operation confirmed.
      *
-     * @since Version 1. 22-October-2019
+     * @since  22-October-2019
+     * @version 1.1  modified 11, June 2021
      * @param  link (UW_Knowledegbase)
      * @param excelData (ExcelImport)
      * @param adminOveride (boolean)
+     * @param resourcePath (Path) file path to resource file discovered by the chromedriver
+     * @param level (int) link depth of the current search/scrape tree.
      * @return  boolean true if resource downloaded and processed successfully, false if any operation failed
      */
-    boolean resourceInterceptor(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride, int level) {
+    boolean resourceInterceptor(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride,
+                                Path resourcePath, int level) {
         FindKeywords finder;
         String category = "undetermined";
         boolean junk =false, isRelevant=false;
@@ -1281,6 +1288,7 @@ public class Spider extends Thread {
         String resourceText = "";
         Keywords keywords = link.getKeywords();
         Map<String, String> infoMap = new HashMap<String, String>();
+        String fileTitle, filePath;
 
         /*
          * Some PDFs contain links to other PDFS, which then back to the first pdf. This pdf link chain
@@ -1293,66 +1301,75 @@ public class Spider extends Thread {
         if (link.getLinkID() == -1)
             link.getNewLinkID();
 
-        String fileTitle = link.getURL().getURL().substring(link.getURL().getURL().lastIndexOf("/") + 1 );
-        fileTitle = link.getURL().stripWebArgs(fileTitle);
-        String filePath = "Download/"+fileTitle;
+        if (resourcePath == null) {
+            fileTitle = link.getURL().getURL().substring(link.getURL().getURL().lastIndexOf("/") + 1);
+            fileTitle = link.getURL().stripWebArgs(fileTitle);
+            filePath = "Download/" + fileTitle;
 
-        this.statusMonitor.appendToProcessLog("Downloading: "+ link.getURL().getURL() +"\n");
-        this.statusMonitor.appendToProcessLog("         to: "+ filePath +"\n");
+            this.statusMonitor.appendToProcessLog("Downloading: " + link.getURL().getURL() + "\n");
+            this.statusMonitor.appendToProcessLog("         to: " + filePath + "\n");
 
+            if (link.isExistingLink() && link.getLastExplored() != null && excelData == null) {
+                if (ResourceDownloader(link.getURL().getURL(), filePath)) {
+                    /*
+                     * If the resource still exists under the same name, it likely has not been
+                     * changed, therefore update the explore date of the resource and return.
+                     * However, if excelData is set, then the user is wanting to update an
+                     * existing record in the database, with user-supplied info.
+                     */
+                    link.updateLastExplored();
+                    link.save();
 
-        if (link.isExistingLink() && link.getLastExplored()!=null && excelData == null) {
-            if (ResourceDownloader(link.getURL().getURL(), filePath)) {
-                /*
-                 * If the resource still exists under the same name, it likely has not been
-                 * changed, therefore update the explore date of the resource and return.
-                 * However, if excelData is set, then the user is wanting to update an
-                 * existing record in the database, with user-supplied info.
-                 */
-                link.updateLastExplored();
-                link.save();
+                    return true;
+                } else { // resource Download failed
+                    this.statusMonitor.appendToProcessLog("Failure to download resource file at: " + link.getURL().getURL());
+                    control.removeResourceFile(filePath);
+                    return false;
+                }
+            }  // Existing link and ! ExcelData
 
-                return true;
-            } else { // resource Download failed
+            if (!ResourceDownloader(link.getURL().getURL(), filePath)) {
                 this.statusMonitor.appendToProcessLog("Failure to download resource file at: "+link.getURL().getURL());
-                control.removeResourceFile(filePath);
                 return false;
             }
-        }  // Existing link and ! ExcelData
+        }
 
-
-        /*
-         * Excel Data is true and/or link never explored
-         */
-        if (ResourceDownloader(link.getURL().getURL(), filePath)) {
-            try {
-                tikaparser = new TikaParse();
+        try {
+            tikaparser = new TikaParse();
+            if (resourcePath == null)
                 resourceText = tikaparser.parseStream(filePath);
+            else
+                resourceText = tikaparser.parseStream(resourcePath.toString());
 
-                if (!adminOveride) {
-                    FindExclusionKeywords excluder = new FindExclusionKeywords(resourceText, spiderLib);
-                    junk = excluder.find();
-                }
-            } catch (NoSuchMethodError E) {
-                ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
+            if (!adminOveride) {
+                FindExclusionKeywords excluder = new FindExclusionKeywords(resourceText, spiderLib);
+                junk = excluder.find();
+            }
+        } catch (NoSuchMethodError E) {
+            ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
                         "ResourceInterceptor (FATAL Error): TikaParse reports NoSuchMethodError!",
                         "Error terminated processing of Resource!", true);
-                this.statusMonitor.appendToProcessLog("ResourceInterceptor TikaParse failure: NoSuchMethodError\n");
-                this.statusMonitor.appendToProcessLog("   was processing URL: "+link.getURL().getURL()+"\n");
-                this.statusMonitor.appendToProcessLog(E.getMessage());
-                resourceText = "";
-            } catch (Exception E) {
-                ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
+            this.statusMonitor.appendToProcessLog("ResourceInterceptor TikaParse failure: NoSuchMethodError\n");
+            this.statusMonitor.appendToProcessLog("   was processing URL: "+link.getURL().getURL()+"\n");
+            this.statusMonitor.appendToProcessLog(E.getMessage());
+            resourceText = "";
+        } catch (Exception E) {
+            ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
                         "ResourceInterceptor (FATAL Error): TikaParse failure for specified URL and linkID",
                         "Error terminated processing of Resource!", true);
-                this.statusMonitor.appendToProcessLog("ResourceInterceptor TikaParse failure for specified URL and linkID\n");
-                this.statusMonitor.appendToProcessLog("   was processing URL: "+link.getURL().getURL()+"\n");
-                this.statusMonitor.appendToProcessLog(E.getMessage());
-                resourceText = "";
-            }
-        } else { // resource download failed
-            this.statusMonitor.appendToProcessLog("Failure to download resource file at: "+link.getURL().getURL());
-            return false;
+            this.statusMonitor.appendToProcessLog("ResourceInterceptor TikaParse failure for specified URL and linkID\n");
+            this.statusMonitor.appendToProcessLog("   was processing URL: "+link.getURL().getURL()+"\n");
+            this.statusMonitor.appendToProcessLog(E.getMessage());
+            resourceText = "";
+        }
+
+        try {
+            if (resourcePath != null)
+               Files.deleteIfExists(resourcePath);
+            else
+                control.removeResourceFile(filePath);
+        } catch (Exception e) {
+
         }
 
         /*
