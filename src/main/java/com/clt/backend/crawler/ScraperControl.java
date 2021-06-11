@@ -11,7 +11,7 @@ package com.clt.backend.crawler;
  * chrome text document is not searchable via JSoup for links, and must be
  * processed differently within the CLT_Spider main class.
  * </p>
- * @version 1.0 20-Dec-2018
+ * @version 1.1 11, June 2021
  * @author Ed Thomas
  */
 
