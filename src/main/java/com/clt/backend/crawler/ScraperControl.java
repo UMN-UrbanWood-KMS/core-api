@@ -30,6 +30,7 @@ public class ScraperControl {
     private boolean jsScraperError, chromeScraperError;
     private boolean chromeDownload, resourceFileDownloaded;
     private Path resourceFilePath;
+    private String pageTitle;
 
     ScraperControl(UW_Knowledgebase link, boolean chromeOnly, int threadID){
         boolean done;
@@ -90,9 +91,10 @@ public class ScraperControl {
                 chromeProcess = new chromeScraper(link, threadID);
 
                 if (!chromeProcess.isErrorCondition()) {
-                    if (chromeProcess.isContentLoaded())
+                    if (chromeProcess.isContentLoaded()) {
                         pdfdoc = chromeProcess.getPageContent();
-
+                        pageTitle = chromeProcess.getPageTitle();
+                    }
                     if (chromeProcess.isResourceFileDownloaded()) {
                         this.resourceFilePath = chromeProcess.getResourceFilePath();
                         this.resourceFileDownloaded = true;
@@ -143,6 +145,10 @@ public class ScraperControl {
 
     public String getpdfDoc() {
         return this.pdfdoc;
+    }
+
+    public String getPageTitle() {
+        return this.pageTitle;
     }
 
     /**

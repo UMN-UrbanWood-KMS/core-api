@@ -59,10 +59,12 @@ public class chromeScraper { // extends Thread{
     private String ErrorMessage;
     private UW_Knowledgebase link;
     private String pdfText;
+    private String pageTitle;
 
     chromeScraper(UW_Knowledgebase link, int threadID) {
         Integer sleepTime = 10 * 1000;  // 10 seconds
         resourceFileDownloaded = false;
+        this.pageTitle = "";
 
 		downloadFilepath = System.getProperty("user.dir") + "/download";
 	    switch(threadID) {
@@ -88,6 +90,8 @@ public class chromeScraper { // extends Thread{
             driver.navigate().to(url);
             Thread.sleep(4000); // 4 seconds
             String PGSource=driver.getPageSource();
+            this.pageTitle = driver.getTitle();
+
             if (PGSource.length() > 50) {
                 this.ResourceText = PGSource;
             } else {
@@ -204,6 +208,10 @@ public class chromeScraper { // extends Thread{
 
 	public String getPageContent(){
         return this.ResourceText;
+    }
+
+    public String getPageTitle() {
+	    return this.pageTitle;
     }
 
     public boolean isResourceFileDownloaded() {
