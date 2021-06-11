@@ -166,6 +166,7 @@ public class SynopsisExtraction {
 
     public String process(String text, int maxSummarySize)
     {
+    /*
         int i = 0;
         int wordCount = 0;
         int wordlength = 0;
@@ -216,6 +217,8 @@ public class SynopsisExtraction {
 		}
 
         text = paragraph.toString().trim();
+		*/
+        text = text.trim();
 
         // remove new lines (Windows and Unix)
         //text = text.replace("\r\n", " ").replace("\n", " ");
