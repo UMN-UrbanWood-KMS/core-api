@@ -1,10 +1,40 @@
 package com.clt.backend.crawler;
 //package umn.edu.urbandb.crawler;
 
-import java.io.IOException;
-import java.io.File;
-import java.util.Random;
+import org.openqa.selenium.By;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeDriverService;
+import org.openqa.selenium.chrome.ChromeOptions;
 
+import org.apache.http.HttpResponse;
+import org.apache.http.NameValuePair;
+import org.apache.http.client.HttpClient;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.entity.StringEntity;
+
+import org.apache.tika.exception.TikaException;
+import org.apache.tika.metadata.Metadata;
+import org.apache.tika.parser.ParseContext;
+import org.apache.tika.parser.html.HtmlParser;
+import org.apache.tika.sax.BodyContentHandler;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.xml.sax.SAXException;
+
+import java.io.IOException;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * modified: 20-Dec-2019
@@ -12,118 +42,180 @@ import java.util.Random;
  * this version now returns a string document containing the webpage text.  Where the
  * webpage was downloaded using headless chrome and saved as a pdf file.  the string
  * document generated here, encapsulates the links, which will be extracted when processed
- * by the the main CLT_Spider class.
+ * by the the main Spider class.
  */
 
-public class chromeScraper extends Thread{
+public class chromeScraper { // extends Thread{
+    private ChromeDriverService driverService;
+    private int threadID=0;
+    private String downloadFilepath;    // path to folder where resource files are stored
+    private Path resourceFilePath=null; // full path to downloaded web resource file
+    private boolean resourceURL=false;
+    private String ResourceText=null;
+    private boolean downloadFailure = false;
     private boolean contentLoaded;
     private boolean errorCondition;
+    private boolean resourceFileDownloaded;
     private String ErrorMessage;
     private UW_Knowledgebase link;
     private String pdfText;
-    private Process p = null;
 
-    chromeScraper(UW_Knowledgebase link) {
-        this.pdfText = null;
-        this.link = link;
-        this.contentLoaded = false;
-        this.errorCondition = false;
-    }
+    chromeScraper(UW_Knowledgebase link, int threadID) {
+        Integer sleepTime = 10 * 1000;  // 10 seconds
+        resourceFileDownloaded = false;
 
+		downloadFilepath = System.getProperty("user.dir") + "/download";
+	    switch(threadID) {
+			case 0:
+				downloadFilepath += "/thread-0";
+				break;
+			case 1:
+				downloadFilepath += "/thread-1";
+				break;
+			case 2:
+				downloadFilepath += "/thread-2";
+				break;
+			case 3:
+				downloadFilepath += "/thread-3";
+				break;
+		}
+		System.out.println("Download Path:"+ downloadFilepath);
 
-    @Override
-    public void run() {
-        boolean done;
-        int count;
+	    String url = link.getURL().getURL();
 
         try {
-            this.contentLoaded = false;
-            Random r = new Random();
-            int fileID = r.nextInt();
+            WebDriver driver = getChromeDriver();
+            driver.navigate().to(url);
+            Thread.sleep(4000); // 4 seconds
+            String PGSource=driver.getPageSource();
+            if (PGSource.length() > 50) {
+                this.ResourceText = PGSource;
+            } else {
+                /*
+                 * Working code to download a web resource file
+                 */
+                driver.get(url);
+                System.out.println("Downloading: "+driver.getCurrentUrl());
+                Thread.sleep(sleepTime);
 
-            //chromium-browser --headless --disable-gpu --print-to-pdf=temp-1.pdf https://archinect.com/news/article/150090451/proposed-21-story-timber-tower-in-milwaukee-would-be-western-hemisphere-s-tallest-wood-building
-
-            File chrome_output = new File("Download/temp"+fileID+".pdf");
-            String pdf_Option = "--print-to-pdf="+chrome_output.getPath();
-
-            System.out.println("Download Path: "+ chrome_output.getPath());
-
-            ProcessBuilder pb =
-                    new ProcessBuilder("chromium-browser",
-                            "--headless",
-                            "--disable-gpu",
-                            pdf_Option,
-                            link.getURL().getURL());
-
-            //System.out.println("CMD: <<<"+pb.command()+">>>");
-
-            //File log = new File(this.LinkID+".html");
-            //pb.redirectOutput(Redirect.appendTo(log));
-            p = pb.start();
-
-            System.out.println("Headless chrome started!");
-
-            count = 0;
-            done = false;
-            while (!done && p.isAlive()) {
-                System.out.println("Chrome wait: "+count+"...");
-                Thread.sleep(4000L);//4 second pause
-                count++;
-                if (count >= 15)
-                    done = true;
-            } // while
-
-            TikaParse tikaParser = new TikaParse();
-            this.pdfText = tikaParser.parseStream(chrome_output.getPath());
+                resourceFilePath = findRecentDownload();
+                if (resourceFilePath != null) {
+                    //System.out.println("Downloaded: " + resourceFilePath.toString());
+                    resourceFileDownloaded = true;
+                    //Files.deleteIfExists(targetFile);
+                }
+            }
             this.contentLoaded = true;
             this.errorCondition = false;
-            chrome_output.delete(); // cleanup the temporary file.
-            System.out.println("chrome completed successfully!");
-
-            p.destroyForcibly();
-        } catch (IOException E) {
-            if (p != null)
-                p.destroyForcibly();
-            System.out.println("ChromeScraper IOException!");
-            this.ErrorMessage =  "ChromeScraper(Warning) IOException encountered retrieving web document from "+
-                    link.getURL().getURL();
-            E.printStackTrace();
-            this.close();
-        } catch (Exception E) {
-            if (p != null)
-                p.destroyForcibly();
-            System.out.println("ChromeScraper General Exception!");
-            this.ErrorMessage =  "ChromeScraper(Warning) General Exception encountered retrieving web document from "+
-                    link.getURL().getURL();
-            E.printStackTrace();
-            this.close();
+            stopChromeProcess();
+        } catch (Exception e) {
+            this.ErrorMessage = e.getMessage() + e.getStackTrace();
+            downloadFailure = true;
         }
+
+        /*
+         * See if the download or access process crashed.  If it did crash, attempt to cleanup
+         * the running processes and set the state of the data accordingly.
+         */
+        if (downloadFailure) {
+            try {
+                Files.deleteIfExists(resourceFilePath);
+                this.ResourceText = null;
+                this.resourceFilePath = null;
+                this.errorCondition = true;
+                this.contentLoaded = false;
+            } catch (Exception e){
+                this.ErrorMessage = "Exception thrown while cleaning up failure during chromedriver download.";
+            }
+        } // downloadFailure
+    } // chromeScraper
+
+
+
+	/**
+	 *
+	 * @return WebDriver object for downloading resources or accessing the text at a URL.
+	 * @since 9-June-2021
+	 * @author Ed Thomas
+	 * @throws IOException
+	 */
+    public WebDriver getChromeDriver() throws IOException {
+	    ChromeOptions options = new ChromeOptions();
+	    Map<String, Object> prefs = new HashMap<>();
+
+	    prefs.put("safebrowsing.enabled", false);
+		prefs.put("download.default_directory", downloadFilepath);
+	    prefs.put("download.prompt_for_download", false);
+	    prefs.put("download.directory_upgrade", true);
+	    prefs.put("cmd", "Page.setDownloadBehavior");
+	    prefs.put("profile.default_content_settings.popups", 0);
+	    prefs.put("behavior", "allow");
+
+	    options.setExperimentalOption("prefs", prefs);
+	    options.addArguments("--disable-notifications");
+	    options.addArguments("--start-maximized");
+	    options.addArguments("disable-infobars");
+	    options.addArguments("--disable-gpu");
+	    options.addArguments("--headless");
+	    options.addArguments("window-size=1980,1080");
+	    options.addArguments("--allow-running-insecure-content");
+	    options.addArguments("--disable-extensions");
+	    options.addArguments("--no-sandbox");
+	    options.addArguments("--test-type");
+	    options.addArguments("--disable-web-security");
+
+        String chromedriverPath = "/swadm/urbanwoodkms/core-api/chromedriver";
+	    System.out.println(chromedriverPath);
+	    System.setProperty("webdriver.chrome.driver", chromedriverPath);
+
+	    this.driverService = ChromeDriverService.createDefaultService();
+	    ChromeDriver driver = new ChromeDriver(driverService, options);
+
+	    ObjectMapper objectMapper = new ObjectMapper();
+	    HttpClient httpClient = HttpClientBuilder.create().build();
+	    String command = null;
+	    try {
+		    command = objectMapper.writeValueAsString(prefs);
+	    } catch (Exception e) {
+		    e.printStackTrace();
+	    }
+
+	    String u = driverService.getUrl().toString() + "/session/" + driver.getSessionId() + "/chromium/send_command";
+	    HttpPost request = new HttpPost(u);
+	    request.addHeader("content-type", "application/json");
+	    request.setEntity(new StringEntity(command));
+	    httpClient.execute(request);
+
+	    System.out.println("WebDriver successfully created!");
+	    return driver;
     }
 
+    /**
+     * Stop the chromedriver thread running in background.
+     * @since 11, June 2021
+     */
+	public void stopChromeProcess() {
+    	this.driverService.stop();
+	}
 
-    public void close() {
-        this.pdfText = null;
-        this.contentLoaded = false;
-
-        if (p != null)
-            p.destroyForcibly();
+    public boolean isContentLoaded() {
+        return contentLoaded;
     }
 
-
-    public boolean chromeContentLoaded() {
-        return this.contentLoaded;
+	public String getPageContent(){
+        return this.ResourceText;
     }
 
-    public String getChromeDoc(){
-        return this.pdfText;
+    public boolean isResourceFileDownloaded() {
+	    return this.resourceFileDownloaded;
+    }
+
+    public Path getResourceFilePath() {
+	    return this.resourceFilePath;
     }
 
     public boolean isErrorCondition() {
         return this.errorCondition;
-    }
-
-    public boolean isContentLoaded() {
-        return contentLoaded;
     }
 
     public String getErrorMessage() {

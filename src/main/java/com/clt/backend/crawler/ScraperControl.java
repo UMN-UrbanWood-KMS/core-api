@@ -16,25 +16,31 @@ package com.clt.backend.crawler;
  */
 
 import org.jsoup.nodes.Document;
-
+import java.nio.file.Path;
 
 
 public class ScraperControl {
     Document doc;
     String pdfdoc;
     jsScraper jsScraperThread;
-    chromeScraper chromeScraperThread;
+    chromeScraper chromeProcess;
+    int threadID;
     String ErrorMessage = "ScraperControl: Unknown Error";
     private static int TimeOut = 60; // timeout in  2 second Intervals (60 seconds total)
-    boolean jsScraper_TO_Error = false, chromeScraper_TO_Error = false;
-    boolean chromeDownload;
+    private boolean jsScraperError, chromeScraperError;
+    private boolean chromeDownload, resourceFileDownloaded;
+    private Path resourceFilePath;
 
-    ScraperControl(UW_Knowledgebase link, boolean chromeOnly){
+    ScraperControl(UW_Knowledgebase link, boolean chromeOnly, int threadID){
         boolean done;
         chromeDownload = false;
+        resourceFileDownloaded = false;
         int count, jsoupBodyLength=0;
         this.doc=null;
+        this.threadID = threadID;
         this.ErrorMessage = null;
+        jsScraperError = false;
+        chromeScraperError = false;
 
         if (!link.getURL().isSSL() && !chromeOnly && !link.getURL().isPHP()) {
             try {
@@ -51,7 +57,7 @@ public class ScraperControl {
                         //System.out.println("jsScraper Tick: "+count);
                         if (count > TimeOut) {
                             jsScraperThread.stop();
-                            jsScraper_TO_Error = true;
+                            jsScraperError = true;
                             done = true;
                         } else {
                             TimeOut++;
@@ -60,113 +66,101 @@ public class ScraperControl {
                     }
                 } // done
 
-                if (!jsScraper_TO_Error) {
+                if (!jsScraperError) {
                     if (jsScraperThread.isContentLoaded() && !jsScraperThread.isErrorCondition()) {
                         doc = jsScraperThread.getSoupDoc();
                     } else {
-                        jsScraper_TO_Error = true;
-                        //jsScraperThread = null;
+                        jsScraperError = true;
                     }
                 }
                 jsoupBodyLength = doc.body().text().length();
 
             } catch (Exception e) {
-                jsScraper_TO_Error = true;
+                jsScraperError = true;
             }
         }
 
         System.out.println("jsoupBodyLength "+jsoupBodyLength);
 
-        if (jsoupBodyLength <1024) {
-            System.out.println("JSOUP returned document body less than 512 bytes. Retrying with Chrome.");
-        }
-
         /*
          * If document load via jsoup failed or uses https, then try to obtain the file using headless chrome.
          */
-        if (jsScraper_TO_Error || link.getURL().isSSL() || chromeOnly
-                || doc == null || jsoupBodyLength < 1024) {
+        if (jsScraperError || link.getURL().isSSL() || chromeOnly || doc == null || jsoupBodyLength < 1024) {
             try {
-                chromeScraperThread = new chromeScraper(link);
-                chromeScraperThread.run();
+                chromeProcess = new chromeScraper(link, threadID);
 
-                done = false;
-                count = 0;
-                while (!done) { // wait/monitor the jsoup scraper thread
-                    //System.out.println("ChromeScraper elapsed Time: " + count*2);
-                    if (!chromeScraperThread.isAlive()) {
-                        done = true;
-                        //System.out.println("chromeScraper thread finished");
-                    } else {
-                        if (count > TimeOut) {
-                            //System.out.println("ChromeScraper TimeOut!");
-                            chromeScraperThread.stop();
-                            chromeScraper_TO_Error = true;
-                            //System.out.println("ChromeScraper Stopped!");
-                            done = true;
-                        } else {
-                            count++;
-                            Thread.sleep(2000L);
-                        }
-                    }
-                } // done
+                if (!chromeProcess.isErrorCondition()) {
+                    if (chromeProcess.isContentLoaded())
+                        pdfdoc = chromeProcess.getPageContent();
 
-                if (!chromeScraper_TO_Error) {
-                    if (chromeScraperThread.isContentLoaded() && !chromeScraperThread.isErrorCondition()) {
-                        //System.out.println("Preparing to retrieve chromedoc! ...");
-                        pdfdoc = chromeScraperThread.getChromeDoc();
-                        chromeDownload = true;
-                        //System.out.println("Success! http doc retreived from chromium Scraper!");
-                    } else {
-                        chromeScraper_TO_Error = true;
-                        //System.out.println("ChromeScraper Error Set!!!!");
-                        //chromeScraperThread = null;
+                    if (chromeProcess.isResourceFileDownloaded()) {
+                        this.resourceFilePath = chromeProcess.getResourceFilePath();
+                        this.resourceFileDownloaded = true;
                     }
+                    chromeDownload = true;
+                } else { // Error Condition
+                    chromeDownload = false;
+                    chromeScraperError = true;
+                    this.ErrorMessage = chromeProcess.getErrorMessage();
                 }
 
             } catch (Exception E) {
-                //System.out.println("Unknown Exception thrown in chromeScraper control");
-                chromeScraper_TO_Error = true;
+                this.ErrorMessage = "Unknown Error related to scraper thread failure: URL caused multiple failures!";
+                chromeScraperError = true;
             }
-        } // jsScraper_TO_Error
+        }
 
-        try {
-            if (chromeScraper_TO_Error)
-                this.ErrorMessage = chromeScraperThread.getErrorMessage();
-            else if (jsScraper_TO_Error)
+        if (jsScraperError) {
+            if (this.ErrorMessage.length() > 1)
+                this.ErrorMessage += jsScraperThread.getErrorMessage();
+            else
                 this.ErrorMessage = jsScraperThread.getErrorMessage();
-        } catch (Exception E) {
-            this.ErrorMessage = "Unknown Error related to scraper thread failure: URL caused multiple failures!";
         }
     } // ScraperControl
 
 
-    /*
-     * modified: 27-November-2018
-     *     Note: A true error condition exists only when both the jsoup and the chrome scraper attempts
-     *           failed to accomplish the download.
+    /**
+     * A true error condition exists only when both the jsoup and the chrome scraper attempts
+     * failed to accomplish the download.
+     * @modified 11, June 2021
+     * @return boolean true if error condition, false if scrape was successful.
      */
-    boolean isErrorCondition() {
-        if (this.chromeScraper_TO_Error == true && this.jsScraper_TO_Error == true)
-            return true;
-        return false;
+    public boolean isErrorCondition() {
+        return (this.chromeScraperError && this.jsScraperError);
     }
-
 
     public String getErrorMessage() {
         return this.ErrorMessage;
     }
 
-
-    Document gethttpDoc() {
+    public Document gethttpDoc() {
         return this.doc;
     }
 
-    boolean isChromeDownload() {
+    public boolean isChromeDownload() {
         return chromeDownload;
     }
 
-    String getpdfDoc() {
+    public String getpdfDoc() {
         return this.pdfdoc;
+    }
+
+    /**
+     * Used to determine if the chromedriver downloaded a web resource file.
+     * @return boolean true if a web resource file was successfully downloaded and saved.
+     */
+    public boolean isResourceFileDownloaded() {
+        return this.resourceFileDownloaded;
+    }
+
+    /**
+     * When a web resource file downloaded, this method is used to obtain the download path to the stored
+     * file. Note, for some web links, the type of the content at the link is not known.  It is becomming
+     * more common to provide a url path with the end source being served not being disclosed.
+     * @since 11, June 2021
+     * @return Path to stored downloaded resource file.
+     */
+    public Path getResourceFilePath() {
+        return this.resourceFilePath;
     }
 }

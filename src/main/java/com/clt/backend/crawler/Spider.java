@@ -812,7 +812,7 @@ public class Spider extends Thread {
                     link.getURL().getURLStatusCode() == 301 ||
                     link.getURL().getURLStatusCode() == 303)
                 chromeOnly = true;
-            ScraperControl scraper = new ScraperControl(link, adminOveride);
+            ScraperControl scraper = new ScraperControl(link, adminOveride, this.threadID);
             if (scraper.isErrorCondition())
                 throw new URL_ProcessException("Scraper Control failed to connect and download link!");
 
