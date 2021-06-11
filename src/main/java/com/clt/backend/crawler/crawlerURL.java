@@ -38,9 +38,10 @@ public class crawlerURL {
     private static final int UNSET = -100;
     private static final String validResourceType[] = {".pdf", ".xls", ".doc", ".docx", ".rtf",
             ".csv", ".ppt", ".xml", ".pptx", ".xlsx", ".ps"};
-    private static final String invalidResourceType[] = {".avi", ".bat", ".bib", ".bix", ".bmp", ".cgi", ".dll",
+    private static final String invalidResourceType[] = {".avi", ".bat", ".bib",
+            ".bix", ".bmp", ".cgi", ".css", ".dll",
             ".dmg", ".dwg",  ".dxf", ".eps", ".exe",  ".gif", ".exe", ".gif",
-            ".gz",  ".iso",  ".jpg", ".jpeg", ".m4a", ".mov", ".mp4",
+            ".gz",  ".ico", ".iso",  ".jpg", ".jpeg", ".kss", ".m4a", ".mov", ".mp4",
             ".mp3", ".mpeg", ".mpg", ".png",  ".ogg", ".rdf", "_rdf",
             ".ris", ".rvt", ".tar",  ".tif", ".tgz",  ".tsv", ".txt",
             ".wmv", ".wav", ".zip"};
