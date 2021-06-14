@@ -1369,7 +1369,16 @@ public class Spider extends Thread {
             else
                 control.removeResourceFile(filePath);
         } catch (Exception e) {
-
+            String ErrorPath = "";
+            if (resourcePath != null)
+                ErrorPath = resourcePath.toString();
+            else
+                ErrorPath = filePath;
+            ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
+                        "ResourceInterceptor Error: Unable to remove downloaded file: ", filePath, true);
+            this.statusMonitor.appendToProcessLog("ResourceInterceptor Error: Unable to removed downloaded resource file "+ErrorPath+"\n");
+            this.statusMonitor.appendToProcessLog("   when processing URL: "+link.getURL().getURL()+"\n");
+            this.statusMonitor.appendToProcessLog(E.getMessage());
         }
 
         /*
