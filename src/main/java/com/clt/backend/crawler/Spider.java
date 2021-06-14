@@ -775,7 +775,7 @@ public class Spider extends Thread {
                 !(link.getURL().getURLStatusCode() == 301 ||
                         link.getURL().getURLStatusCode() == 303)) {
             this.statusMonitor.appendToProcessLog("Starting resource interceptor...\n");
-            if (!resourceInterceptor(link, excelData, adminOveride, 0)) {
+            if (!resourceInterceptor(link, excelData, adminOveride, null,0)) {
                 this.statusMonitor.appendToErrorLog("Error encountered in resourceInterceptor!\n");
                 this.statusMonitor.appendToErrorLog("Processing continuing...\n");
 
@@ -1031,7 +1031,7 @@ public class Spider extends Thread {
                         if (subLink.getURL().isResource()) {     // PDF or other information resource
                             this.statusMonitor.appendToProcessLog("Link is a resource file!");
                             control.CourtesyPause();
-                            if (!resourceInterceptor(subLink, excelData, adminOveride, 1)) {
+                            if (!resourceInterceptor(subLink, excelData, adminOveride, null, 1)) {
                                 //System.out.print("Error handling resource at: " + linkURL+"\r\n");
                                 this.statusMonitor.appendToProcessLog("Error handling resource at: " + subLink.getURL().getURL() + "\n");
                                 ErrorLog.WriteErrMsg(null, subLink.getURL().getURL(), subLink.getLinkID(),
