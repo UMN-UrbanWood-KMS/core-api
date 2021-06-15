@@ -638,7 +638,7 @@ public class Spider extends Thread {
         int matchKeywordCount=0, linkCount=0;
         Document doc;
         String pdfBody, linkTitle = "";
-        String category="undetermined", bodyText, synopsis="";
+        String category="undetermined", bodyText="", synopsis="";
         Elements doclinks = null;
         List<String> pdfLinks = null;
         FindKeywords finder;
@@ -1289,7 +1289,7 @@ public class Spider extends Thread {
         String resourceText = "";
         Keywords keywords = link.getKeywords();
         Map<String, String> infoMap = new HashMap<String, String>();
-        String fileTitle, filePath;
+        String fileTitle, filePath="";
 
         /*
          * Some PDFs contain links to other PDFS, which then back to the first pdf. This pdf link chain
