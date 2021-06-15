@@ -27,6 +27,7 @@ import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.sax.BodyContentHandler;
+import org.apache.tika.parser.html.HtmlParser;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -1378,7 +1379,7 @@ public class Spider extends Thread {
                         "ResourceInterceptor Error: Unable to remove downloaded file: ", filePath, true);
             this.statusMonitor.appendToProcessLog("ResourceInterceptor Error: Unable to removed downloaded resource file "+ErrorPath+"\n");
             this.statusMonitor.appendToProcessLog("   when processing URL: "+link.getURL().getURL()+"\n");
-            this.statusMonitor.appendToProcessLog(E.getMessage());
+            this.statusMonitor.appendToProcessLog(e.getMessage());
         }
 
         /*
@@ -1552,7 +1553,7 @@ public class Spider extends Thread {
 
                         if (linkURL.isResource()) {     // PDF or other information resource
                             control.CourtesyPause();
-                            resourceInterceptor(subLink, null, false, level+1);
+                            resourceInterceptor(subLink, null, false, null,level+1);
                         } else {                       // Standard web page link
                             subLink.setStatus(control.STATUS_UNEXPLORED);
                             subLink.save();
