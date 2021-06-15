@@ -195,6 +195,30 @@ public class chromeScraper { // extends Thread{
     }
 
     /**
+     * findRecentDownload returns a {PATH} to the most recently downloaded file for the current thread. Downloaded
+     * files are stored in the downloads/thread-[id] directory in the crawler project directory.
+     * @modified 9-June-2021
+     * @return PATH to most recently downloaded file for the current thread, or null if no file found.
+     * @throws IOException
+     */
+    public Path findRecentDownload() throws IOException {
+        Path dir = Paths.get(this.downloadFilepath);
+        if (Files.isDirectory(dir)) {
+            Optional<Path> opPath = Files.list(dir)
+                    .filter(p -> !Files.isDirectory(p))
+                    .sorted((p1, p2)-> Long.valueOf(p2.toFile().lastModified())
+                            .compareTo(p1.toFile().lastModified()))
+                    .findFirst();
+
+            if (opPath.isPresent()){
+                return opPath.get();
+            }
+        } // findRecentDownload
+
+        return null;
+    }
+
+    /**
      * Stop the chromedriver thread running in background.
      * @since 11, June 2021
      */
