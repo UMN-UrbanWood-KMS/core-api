@@ -59,7 +59,7 @@ public class CrawlerThreadManager {
 
          /*
           * Test to see if chromium is installed and operating by doing a test connect to google.
-          */
+
          try {
              ProcessBuilder pb =
                     new ProcessBuilder("chromium-browser", "-headless", "-dump-dom", "localhost");
@@ -68,7 +68,7 @@ public class CrawlerThreadManager {
              return("Unable to start new Crawler! Unable to verify presence of Chromium browser on system!");
          }
          System.out.println("Connection test to chromium: OK");
-
+          */
 
          if (crawlerCount < MAX_CRAWLER_THREADS) {
             for (i=0; i<MAX_CRAWLER_THREADS; i++) {

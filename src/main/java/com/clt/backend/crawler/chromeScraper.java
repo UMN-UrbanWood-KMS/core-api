@@ -170,6 +170,7 @@ public class chromeScraper { // extends Thread{
 	    options.addArguments("--disable-web-security");
 
         String chromedriverPath = "/swadm/urbanwoodkms/core-api/chromedriver";
+        //                        "/swadm/urbanwoodkms/core-api/chromedriver";
 	    System.out.println(chromedriverPath);
 	    System.setProperty("webdriver.chrome.driver", chromedriverPath);
 
