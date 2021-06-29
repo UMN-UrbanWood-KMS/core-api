@@ -15,8 +15,6 @@
 
 
     <dependencies>
-
-
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
@@ -31,8 +29,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-
-        <!-- JPA Data (We are going to use Repositories, Entities, Hibernate, etc...) -->
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -146,6 +142,7 @@
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
             <version>3.141.59</version>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-chrome-driver -->
@@ -153,6 +150,7 @@
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-chrome-driver</artifactId>
             <version>3.141.59</version>
+            <scope>runtime</scope>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-api -->
@@ -160,28 +158,15 @@
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-api</artifactId>
             <version>3.141.59</version>
+            <scope>runtime</scope>
         </dependency>
 
-       <!-- We no longer run the weka-based classifier so this is no longer used
-                    <dependency>
-                        <groupId>nz.ac.waikato.cms.weka</groupId>
-                        <artifactId>weka-stable</artifactId>
-                        <version>3.8.0</version>
-                    </dependency>
-
-                    <dependency>
-                        <groupId>com.aylien.textapi</groupId>
-                        <artifactId>client</artifactId>
-                        <version>0.6.0</version>
-                    </dependency>
-        -->
-
-            <!-- https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml -->
-            <dependency>
-                <groupId>org.apache.poi</groupId>
-                <artifactId>poi-ooxml</artifactId>
-                <version>3.17</version>
-            </dependency>
+        <!-- https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>3.17</version>
+        </dependency>
 
             <!-- https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml-schemas -->
             <dependency>
