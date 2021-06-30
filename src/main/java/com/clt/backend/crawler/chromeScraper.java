@@ -92,7 +92,7 @@ public class chromeScraper { // extends Thread{
 
             driver.navigate().to(url);
             System.out.println("Navigated to url <<<"+url+">>>");
-            System.out.println("sleeping for 4 seconds ....")
+            System.out.println("sleeping for 4 seconds ....");
             Thread.sleep(4000); // 4 seconds
 
             String PGSource=driver.getPageSource();
