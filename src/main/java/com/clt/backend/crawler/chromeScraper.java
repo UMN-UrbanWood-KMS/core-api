@@ -88,24 +88,33 @@ public class chromeScraper { // extends Thread{
 
         try {
             WebDriver driver = getChromeDriver();
+            System.out.println("Webdriver initialized");
+
             driver.navigate().to(url);
+            System.out.println("Navigated to url <<<"+url+">>>");
+            System.out.println("sleeping for 4 seconds ....")
             Thread.sleep(4000); // 4 seconds
+
             String PGSource=driver.getPageSource();
+            System.out.println("Raw Content Received: <<<"+PGSource+">>>");
             this.pageTitle = driver.getTitle();
+            System.out.println("Page Title: <<<"+pageTitle+">>>");
 
             if (PGSource.length() > 50) {
+                System.out.println("NOT a resource file!!!");
                 this.ResourceText = PGSource;
             } else {
                 /*
                  * Working code to download a web resource file
                  */
+                System.out.println("Attempting download of resource file");
                 driver.get(url);
                 System.out.println("Downloading: "+driver.getCurrentUrl());
                 Thread.sleep(sleepTime);
 
                 resourceFilePath = findRecentDownload();
                 if (resourceFilePath != null) {
-                    //System.out.println("Downloaded: " + resourceFilePath.toString());
+                    System.out.println("Downloaded: " + resourceFilePath.toString());
                     resourceFileDownloaded = true;
                     //Files.deleteIfExists(targetFile);
                 }
