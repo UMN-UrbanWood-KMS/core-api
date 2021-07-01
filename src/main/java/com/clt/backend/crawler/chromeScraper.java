@@ -87,6 +87,7 @@ public class chromeScraper { // extends Thread{
 	    String url = link.getURL().getURL();
 
         try {
+            System.out.println("Attempting to initialize WebDriver.....");
             WebDriver driver = getChromeDriver();
             System.out.println("Webdriver initialized");
 
@@ -155,7 +156,9 @@ public class chromeScraper { // extends Thread{
 	 */
     public WebDriver getChromeDriver() throws IOException {
 	    ChromeOptions options = new ChromeOptions();
+	    System.out.println("WebDriver: created ChromeOptions");
 	    Map<String, Object> prefs = new HashMap<>();
+        System.out.println("WebDriver: created hashmap");
 
 	    prefs.put("safebrowsing.enabled", false);
 		prefs.put("download.default_directory", downloadFilepath);
@@ -164,6 +167,8 @@ public class chromeScraper { // extends Thread{
 	    prefs.put("cmd", "Page.setDownloadBehavior");
 	    prefs.put("profile.default_content_settings.popups", 0);
 	    prefs.put("behavior", "allow");
+
+	    System.out.println("WebDriver: prefs set");
 
 	    options.setExperimentalOption("prefs", prefs);
 	    options.addArguments("--disable-notifications");
@@ -178,16 +183,24 @@ public class chromeScraper { // extends Thread{
 	    options.addArguments("--test-type");
 	    options.addArguments("--disable-web-security");
 
+	    System.out.println("WebDriver: arguments set");
+
         String chromedriverPath = "/swadm/urbanwoodkms/core-api/chromedriver";
-        //                        "/swadm/urbanwoodkms/core-api/chromedriver";
 	    System.out.println(chromedriverPath);
 	    System.setProperty("webdriver.chrome.driver", chromedriverPath);
+        System.out.println("WebDriver: chromedriver path system property set.");
 
 	    this.driverService = ChromeDriverService.createDefaultService();
+	    System.out.println("WebDriver: defaultService created");
+
 	    ChromeDriver driver = new ChromeDriver(driverService, options);
+        System.out.println("WebDriver: ChromeDriver created");
 
 	    ObjectMapper objectMapper = new ObjectMapper();
 	    HttpClient httpClient = HttpClientBuilder.create().build();
+
+	    System.out.println("WebDriver: httpCliemt created");
+
 	    String command = null;
 	    try {
 		    command = objectMapper.writeValueAsString(prefs);
