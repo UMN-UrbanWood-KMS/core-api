@@ -5,19 +5,26 @@ package com.clt.backend.crawler;
  * Controller class for Integrating URL Scraper methods
  * <p>
  * ScraperControl employs two different methods of downloading the web page from
- * a URL. JSoup returns a Document containing the webpage in html format.  Chrome
- * returns a text conversion of a pdf rendering of the webpage.  Both formats
- * contain links.  The Document is parseable via JSoup to recover the links. The
- * chrome text document is not searchable via JSoup for links, and must be
- * processed differently within the CLT_Spider main class.
+ * a URL. JSoup returns a Document containing the webpage in html format.  The second
+ * method uses the selenium/chrome crawler. The selenium methods are housed in a server
+ * app on the local host that listens on port 4000. The selenium method returns a text
+ * blob of the content and a List object containing any links on the page. Alternatively,
+ * the selenium method will return a path to a downloaded resource file.
+ *
+ * The source code for the crawler/server project that houses the selenium crawler methods
+ * can be found at: https://github.umn.edu/thom6435/crawler-server
  * </p>
- * @version 1.1 11, June 2021
+ * @version 1.2 3-August-2021
  * @author Ed Thomas
  */
 
 import org.jsoup.nodes.Document;
 import java.nio.file.Path;
-
+import java.io.*;
+import java.net.*;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ScraperControl {
     Document doc;
@@ -29,8 +36,20 @@ public class ScraperControl {
     private static int TimeOut = 60; // timeout in  2 second Intervals (60 seconds total)
     private boolean jsScraperError, chromeScraperError;
     private boolean chromeDownload, resourceFileDownloaded;
-    private Path resourceFilePath;
+    private Path ResourceFilePath;
     private String pageTitle;
+    private Boolean isWebPage=false;
+    private String rawStrlinks;
+    private String content;
+
+    private static int SETUP            = 0;
+    private static int FILE_MODE        = 1;
+    private static int WEB_MODE_LINKS   = 2;
+    private static int WEB_MODE_CONTENT = 3;
+    private static int PAGE_TITLE       = 4;
+    private static int DONE             = 5;
+    private static int port = 4000;
+    private static String host ="localhost";
 
     ScraperControl(UW_Knowledgebase link, boolean chromeOnly, int threadID){
         boolean done;
@@ -87,27 +106,89 @@ public class ScraperControl {
          * If document load via jsoup failed or uses https, then try to obtain the file using headless chrome.
          */
         if (jsScraperError || link.getURL().isSSL() || chromeOnly || doc == null || jsoupBodyLength < 1024) {
-            try {
-                chromeProcess = new chromeScraper(link, threadID);
+            String fromServer;
+            try (
+                Socket crawlerSocket = new Socket(host, port);
+                    PrintWriter out = new PrintWriter(crawlerSocket.getOutputStream(), true);
+                    BufferedReader in = new BufferedReader(
+                        new InputStreamReader(crawlerSocket.getInputStream()));
+                )
+            {
+                BufferedReader stdIn =
+                new BufferedReader(new InputStreamReader(System.in));
 
-                if (!chromeProcess.isErrorCondition()) {
-                    if (chromeProcess.isContentLoaded()) {
-                        pdfdoc = chromeProcess.getPageContent();
-                        pageTitle = chromeProcess.getPageTitle();
-                    }
-                    if (chromeProcess.isResourceFileDownloaded()) {
-                        this.resourceFilePath = chromeProcess.getResourceFilePath();
-                        this.resourceFileDownloaded = true;
-                    }
-                    chromeDownload = true;
-                } else { // Error Condition
-                    chromeDownload = false;
-                    chromeScraperError = true;
-                    this.ErrorMessage = chromeProcess.getErrorMessage();
-                }
 
-            } catch (Exception E) {
-                this.ErrorMessage = "Unknown Error related to scraper thread failure: URL caused multiple failures!";
+	            boolean ResultWaitState = false;
+	            int processState = SETUP;
+
+                while ((fromServer = in.readLine()) != null) {
+                    System.out.println("Server: " + fromServer);
+		            if (processState == SETUP) {
+		                if (!ResultWaitState) {
+			                if (fromServer.equals("Ready. Thread?"))
+			                out.println(threadID);
+
+			                if (fromServer.equals("URL?"))
+			                    out.println(link.getURL());
+
+			                if (fromServer.equals("URL ACCEPTED: Processing!"))
+			                    ResultWaitState = true;
+		                } else { // URL and threadID have been submitted and the server has sent an
+			                // ACK message back.  Just need to wait on the results
+			                if (fromServer.equals("RESOURCE FILE")) {
+			                    isWebPage = false;
+			                    processState = FILE_MODE;
+			                    out.println("ACK");
+			                }
+			                if (fromServer.equals("WEBPAGE")) {
+			                    isWebPage = true;
+			                    processState = WEB_MODE_LINKS;
+			                    out.println("ACK");
+			                }
+		                }
+		            }
+		            else if (processState == FILE_MODE) {
+		                ResourceFilePath = Paths.get(fromServer);
+		                processState = PAGE_TITLE;
+		                out.println("ACK");
+		            }
+		            else if (processState == WEB_MODE_LINKS) {
+		                this.rawStrlinks = fromServer;
+		                processState = WEB_MODE_CONTENT;
+		                out.println("ACK");
+		            }
+		            else if (processState == WEB_MODE_CONTENT) {
+		                content = fromServer;
+		                processState = PAGE_TITLE;
+		                out.println("ACK");
+		            }
+		            else if (processState == PAGE_TITLE) {
+		                pageTitle = fromServer;
+		                processState = DONE;
+		                out.println("ACK");
+		            }
+
+                    if (fromServer.equals("Bye.") || processState == DONE)
+                        break;
+                } // while
+
+                if (isWebPage) {
+		            System.out.println("WEB PAGE");
+		            System.out.println("LINKS===========================================");
+		            System.out.println(links);
+		            System.out.println("CONTENT=========================================");
+		            System.out.println(content);
+	            } else {
+		            System.out.println("RESOURCE FILE");
+	                System.out.println("PATH: "+ResourceFilePath);
+	            }
+            } catch (UnknownHostException e) {
+                this.ErrorMessage = "Unknown host: " + host;
+                this.ErrorMessage += e.getMessage();
+                chromeScraperError = true;
+            } catch (IOException e) {
+                this.ErrorMessage = "Couldn't get I/O for the connection to " + host;
+                this.ErrorMessage += e.getMessage();
                 chromeScraperError = true;
             }
         }
@@ -151,6 +232,30 @@ public class ScraperControl {
         return this.pageTitle;
     }
 
+
+    /**
+     * Parses the unformatted text blob of links, separating the links and storing them into an
+     * arraylist where they can easily be traversed and processed by the crawler program.
+     * @since 3-August-2021
+     */
+    public List<String> getLinks() {
+        List<String> links = new ArrayList<String>();
+
+        int startpos = 0;
+        int endpos =  this.rawStrlinks.indexOf(" | ", startpos);
+        while(endpos > 0) {
+            links.add(this.rawStrlinks.substring(startpos, endpos));
+            startpos = endpos + 3;
+            endpos =  this.rawStrlinks.indexOf(" | ", startpos);
+        }
+
+        for(int i = 0; i < links.size(); i++)
+          System.out.println(links.get(i));
+
+        return links;
+    }  // getLinks
+
+
     /**
      * Used to determine if the chromedriver downloaded a web resource file.
      * @return boolean true if a web resource file was successfully downloaded and saved.
@@ -167,6 +272,6 @@ public class ScraperControl {
      * @return Path to stored downloaded resource file.
      */
     public Path getResourceFilePath() {
-        return this.resourceFilePath;
+        return this.ResourceFilePath;
     }
 }
