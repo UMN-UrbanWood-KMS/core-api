@@ -833,9 +833,8 @@ public class Spider extends Thread {
             }
 
             if (scraper.isChromeDownload()) {
-                pdfBody = scraper.getpdfDoc();
-                pdfLinks = extractLinks(pdfBody);
-                bodyText = extractBody(pdfBody);
+                bodyText = scraper.getBodyText();
+                pdfLinks = scraper.getLinks();
                 linkTitle = scraper.getPageTitle();
             } else {
                 doc = scraper.gethttpDoc();

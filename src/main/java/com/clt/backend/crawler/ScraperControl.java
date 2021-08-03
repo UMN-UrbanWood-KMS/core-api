@@ -135,11 +135,13 @@ public class ScraperControl {
 		                } else { // URL and threadID have been submitted and the server has sent an
 			                // ACK message back.  Just need to wait on the results
 			                if (fromServer.equals("RESOURCE FILE")) {
+			                    resourceFileDownloaded = true;
 			                    isWebPage = false;
 			                    processState = FILE_MODE;
 			                    out.println("ACK");
 			                }
 			                if (fromServer.equals("WEBPAGE")) {
+                                resourceFileDownloaded = false;
 			                    isWebPage = true;
 			                    processState = WEB_MODE_LINKS;
 			                    out.println("ACK");
@@ -174,7 +176,7 @@ public class ScraperControl {
                 if (isWebPage) {
 		            System.out.println("WEB PAGE");
 		            System.out.println("LINKS===========================================");
-		            System.out.println(links);
+		            System.out.println(rawStrlinks);
 		            System.out.println("CONTENT=========================================");
 		            System.out.println(content);
 	            } else {
@@ -223,8 +225,8 @@ public class ScraperControl {
         return chromeDownload;
     }
 
-    public String getpdfDoc() {
-        return this.pdfdoc;
+    public String getBodyText() {
+        return this.content;
     }
 
     public String getPageTitle() {
