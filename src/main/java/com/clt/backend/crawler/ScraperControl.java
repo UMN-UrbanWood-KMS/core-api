@@ -30,7 +30,6 @@ public class ScraperControl {
     Document doc;
     String pdfdoc;
     jsScraper jsScraperThread;
-    chromeScraper chromeProcess;
     int threadID;
     String ErrorMessage = "ScraperControl: Unknown Error";
     private static int TimeOut = 60; // timeout in  2 second Intervals (60 seconds total)
