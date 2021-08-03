@@ -248,8 +248,8 @@ public class ScraperControl {
             endpos =  this.rawStrlinks.indexOf(" | ", startpos);
         }
 
-        for(int i = 0; i < links.size(); i++)
-          System.out.println(links.get(i));
+        //for(int i = 0; i < links.size(); i++)
+        //  System.out.println(links.get(i));
 
         return links;
     }  // getLinks
