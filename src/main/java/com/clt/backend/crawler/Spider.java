@@ -36,7 +36,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import org.xml.sax.SAXException;
+//import org.xml.sax.SAXException;
 import com.clt.backend.ClassifyService.ClassifyService;
 import com.clt.backend.ClassifyService.Predict.Prediction;
 import com.clt.backend.ClassifyService.Predict.Response;
@@ -55,7 +55,6 @@ import java.net.HttpURLConnection;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -63,7 +62,7 @@ import java.util.regex.Pattern;
 
 import com.clt.restlayer.dao.KnowledgeBase_Repository;
 import com.clt.restlayer.model.KnowledgeBase;
-import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.beans.factory.annotation.Autowired;
 
 //import javax.swing.text.Document;
 
@@ -1111,7 +1110,7 @@ public class Spider extends Thread {
      * cause false positives and mis categorization of the web page.
      * @since 11, June 2021
      * @return String contents of website
-     */
+
     public String extractBody(String resourceText) {
         String htmlBody =null;
 
@@ -1130,9 +1129,7 @@ public class Spider extends Thread {
             System.out.println("extraction of html body failed!");
         }
 
-        /*
-         * remove incomplete sentences
-         */
+        //remove incomplete sentences
         int i = 0;
         int wordCount = 0;
         int wordlength = 0;
@@ -1181,17 +1178,17 @@ public class Spider extends Thread {
             paragraph.append(" ");
             paragraph.append(sentence);
         }
-/*
+
 		System.out.println("========================================================================================");
 		System.out.println("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ");
 		System.out.println(paragraph.toString().trim());
 		System.out.println("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ");
 		System.out.println("========================================================================================");
-*/
+
         return paragraph.toString().trim();
     } // extractBody
 
-
+ */
 
 
     /**
