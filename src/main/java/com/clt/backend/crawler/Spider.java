@@ -636,7 +636,7 @@ public class Spider extends Thread {
     {
         int matchKeywordCount=0, linkCount=0;
         Document doc;
-        String pdfBody, linkTitle = "";
+        String linkTitle = "";
         String category="undetermined", bodyText="", synopsis="";
         Elements doclinks = null;
         List<String> pdfLinks = null;
@@ -808,7 +808,7 @@ public class Spider extends Thread {
 
         try {
             doc = null;
-            pdfBody = null;
+            bodyText = null;
             /*
             boolean chromeOnly = false;
             if (adminOveride ||
@@ -840,11 +840,11 @@ public class Spider extends Thread {
                 if (doc != null) {
                    doclinks = doc.select("a[href]");
                    linkTitle = doc.title();
-                   bodyText =  doc.body().text();
+                   bodyText = doc.body().text();
                 }
             }
 
-            if (doc == null && pdfBody == null)
+            if (bodyText == null)
                 throw new URL_ProcessException("Scraper Control returned null documents, download failure!");
 
             excluder = new FindExclusionKeywords(bodyText, spiderLib);
