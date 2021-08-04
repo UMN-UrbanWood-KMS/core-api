@@ -128,7 +128,7 @@ public class ScraperControl {
 			                out.println(threadID);
 
 			                if (fromServer.equals("URL?"))
-			                    out.println(link.getURL());
+			                    out.println(link.getURL().getURL());
 
 			                if (fromServer.equals("URL ACCEPTED: Processing!"))
 			                    ResultWaitState = true;
