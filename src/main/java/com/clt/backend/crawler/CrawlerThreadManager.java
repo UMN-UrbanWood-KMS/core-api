@@ -9,7 +9,7 @@ public class CrawlerThreadManager {
 
     private static CrawlerThreadManager obj;
 
-    private static int MAX_CRAWLER_THREADS = 4;
+    private static int MAX_CRAWLER_THREADS = 8;
 
     StatusMonitor[] crawlerStatus;
     Spider[]  crawlerThread;
