@@ -61,7 +61,7 @@ public class ScraperControl {
         jsScraperError = false;
         chromeScraperError = false;
 
-        if (!link.getURL().isSSL() && !chromeOnly && !link.getURL().isPHP()) {
+        if (/*!link.getURL().isSSL() && */ !chromeOnly && !link.getURL().isPHP()) {
             try {
                 jsScraperThread = new jsScraper(link);
                 jsScraperThread.run();
