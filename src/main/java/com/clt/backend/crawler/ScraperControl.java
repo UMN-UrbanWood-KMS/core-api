@@ -102,10 +102,14 @@ public class ScraperControl {
         System.out.println("jsoupBodyLength "+jsoupBodyLength);
 
         /*
-         * If document load via jsoup failed or uses https, then try to obtain the file using headless chrome.
+         * If document load via jsoup failed or uses https, then try to obtain the file using the
+         * Selenium ChromeDriver.
          */
         if (jsScraperError || link.getURL().isSSL() || chromeOnly || doc == null || jsoupBodyLength < 1024) {
             String fromServer;
+
+            chromeDownload = true;
+
             try (
                 Socket crawlerSocket = new Socket(host, port);
                     PrintWriter out = new PrintWriter(crawlerSocket.getOutputStream(), true);
