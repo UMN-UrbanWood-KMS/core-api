@@ -1010,6 +1010,11 @@ public class Spider extends Thread {
             this.statusMonitor.appendToProcessLog("Processing pdfLinks...");
             this.statusMonitor.appendToProcessLog(pdfLinks.size() + " links to process");
 
+            /*
+             * After the main link has been explored. AdminOveride is no longer in effect.
+             */
+            adminOveride = false;
+
             for (String dlink : pdfLinks) {
                 crawlerURL subLinkURL = new crawlerURL(dlink, spiderLib, control);
                 UW_Knowledgebase subLink = new UW_Knowledgebase(subLinkURL, control, spiderLib);
