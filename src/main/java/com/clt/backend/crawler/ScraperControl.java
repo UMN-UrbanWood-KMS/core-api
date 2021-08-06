@@ -271,7 +271,7 @@ public class ScraperControl {
 
     /**
      * When a web resource file downloaded, this method is used to obtain the download path to the stored
-     * file. Note, for some web links, the type of the content at the link is not known.  It is becomming
+     * file. Note, for some web links, the type of the content at the link is not known.  It is becoming
      * more common to provide a url path with the end source being served not being disclosed.
      * @since 11, June 2021
      * @return Path to stored downloaded resource file.
