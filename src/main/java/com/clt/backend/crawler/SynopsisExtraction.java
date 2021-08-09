@@ -166,7 +166,6 @@ public class SynopsisExtraction {
 
     public String process(String text, int maxSummarySize)
     {
-    /*
         int i = 0;
         int wordCount = 0;
         int wordlength = 0;
@@ -198,10 +197,14 @@ public class SynopsisExtraction {
 					// > 1 consecutive whitespace
 					if (wordCount > 5) {  // min of 4 words needed to make a sentence
 						String tempSentence = sentence.toString();
-						if (!(tempSentence.equalsIgnoreCase(" Caring for the land and serving people"))) { // filter out the FS slogan
+						if (!(tempSentence.trim().equalsIgnoreCase("Caring for the land and serving people")) &&
+                                !(tempSentence.trim().equalsIgnoreCase("National Genomics Center for Wildlife and Fish")) &&
+                                !(tempSentence.trim().equalsIgnoreCase("Wildlife and Terrestrial Ecosystems Research Centers and Groups")) &&
+                                !(tempSentence.trim().equalsIgnoreCase("Rocky Mountain Research Station ")) &&
+                                !(tempSentence.trim().equalsIgnoreCase("United States Department of Agriculture Search"))) {
 							paragraph.append(" ");
 							paragraph.append(sentence);
-						} // Not the FS slogan.  Will other common slogans be added.
+						}
 					}
 					sentence.delete(0, sentence.length());
 					wordCount = 0;
@@ -217,7 +220,7 @@ public class SynopsisExtraction {
 		}
 
         text = paragraph.toString().trim();
-		*/
+
         text = text.trim();
 
         // remove new lines (Windows and Unix)

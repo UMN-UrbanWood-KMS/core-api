@@ -28,7 +28,7 @@ import java.util.List;
 
 public class ScraperControl {
     Document doc;
-    String pdfdoc;
+    //String pdfdoc;
     jsScraper jsScraperThread;
     int threadID;
     String ErrorMessage = "ScraperControl: Unknown Error";
@@ -88,11 +88,13 @@ public class ScraperControl {
                 if (!jsScraperError) {
                     if (jsScraperThread.isContentLoaded() && !jsScraperThread.isErrorCondition()) {
                         doc = jsScraperThread.getSoupDoc();
+                        //this.content = doc.body().text();
                     } else {
                         jsScraperError = true;
                     }
                 }
-                jsoupBodyLength = doc.body().text().length();
+
+                jsoupBodyLength = this.content.length();
 
             } catch (Exception e) {
                 jsScraperError = true;

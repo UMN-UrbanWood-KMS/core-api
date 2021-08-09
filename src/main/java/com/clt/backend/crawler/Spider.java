@@ -841,6 +841,9 @@ public class Spider extends Thread {
                    doclinks = doc.select("a[href]");
                    linkTitle = doc.title();
                    bodyText = doc.body().text();
+
+                   if (bodyText.contains("Abstract"))
+                       bodyText= bodyText.substring(bodyText.indexOf("Abstract", bodyText.length()));
                 }
             }
 
