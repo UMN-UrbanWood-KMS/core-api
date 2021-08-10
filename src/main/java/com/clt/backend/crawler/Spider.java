@@ -697,7 +697,7 @@ public class Spider extends Thread {
                 link.save(true);
                 return 0;
             } else {
-                this.statusMonitor.appendToProcessLog("Error encountered when accessing URL!");
+                this.statusMonitor.appendToProcessLog("Error encountered when accessing URL!\r\n");
                 link.setStatus(STATUS_WEB_ERROR);
                 link.setDiscovered();
                 link.updateLastExplored();

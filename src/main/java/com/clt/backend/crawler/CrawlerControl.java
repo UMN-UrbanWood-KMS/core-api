@@ -180,7 +180,7 @@ public class CrawlerControl {
      */
     void CourtesyPause() {
         try {
-            Thread.sleep(2000L);// courtesy pause before attempting download
+            Thread.sleep(4000L);// courtesy pause before attempting download
         } catch(Exception e) {
             System.out.print("courtesy thread sleep exception thrown.\r\n");
         }

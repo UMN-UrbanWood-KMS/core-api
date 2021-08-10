@@ -298,6 +298,8 @@ public class crawlerURL {
             System.out.println(S.getMessage());
         }
 
+        System.out.println("isRedirected:: URL status Code: "+ URL_StatusCode);
+
         return redirected;
     } // isRedirected
 
