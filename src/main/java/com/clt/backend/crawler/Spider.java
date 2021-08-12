@@ -429,7 +429,8 @@ public class Spider extends Thread {
         crawlerURL url;
 
         String UnexploredQuery = "select linkID, linkURL, level from KnowledgeBase " +
-                "where status = 30 ORDER BY RAND() LIMIT ?";
+                "where status = 30 and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" +// added gov site exclusion
+                " ORDER BY RAND() LIMIT ?";
 
         String ExpiredQuery = "select linkID, linkURL, level from KnowledgeBase " +
                 "where to_days(now())- to_days(discovered) > 30 ORDER BY RAND() LIMIT ?";
@@ -437,7 +438,11 @@ public class Spider extends Thread {
         String HighYieldQuery = "select linkID, linkURL, level from KnowledgeBase "+
                 "where status = 30 and mainURL in "+
                 "(select mainURL from KnowledgeBase where goLive is true) "+
+                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" + // added gov site exclusion
                 "ORDER BY RAND() LIMIT ?";
+
+        String GovSiteQuery = "select linkID, linkURL, level from KnowledgeBase "+
+                "where status = 30 and (mainurl like \"%.us\" or mainurl like \"%.gov\")";
 
         String UpdateQuery = "select linkID, linkURL, level from KnowledgeBase " +
                 "where to_days(now())- to_days(discovered) > 30  and " +
@@ -449,14 +454,19 @@ public class Spider extends Thread {
         String ErrorCorrectCountQuery = "select count(*) from KnowledgeBase " +
                 "where status = 50";
 
-        String UnexploredCountQuery = "select count(*) from KnowledgeBase where status = 30";
+        String UnexploredCountQuery = "select count(*) from KnowledgeBase where status = 30"+
+                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\""; // added gov site exclusion
 
         String ExpiredCountQuery = "select count(*) from KnowledgeBase " +
                 "where to_days(now()) - to_days(discovered) > 30";
 
         String HighYieldCountQuery = "select count(linkID) from KnowledgeBase "+
                 "where status = 30 and mainURL in "+
-                "(select mainURL from KnowledgeBase where golive is true)"; // was 25
+                "(select mainURL from KnowledgeBase where golive is true)" +
+                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\""; // added gov site exclusion
+
+        String GovSiteCountQuery = "Select count(linkID) from KnowledgeBase "+
+                "where status = 30 and (mainurl like \"%.us\" or mainurl like \"%.gov\")";
 
         String UpdateQueryCount = "select count(linkID) from KnowledgeBase " +
                 "where to_days(now())- to_days(discovered) > 30  and " +
@@ -520,6 +530,19 @@ public class Spider extends Thread {
 
                     if (queryCount > 0) {
                         pt = connection.prepareStatement(HighYieldQuery);
+                        pt.setInt (1, control.getLINK_LIMIT());
+                        rs = pt.executeQuery();
+                    } // queryCount > 0
+                    break;
+                case CrawlerControl.GOV_LINK_MODE:
+                    st = connection.createStatement();
+                    rs = st.executeQuery(GovSiteCountQuery);
+                    rs.next();
+                    queryCount = rs.getInt(1);
+                    st.close();
+
+                    if (queryCount > 0) {
+                        pt = connection.prepareStatement(GovSiteQuery);
                         pt.setInt (1, control.getLINK_LIMIT());
                         rs = pt.executeQuery();
                     } // queryCount > 0

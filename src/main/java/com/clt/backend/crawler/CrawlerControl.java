@@ -52,6 +52,7 @@ public class CrawlerControl {
     public static final int UNEXPLORED_MODE    = 2;
     public static final int HIGH_YIELD_MODE    = 3;
     public static final int ERROR_CORRECT_MODE = 4;
+    public static final int GOV_LINK_MODE      = 6;
     public static final int UPDATE_MODE        = 8;
     public static final int UNKNOWN            = 5;
 
