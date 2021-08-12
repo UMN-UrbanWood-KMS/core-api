@@ -215,7 +215,7 @@ public class SynopsisExtraction {
 			//System.out.println("[["+c+"]] <"+word.toString()+"> <"+sentence.toString()+">");
 		} // while
 		if (wordCount > 5) {
-			paragraph.append(" ");
+			paragraph.append(". ");
 			paragraph.append(sentence);
 		}
 
