@@ -1102,6 +1102,8 @@ public class UW_Knowledgebase {
     }
 
     void setCategory(String cgry) {
+        if (cgry.equalsIgnoreCase("Safety and Health"))
+            cgry = "Health and Safety";
         this.category = cgry;
     }
 
@@ -1117,8 +1119,10 @@ public class UW_Knowledgebase {
         return secondaryCategory;
     }
 
-    public void setSecondaryCategory(String secondaryCategory) {
-        this.secondaryCategory = secondaryCategory;
+    public void setSecondaryCategory(String sCgry) {
+        if (sCgry.equalsIgnoreCase("Safety and Health"))
+            sCgry = "Health and Safety";
+        this.secondaryCategory = sCgry;
     }
 
     public JSONObject getMetadata() {
