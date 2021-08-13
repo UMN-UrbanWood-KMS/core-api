@@ -850,7 +850,6 @@ public class Spider extends Thread {
              */
             if (scraper.isResourceFileDownloaded()) {
                 Path resourceFile = scraper.getResourceFilePath();
-                System.out.println("scraper resource path:"+resourceFile);
                 resourceInterceptor(link, excelData, adminOveride, resourceFile, 1);
                 return 1;
             }
@@ -1329,8 +1328,6 @@ public class Spider extends Thread {
 
         if (link.getLinkID() == -1)
             link.getNewLinkID();
-
-        System.out.println("resourceInterceptor::resourcePath="+resourcePath);
 
         if (resourcePath == null) {
             fileTitle = link.getURL().getURL().substring(link.getURL().getURL().lastIndexOf("/") + 1);
