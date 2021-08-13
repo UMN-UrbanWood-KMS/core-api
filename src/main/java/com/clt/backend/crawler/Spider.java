@@ -893,7 +893,7 @@ public class Spider extends Thread {
             finder = new FindKeywords(bodyText, spiderLib, link.getKeywords());
             matchKeywordCount = finder.find();
 
-            System.out.println("body text=<<"+bodyText+">>");
+            //System.out.println("body text=<<"+bodyText+">>");
             System.out.println("Keyword count "+link.getKeywords().getKeywordCount());
             System.out.println("Species count "+link.getKeywords().getSpeciesCount());
 
