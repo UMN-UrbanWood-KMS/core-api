@@ -59,17 +59,18 @@
                     </script>
 -->
                     <select class="selectpicker mr-sm-2 mt-2" id="linktype" name="linktype" multiple="true" data-live-search="true" actionsBox="true" >
-                        <option th:selected="${#arrays.contains(prevLinkType,'Journal Article')}" value="Journal Article">Journal Article</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Journal Article')}" value="Journal Article">Journal Article</option>
                         <option th:selected="${#arrays.contains(prevLinkType, 'Magazine/Newspaper Article')}" value="Magazine/Newspaper Article">Magazine/Newspaper Article</option>
                         <option th:selected="${#arrays.contains(prevLinkType, 'Conference Paper')}" value="Conference Paper">Conference Paper</option>
-                        <option th:selected="${#arrays.contains(prevLinkType,'Presentation')}" value="Presentation">Presentation</option>
-                        <option th:selected="${#arrays.contains(prevLinkType,'Brochure/Product Sheet')}" value="Brochure/Product Sheet">Brochure/Product Sheet</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Presentation')}" value="Presentation">Presentation</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Brochure/Product Sheet')}" value="Brochure/Product Sheet">Brochure/Product Sheet</option>
                         <option th:selected="${#arrays.contains(prevLinkType, 'Thesis/Dissertation')}" value="Thesis/Dissertation">Thesis/Dissertation</option>
-                        <option th:selected="${#arrays.contains(prevLinkType,'Standard')}" value="Standard">Standard</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Standard')}" value="Standard">Standard</option>
                         <option th:selected="${#arrays.contains(prevLinkType, 'Report')}" value="Report">Report</option>
                         <option th:selected="${#arrays.contains(prevLinkType, 'Web Page')}" value="Web Page">Web Page</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Seminars/Webinars/Conferences')}" value="Seminars/Webinars/Conferences">Seminars/Webinars/Conferences</option>
                         <option th:selected="${#arrays.contains(prevLinkType, 'Book/Book Section')}" value="Book/Book Section">Book/Book Section</option>
-                        <option th:selected="${#arrays.contains(prevLinkType,'Unclassified/Other')}" value="Unclassified/Other">Unclassified/Other</option>
+                        <option th:selected="${#arrays.contains(prevLinkType, 'Unclassified/Other')}" value="Unclassified/Other">Unclassified/Other</option>
                     </select>
 
                <!--     <script>
