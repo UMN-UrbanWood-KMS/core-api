@@ -204,7 +204,7 @@ public class SynopsisExtraction {
                                 !(tempSentence.trim().equalsIgnoreCase("United States Department of Agriculture Search"))) {
 							paragraph.append(" ");
 							paragraph.append(sentence);
-							paragraph.append(". ");
+							//paragraph.append(". ");
 						}
 					}
 					sentence.delete(0, sentence.length());
@@ -218,7 +218,7 @@ public class SynopsisExtraction {
 		if (wordCount > 5) {
 			paragraph.append(" ");
 			paragraph.append(sentence);
-			paragraph.append(". ");
+			//paragraph.append(". ");
 		}
 
         text = paragraph.toString().trim();
@@ -288,9 +288,12 @@ public class SynopsisExtraction {
             if(setSummarySentences.contains(Sentence))
             {
                 //produce each sentence with a bullet point and good amounts of spacing
-                summary.append(" " + Sentence +  System.getProperty("line.separator") + System.getProperty("line.separator"));
+                summary.append(Sentence +  ". ");
             }
         }
+
+        //  s = s.replaceAll("[^a-zA-Z0-9] ,.", "");
+
         return summary.toString();
     } // process
 } // SynopsisExtraction
