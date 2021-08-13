@@ -834,8 +834,10 @@ public class Spider extends Thread {
             bodyText = null;
 
             ScraperControl scraper = new ScraperControl(link, adminOveride, this.threadID);
-            if (scraper.isErrorCondition())
+            if (scraper.isErrorCondition()) {
+                System.out.println("Scraper encountered an error! throwing local exception");
                 throw new URL_ProcessException("Scraper Control failed to connect and download link!");
+            }
 
             /*
              * The explored link was actually a 'hidden' link to a resource (.pdf, .ppt, doc, etc.). Need to
@@ -979,11 +981,13 @@ public class Spider extends Thread {
             link.updateLastExplored();
             link.save(adminOveride); // keyword storage is handled by the save operation in the UW_Knowledgebase class
 
-        } catch (URL_ProcessException | NullPointerException E) {
+        }
+
+        catch (URL_ProcessException | NullPointerException E) {
             this.statusMonitor.appendToErrorLog("ScraperControl failed to download: " + link.getURL().getURL() + "\n");
 
             System.out.println(E.getMessage());
-            //E.printStackTrace();
+            E.printStackTrace();
 
             ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
                     "ProcessURL (Warning) Exception encountered retrieving web document.",

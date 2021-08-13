@@ -216,7 +216,10 @@ public class ScraperControl {
      * @return boolean true if error condition, false if scrape was successful.
      */
     public boolean isErrorCondition() {
-        return (this.chromeScraperError && this.jsScraperError);
+        if (this.chromeScraperError && this.jsScraperError)
+            return true;
+
+        return false;
     }
 
     public String getErrorMessage() {
