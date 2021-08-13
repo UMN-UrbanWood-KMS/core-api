@@ -57,7 +57,7 @@ public class ScraperControl {
         int count, jsoupBodyLength=0;
         this.doc=null;
         this.threadID = threadID;
-        this.ErrorMessage = null;
+        this.ErrorMessage = "";
         jsScraperError = false;
         chromeScraperError = false;
 
