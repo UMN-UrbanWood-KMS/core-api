@@ -202,8 +202,9 @@ public class SynopsisExtraction {
                                 !(tempSentence.trim().equalsIgnoreCase("Wildlife and Terrestrial Ecosystems Research Centers and Groups")) &&
                                 !(tempSentence.trim().equalsIgnoreCase("Rocky Mountain Research Station ")) &&
                                 !(tempSentence.trim().equalsIgnoreCase("United States Department of Agriculture Search"))) {
-							paragraph.append(" ");
+							paragraph.append("\ ");
 							paragraph.append(sentence);
+							paragraph.append(".\ ");
 						}
 					}
 					sentence.delete(0, sentence.length());
@@ -215,8 +216,9 @@ public class SynopsisExtraction {
 			//System.out.println("[["+c+"]] <"+word.toString()+"> <"+sentence.toString()+">");
 		} // while
 		if (wordCount > 5) {
-			paragraph.append(". ");
+			paragraph.append("\ ");
 			paragraph.append(sentence);
+			paragraph.append(".\ ");
 		}
 
         text = paragraph.toString().trim();
