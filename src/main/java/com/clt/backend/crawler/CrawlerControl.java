@@ -22,7 +22,7 @@ public class CrawlerControl {
     private int DAYS_TO_LIVE = 90;   // Maximum number of days a web page link lives before it
     // must be updated.
 
-    private int LINK_LIMIT = 100000;  // Limits the number of links traversed during web crawl. Set to
+    private int LINK_LIMIT = 1000;  // Limits the number of links traversed during web crawl. Set to
     // arbitrary high number to traverse a large number of links in
     // a for a production session. Or, to a low number for testing
 

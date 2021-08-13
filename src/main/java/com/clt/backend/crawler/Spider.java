@@ -832,13 +832,6 @@ public class Spider extends Thread {
         try {
             doc = null;
             bodyText = null;
-            /*
-            boolean chromeOnly = false;
-            if (adminOveride ||
-                    link.getURL().getURLStatusCode() == 301 ||
-                    link.getURL().getURLStatusCode() == 303)
-                chromeOnly = true;
-            */
 
             ScraperControl scraper = new ScraperControl(link, adminOveride, this.threadID);
             if (scraper.isErrorCondition())
