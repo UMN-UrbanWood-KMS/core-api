@@ -127,7 +127,6 @@ public class ScraperControl {
 	            int processState = SETUP;
 
                 while ((fromServer = in.readLine()) != null) {
-                    System.out.println("Server: " + fromServer);
 		            if (processState == SETUP) {
 		                if (!ResultWaitState) {
 			                if (fromServer.equals("Ready. Thread?"))
