@@ -1363,14 +1363,13 @@ public class Spider extends Thread {
                 this.statusMonitor.appendToProcessLog("Failure to download resource file at: "+link.getURL().getURL());
                 return false;
             }
+        } else {
+            filePath = resourcePath.toString();
         }
 
         try {
             tikaparser = new TikaParse();
-            if (resourcePath == null)
-                resourceText = tikaparser.parseStream(filePath);
-            else
-                resourceText = tikaparser.parseStream(resourcePath.toString());
+            resourceText = tikaparser.parseStream(filePath);
 
             if (!adminOveride) {
                 FindExclusionKeywords excluder = new FindExclusionKeywords(resourceText, spiderLib);
