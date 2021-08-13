@@ -179,6 +179,7 @@ public class ScraperControl {
                         break;
                 } // while
 
+                /*
                 if (isWebPage) {
 		            System.out.println("WEB PAGE");
 		            System.out.println("LINKS===========================================");
@@ -189,6 +190,8 @@ public class ScraperControl {
 		            System.out.println("RESOURCE FILE");
 	                System.out.println("PATH: "+ResourceFilePath);
 	            }
+
+                */
             } catch (UnknownHostException e) {
                 this.ErrorMessage = "Unknown host: " + host;
                 this.ErrorMessage += e.getMessage();
