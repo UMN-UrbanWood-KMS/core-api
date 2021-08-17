@@ -921,13 +921,14 @@ public class Spider extends Thread {
              * Remove this by stripping away all text up to the first period. Note, this will
              * remove the first sentence, but results in overall a clean synopsis.
              */
-            int periodPos = bodyText.indexOf('.');
-            String strippedBodyText = bodyText.substring(periodPos, bodyText.length());
+            if (bodyText.length() > 1) {
+                int periodPos = bodyText.indexOf('.');
+                String strippedBodyText = bodyText.substring(periodPos, bodyText.length());
 
-            // See if there is potentially enough information in the stripped text body...
-            if (strippedBodyText.length() > 128)
-                bodyText = strippedBodyText;
-
+                // See if there is potentially enough information in the stripped text body...
+                if (strippedBodyText.length() > 128)
+                    bodyText = strippedBodyText;
+            }
 
             SynopsisExtraction extractor = new SynopsisExtraction(control, link.getURL());
             synopsis = extractor.process(bodyText, 1024);
@@ -937,7 +938,6 @@ public class Spider extends Thread {
 
             control.getMonitor().appendToProcessLog("SynopsisExtraction:");
             control.getMonitor().appendToProcessLog(synopsis);
-
 
             if (matchKeywordCount > 0) {
                 link.buildKeywordList();
