@@ -101,8 +101,6 @@ public class ScraperControl {
             }
         }
 
-        System.out.println("jsoupBodyLength "+jsoupBodyLength);
-
         /*
          * If document load via jsoup failed or uses https, then try to obtain the file using the
          * Selenium ChromeDriver.
