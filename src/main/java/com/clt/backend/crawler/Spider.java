@@ -718,6 +718,7 @@ public class Spider extends Thread {
                 link.setDiscovered();
                 link.updateLastExplored();
                 link.save(true);
+                System.out.println("Back from save 721");
                 return 0;
             } else {
                 this.statusMonitor.appendToProcessLog("Error encountered when accessing URL!\r\n");
@@ -725,6 +726,7 @@ public class Spider extends Thread {
                 link.setDiscovered();
                 link.updateLastExplored();
                 link.save();
+                System.out.println("Back from save 729");
                 return 0;
             }
         } // accessError
@@ -772,7 +774,7 @@ public class Spider extends Thread {
                     rootLink.setLevel(1); // set level to 1 for root link
                     rootLink.getNewLinkID();
                     rootLink.save();
-
+                    System.out.println("Back from save 777");
                     if (link.getLinkID() > 1 && rootLink.getLinkID() > 1)  // both links have valid ID's
                         crawlerDB.storeReferrerLink(link.getURL().getMainURL(), rootLink.getLinkID());
                 }
@@ -819,6 +821,7 @@ public class Spider extends Thread {
                     link.setGoLive(true);
                     link.setLevel(1);
                     link.save();
+                    System.out.println("Back from save 824");
                     return 1;
                 } else { // Excel data upload
                     link.updateFailureStatus();
@@ -887,6 +890,7 @@ public class Spider extends Thread {
                 link.setStatus(control.STATUS_EXPLORED_J);
                 link.updateLastExplored();
                 link.save();
+                System.out.println("Back from save 893");
                 return(1);
             }
 
@@ -980,7 +984,7 @@ public class Spider extends Thread {
 
             link.updateLastExplored();
             link.save(adminOveride); // keyword storage is handled by the save operation in the UW_Knowledgebase class
-
+            System.out.println("Back from save 987");
         }
 
         catch (URL_ProcessException | NullPointerException E) {
@@ -1002,6 +1006,7 @@ public class Spider extends Thread {
             }
             link.updateLastExplored();
             link.save(adminOveride);
+            System.out.println("Back from save 1009");
             return 0;
         }
 
@@ -1077,6 +1082,7 @@ public class Spider extends Thread {
                             else
                                 subLink.setLevel(link.getLevel() + 1);
                             subLink.save();
+                            System.out.println("Back from save 1085");
                             if (subLink.isValidLink())
                                 crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID()); // source, Destination
                             linkCount++;
@@ -1344,6 +1350,7 @@ public class Spider extends Thread {
                      */
                     link.updateLastExplored();
                     link.save();
+                    System.out.println("Back from save 1353");
 
                     return true;
                 } else { // resource Download failed
@@ -1395,6 +1402,7 @@ public class Spider extends Thread {
             link.setStatus(control.STATUS_EXPLORED_J);
             link.updateLastExplored();
             link.save();
+            System.out.println("Back from save 1404");
             control.removeResourceFile(filePath);
             return true;
         }
@@ -1496,6 +1504,7 @@ public class Spider extends Thread {
         link.updateLastExplored();
         link.DataArbitration(excelData, infoMap);
         link.save(adminOveride);
+        System.out.println("Back from save 1507");
 
         /*
          * Store the downloaded document in the Downloads Table. Note, the document is added to the
@@ -1562,6 +1571,7 @@ public class Spider extends Thread {
                         } else {                       // Standard web page link
                             subLink.setStatus(control.STATUS_UNEXPLORED);
                             subLink.save();
+                            System.out.println("Back from save 1574");
                         } // link type
 
                         crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID());
