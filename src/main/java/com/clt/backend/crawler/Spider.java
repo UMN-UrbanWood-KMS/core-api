@@ -1394,6 +1394,10 @@ public class Spider extends Thread {
             resourceText = "";
         }
 
+        this.statusMonitor.appendToProcessLog("ResourceInterceptor::Junk = "+junk);
+        this.statusMonitor.appendToProcessLog("ResourceInterceptor::excelData = "+excelData);
+        this.statusMonitor.appendToProcessLog("ResourceInterceptor::adminOveride = "+adminOveride);
+
         /*
          * if not an admin supplied link, and junk or exclusionary keywords found,
          * store the link and its status in the database
@@ -1411,9 +1415,7 @@ public class Spider extends Thread {
         int matchKeywordCount = finder.find();
 
         this.statusMonitor.appendToProcessLog("ResourceInterceptor::KeywordMatchCount = "+matchKeywordCount);
-        this.statusMonitor.appendToProcessLog("ResourceInterceptor::Junk = "+junk);
-        this.statusMonitor.appendToProcessLog("ResourceInterceptor::excelData = "+excelData);
-        this.statusMonitor.appendToProcessLog("ResourceInterceptor::adminOveride = "+adminOveride);
+
         this.statusMonitor.appendToProcessLog("ResourceInterceptor::isExtendedMatch = "+link.getKeywords().isExtendedMatch());
 
         if (excelData != null) { // Search Admin supplied fields for addition keywords

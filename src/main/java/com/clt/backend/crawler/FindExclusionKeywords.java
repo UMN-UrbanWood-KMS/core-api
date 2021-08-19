@@ -41,6 +41,7 @@ public class FindExclusionKeywords
         i = 0;
 	while (i < exclusionLib.getExcludeKeywordCount()) { // iterate through the java resultset
             if (Text.contains(keyword[i])== true) {
+                System.out.println("EXCLUSION KEYWORD:: "+keyword[i]);
             	return true;
             } // if
             i++;
