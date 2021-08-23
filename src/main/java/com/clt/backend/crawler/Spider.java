@@ -1315,12 +1315,12 @@ public class Spider extends Thread {
                                 Path resourcePath, int level) {
         FindKeywords finder;
         String category = "undetermined";
-        boolean junk =false, isRelevant=false;
+        boolean junk = false, isRelevant = false;
         TikaParse tikaparser;
         String resourceText = "";
         Keywords keywords = link.getKeywords();
         Map<String, String> infoMap = new HashMap<String, String>();
-        String fileTitle, filePath="";
+        String fileTitle, filePath = "";
 
         /*
          * Some PDFs contain links to other PDFS, which then back to the first pdf. This pdf link chain
@@ -1362,7 +1362,7 @@ public class Spider extends Thread {
             }  // Existing link and ! ExcelData
 
             if (!ResourceDownloader(link.getURL().getURL(), filePath)) {
-                this.statusMonitor.appendToProcessLog("Failure to download resource file at: "+link.getURL().getURL());
+                this.statusMonitor.appendToProcessLog("Failure to download resource file at: " + link.getURL().getURL());
                 return false;
             }
         } else {
@@ -1377,14 +1377,14 @@ public class Spider extends Thread {
                 FindExclusionKeywords excluder = new FindExclusionKeywords(resourceText, spiderLib);
                 junk = excluder.find();
             }
-        } catch (NoSuchMethodError E) {
+        } catch (NoClassDefFoundError | NoSuchMethodError E) {
             ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
                         "ResourceInterceptor (FATAL Error): TikaParse reports NoSuchMethodError!",
                         "Error terminated processing of Resource!", true);
             this.statusMonitor.appendToProcessLog("ResourceInterceptor TikaParse failure: NoSuchMethodError\n");
             this.statusMonitor.appendToProcessLog("   was processing URL: "+link.getURL().getURL()+"\n");
             this.statusMonitor.appendToProcessLog(E.getMessage());
-            resourceText = "";
+            resourceText = "TIKA Error processing resource. No such method for resource type!";
         } catch (Exception E) {
             ErrorLog.WriteErrMsg(null, link.getURL().getURL(), link.getLinkID(),
                         "ResourceInterceptor (FATAL Error): TikaParse failure for specified URL and linkID",
