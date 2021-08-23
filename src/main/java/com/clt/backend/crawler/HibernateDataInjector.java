@@ -55,6 +55,38 @@ public class HibernateDataInjector {
         informationLinkRepository.save(infoLink);
     } // saveLink
 
+    public void updateLink(int linkID, String mainURL, String url, String title,
+                        String synopsis, int level, String secondaryCategory,
+                        Date discovered, Date explored, int keywordCount,
+                        int status, String keywords, String authors,
+                        String category, boolean goLive, boolean isRelevant,
+                        String type, String year ){
+
+        KnowledgeBase infoLink = new KnowledgeBase();
+
+        infoLink.setLinkID(linkID);
+        infoLink.setMainURL(mainURL);
+        infoLink.setLinkURL(url);
+        infoLink.setDiscovered(discovered);
+        infoLink.setLastExplored(explored);
+        infoLink.setKeywordCount(keywordCount);
+        infoLink.setStatus(status);
+        infoLink.setKeywords(keywords);
+        infoLink.setAuthors(authors);
+        infoLink.setLinkTitle(title);
+        infoLink.setSynopsis(synopsis);
+        infoLink.setLevel(level);
+        infoLink.setSecondaryCategory(secondaryCategory);
+        infoLink.setCategory(category);
+        infoLink.setGoLive(goLive);
+        infoLink.setIsRelevant(isRelevant);
+        infoLink.setLinkType(type);
+        infoLink.setYear(year);
+
+        //infoLink.printInformationLink();
+
+        informationLinkRepository.update(infoLink);
+    } // saveLink
 
     /**
      *  note: date/time encountered is automatically set to the current time when the record is

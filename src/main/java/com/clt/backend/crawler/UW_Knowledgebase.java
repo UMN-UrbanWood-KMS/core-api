@@ -278,10 +278,19 @@ public class UW_Knowledgebase {
             if (this.url.getURL().endsWith("/"))
                 throw new URL_ProcessException("URL encountered with trailing slash before save:");
 
-            this.control.getDataInjector().saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
-                    this.secondaryCategory, this.discovered,  this.lastExplored, keywordCount, status,
-                    keywordList, authors, category, goLive, isRelevant, this.linkType, year);
-
+            if (!isExistingLink()) {
+                System.out.println("UW_Knowledgebase:: executing save");
+                this.control.getDataInjector().saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
+                        this.secondaryCategory, this.discovered, this.lastExplored, keywordCount, status,
+                        keywordList, authors, category, goLive, isRelevant, this.linkType, year);
+                System.out.println("UW_Knowledgebase:: save complete");
+            } else {
+                System.out.println("UW_Knowledgebase:: executing update");
+                this.control.getDataInjector().updateLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
+                        this.secondaryCategory, this.discovered, this.lastExplored, keywordCount, status,
+                        keywordList, authors, category, goLive, isRelevant, this.linkType, year);
+                 System.out.println("UW_Knowledgebase:: update complete");
+            }
         } catch (URL_ProcessException e) {
             control.getMonitor().appendToProcessLog("TRAILING SLASH ERROR!\n");
             control.getMonitor().appendToProcessLog("ERROR LINK " + linkID + " " + url.getURL()+"\n");
