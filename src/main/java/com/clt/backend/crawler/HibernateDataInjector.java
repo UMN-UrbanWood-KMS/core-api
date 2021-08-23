@@ -50,7 +50,7 @@ public class HibernateDataInjector {
         infoLink.setLinkType(type);
         infoLink.setYear(year);
 
-        infoLink.printInformationLink();
+        //infoLink.printInformationLink();
 
         informationLinkRepository.save(infoLink);
     } // saveLink
