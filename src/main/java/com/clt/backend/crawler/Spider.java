@@ -1356,6 +1356,8 @@ public class Spider extends Thread {
                     link.save();
                     System.out.println("Back from save 1353");
 
+                    control.removeResourceFile(filePath);
+
                     return true;
                 } else { // resource Download failed
                     this.statusMonitor.appendToProcessLog("Failure to download resource file at: " + link.getURL().getURL());
