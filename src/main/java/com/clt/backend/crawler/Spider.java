@@ -1343,7 +1343,8 @@ public class Spider extends Thread {
             this.statusMonitor.appendToProcessLog("Downloading: " + link.getURL().getURL() + "\n");
             this.statusMonitor.appendToProcessLog("         to: " + filePath + "\n");
 
-            if (link.isExistingLink() && link.getLastExplored() != null && excelData == null) {
+            if (link.isExistingLink() && link.getLastExplored() != null && excelData == null
+                    && !adminOveride ) { //&& link.getKeywordCount() < 3) {
                 if (ResourceDownloader(link.getURL().getURL(), filePath)) {
                     /*
                      * If the resource still exists under the same name, it likely has not been

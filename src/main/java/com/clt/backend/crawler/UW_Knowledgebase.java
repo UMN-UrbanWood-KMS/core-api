@@ -1060,11 +1060,12 @@ public class UW_Knowledgebase {
     String getKeywordList() {
         return this.keywordList;
     }
+   */
 
     int getKeywordCount() {
         return this.keywordCount;
     }
-    */
+
 
     Keywords getKeywords() {
         return this.keywords;
