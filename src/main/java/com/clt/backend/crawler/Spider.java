@@ -1322,6 +1322,8 @@ public class Spider extends Thread {
         Map<String, String> infoMap = new HashMap<String, String>();
         String fileTitle, filePath = "";
 
+        System.out.println("ResourceInterceptor starting...");
+
         /*
          * Some PDFs contain links to other PDFS, which then back to the first pdf. This pdf link chain
          * will create an infinite loop.  To avoid this, resourceInterceptor recursion is limited to 5
@@ -1547,6 +1549,7 @@ public class Spider extends Thread {
 
             List<String> Links = extractLinks(resourceText);
             for (String pdfLink : Links) {
+                System.out.println("ResourceInterceptor:: found link="+pdfLink);
                 FindExclusionKeywords excluder = new FindExclusionKeywords(pdfLink, spiderLib);
                 if (!excluder.find()) { // see if the URL contains junk keywords
                     crawlerURL linkURL = new crawlerURL(pdfLink, spiderLib, control);
@@ -1560,6 +1563,7 @@ public class Spider extends Thread {
                             !linkURL.isInvalidResource() &&
                             !linkURL.isCaptcha())
                     {
+                        System.out.println("--->Link Validated!");
                         /*
                          * Valid new link found
                          */
