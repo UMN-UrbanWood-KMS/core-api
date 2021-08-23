@@ -923,6 +923,7 @@ public class Spider extends Thread {
              */
             if (bodyText.length() > 1) {
                 int periodPos = bodyText.indexOf('.');
+                if (periodPos < 0) periodPos = 0;
                 String strippedBodyText = bodyText.substring(periodPos, bodyText.length());
 
                 // See if there is potentially enough information in the stripped text body...
