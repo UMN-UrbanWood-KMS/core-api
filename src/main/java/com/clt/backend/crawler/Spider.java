@@ -1558,6 +1558,9 @@ public class Spider extends Thread {
                     crawlerURL linkURL = new crawlerURL(pdfLink, spiderLib, control);
                     UW_Knowledgebase subLink = new UW_Knowledgebase(linkURL, control, spiderLib );
 
+                    subLink.getURL().updateRedirection();  // added to catch redirection on new link discoveries within the resource file.
+                    subLink.getURL().standardizeURL();
+
                     if (!linkURL.isMalformed() &&
                             !linkURL.isMailTo() &&
                             !subLink.isDuplicateLink(linkURL.getURL()) &&
