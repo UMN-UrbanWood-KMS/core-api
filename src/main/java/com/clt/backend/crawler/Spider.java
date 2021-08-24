@@ -472,7 +472,8 @@ public class Spider extends Thread {
         String HighYieldCountQuery = "select count(linkID) from KnowledgeBase "+
                 "where status = 30 and mainURL in "+
                 "(select mainURL from KnowledgeBase where golive is true)" +
-                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\""; // added gov site exclusion
+                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" +
+                " ORDER BY RAND() LIMIT ?"; // added gov site exclusion
 
         String GovSiteCountQuery = "Select count(linkID) from KnowledgeBase "+
                 "where status = 30 and (mainurl like \"%.us\" or mainurl like \"%.gov\")";
