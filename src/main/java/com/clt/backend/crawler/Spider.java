@@ -208,7 +208,7 @@ public class Spider extends Thread {
         System.out.println("addLink:: link: " + link.getURL().getURL());
         System.out.println("addLink:: link: " + link.getLinkID());
 
-        if (!link.isDuplicateLink()) {
+        if (!link.isDuplicateLink()) {  // link doesn't exist in the database
             link.getNewLinkID();
             link.setSeededLink(true);
             addedLinks = processURL(link, null, true);

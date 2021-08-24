@@ -329,6 +329,8 @@ public class UW_Knowledgebase {
         Connection connection = control.getMySQLConnect().getConnection();
         String query = "SELECT linkID FROM KnowledgeBase where linkURL = ?";
 
+        System.out.println("findlinkID:: searching for <<"+url.getURL()+">>");
+
         try {
             st = connection.prepareStatement(query);
             st.setString(1, url.getURL());
@@ -339,6 +341,8 @@ public class UW_Knowledgebase {
 
             st.close();
         } catch (Exception ignore) {
+            System.out.println(ignore.getMessage());
+            ignore.printStackTrace();
             linkID = -1;
         } // try/catch block
 
