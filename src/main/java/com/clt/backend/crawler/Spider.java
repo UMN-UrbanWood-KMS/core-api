@@ -94,7 +94,7 @@ public class Spider extends Thread {
 
     public Spider(int mode, int option, String path, HibernateDataInjector di) {
         control = new CrawlerControl();
-        control.setLINK_LIMIT(50000);
+        control.setLINK_LIMIT(1000);
         control.setDataInjector(di);
 
         this.runMode = mode;
@@ -123,7 +123,7 @@ public class Spider extends Thread {
         this.statusMonitor.reportAliveStatus();
 
         this.control = new CrawlerControl(monitorThread);
-        this.control.setLINK_LIMIT(50000);
+        this.control.setLINK_LIMIT(1000);
         this.control.setDataInjector(di);
 
         this.statusMonitor.reportAliveStatus();
@@ -546,10 +546,6 @@ public class Spider extends Thread {
                     } // queryCount > 0
                     break;
                 case CrawlerControl.GOV_LINK_MODE:
-
-                    System.out.println("<<"+GovSiteCountQuery+">>");
-                    System.out.println("<<"+GovSiteQuery+">>");
-
                     st = connection.createStatement();
                     rs = st.executeQuery(GovSiteCountQuery);
                     rs.next();
