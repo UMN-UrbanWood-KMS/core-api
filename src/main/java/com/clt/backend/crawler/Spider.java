@@ -447,11 +447,12 @@ public class Spider extends Thread {
         String HighYieldQuery = "select linkID, linkURL, level from KnowledgeBase "+
                 "where status = 30 and mainURL in "+
                 "(select mainURL from KnowledgeBase where goLive is true) "+
-                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" + // added gov site exclusion
+                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\" " + // added gov site exclusion
                 "ORDER BY RAND() LIMIT ?";
 
         String GovSiteQuery = "select linkID, linkURL, level from KnowledgeBase "+
-                "where status = 30 and (mainurl like \"%.us\" or mainurl like \"%.gov\")";
+                "where status = 30 and (mainurl like \"%.us\" or mainurl like \"%.gov\")" +
+                " ORDER BY RAND() LIMIT ?";;
 
         String UpdateQuery = "select linkID, linkURL, level from KnowledgeBase " +
                 "where to_days(now())- to_days(discovered) > 30  and " +
@@ -472,8 +473,8 @@ public class Spider extends Thread {
         String HighYieldCountQuery = "select count(linkID) from KnowledgeBase "+
                 "where status = 30 and mainURL in "+
                 "(select mainURL from KnowledgeBase where golive is true)" +
-                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" +
-                " ORDER BY RAND() LIMIT ?"; // added gov site exclusion
+                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\" ";
+
 
         String GovSiteCountQuery = "Select count(linkID) from KnowledgeBase "+
                 "where status = 30 and (mainurl like \"%.us\" or mainurl like \"%.gov\")";
