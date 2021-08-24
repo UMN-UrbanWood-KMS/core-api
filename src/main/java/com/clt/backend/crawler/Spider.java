@@ -199,8 +199,14 @@ public class Spider extends Thread {
         spiderLib = new spiderData(control);
         crawlerDB = new DB_Interface(control);
 
+        System.out.println("addLink:: Processing URL " + URL_Path);
+
         crawlerURL url = new crawlerURL(URL_Path, spiderLib, control);
+        System.out.println("addLink:: "+url.getURL());
+
         UW_Knowledgebase link = new UW_Knowledgebase(url, control, spiderLib);
+        System.out.println("addLink:: link: " + link.getURL().getURL());
+        System.out.println("addLink:: link: " + link.getLinkID());
 
         if (!link.isDuplicateLink()) {
             link.getNewLinkID();
@@ -212,13 +218,16 @@ public class Spider extends Thread {
         } else { // link exists in the database
             link.findLinkID(); // load the linkID associated with the URL
             link.load();
-            if (!link.isExplored()) { // link successfully explored earlier
-                addedLinks = processURL(link, null, true);
-                this.statusMonitor.incrementExploredLinkCount(1);
-                this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
-                System.out.print("Specified URL processed. Additional Links found: " + addedLinks + "\r\n");
-            } // not explored
-            System.out.print("Link not processed: Link was previously explored on " + link.getLastExplored()  + "\r\n");
+            System.out.println("addLink:: Link exist! Loading existing information");
+            System.out.println("addLink:: link: " + link.getURL().getURL());
+            System.out.println("addLink:: link: " + link.getLinkID());
+            System.out.print("addlink:: Link was previously explored on " + link.getLastExplored()  + "\r\n");
+            System.out.print("addlink:: Re-processing link due to admin request\r\n");
+
+            addedLinks = processURL(link, null, true);
+            this.statusMonitor.incrementExploredLinkCount(1);
+            this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
+            System.out.print("Specified URL processed. Additional Links found: " + addedLinks + "\r\n");
         } // duplicate
 
         dBase.dbClose();
