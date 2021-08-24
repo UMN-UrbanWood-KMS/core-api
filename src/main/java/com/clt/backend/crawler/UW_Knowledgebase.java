@@ -329,7 +329,9 @@ public class UW_Knowledgebase {
         Connection connection = control.getMySQLConnect().getConnection();
         String query = "SELECT linkID FROM KnowledgeBase where linkURL = ?";
 
-        System.out.println("findlinkID:: searching for <<"+url.getURL()+">>");
+        String URL = getURL().getURL();
+
+        System.out.println("findlinkID:: searching for <<"+URL+">>");
 
         try {
             st = connection.prepareStatement(query);
@@ -345,6 +347,51 @@ public class UW_Knowledgebase {
             ignore.printStackTrace();
             linkID = -1;
         } // try/catch block
+
+       if (linkID == -1) { // test for aliases for a comprehensive search
+           int result = -1;
+           String[] testURL = new String[3];
+           String idQuery = "SELECT linkid FROM KnowledgeBase where linkURL = ? or " +
+                   "linkURL = ? or linkURL = ?";
+
+           if (URL.startsWith("https://www.")) {
+               testURL[0] = URL.replace("https://www.", "http://www.");
+               testURL[1] = URL.replace("https://www.", "http://");
+               testURL[2] = URL.replace("https://www.", "https://");
+           } else if (URL.startsWith("http://www.")) {
+               testURL[0] = URL.replace("http://www.", "https://www.");
+               testURL[1] = URL.replace("http://www.", "http://");
+               testURL[2] = URL.replace("http://www.", "https://");
+           } else if (URL.startsWith("http://")) {
+               testURL[0] = URL.replace("http://", "http://www.");
+               testURL[1] = URL.replace("http://", "https://");
+               testURL[2] = URL.replace("http://", "https://www.");
+           } else if (URL.startsWith("https://")) {
+               testURL[0] = URL.replace("https://", "http://www.");
+               testURL[1] = URL.replace("https://", "http://");
+               testURL[2] = URL.replace("https://", "https://www.");
+           } else {
+               return -1; // URL pattern is unknown, do not process/test further.
+           }
+
+           try {
+               st = connection.prepareStatement(idQuery);
+               st.setString(1, testURL[0]);
+               st.setString(2, testURL[1]);
+               st.setString(3, testURL[2]);
+               rs = st.executeQuery();
+               rs.next();
+               result = rs.getInt(1);
+               if (result >= 100) {
+                   linkID = result;
+                   System.out.println("getlinkID:: FOUND"+URL);
+               }
+               st.close();
+           } catch (Exception ignore) {
+               //System.out.println("IsDuplicateLink exception fired!");
+               //return false;
+           }
+       } // linkid == -1
 
         return linkID;
     } // getLinkID
