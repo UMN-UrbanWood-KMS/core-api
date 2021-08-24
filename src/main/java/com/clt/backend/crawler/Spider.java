@@ -1488,18 +1488,27 @@ public class Spider extends Thread {
                  * Echo the text fields reported by grobid to stdout.
                  * Remove when operation of grobid is confirmed.
                  */
+                boolean emptyAbstract = true;
                 if (infoMap != null) {
                     System.out.println("GROBID results available for "+filePath);
 
                     if (infoMap.containsKey("Title"))
                         System.out.println("GROBID: Title = " + infoMap.get("Title"));
-                    if (infoMap.containsKey("Abstract"))
+                    if (infoMap.containsKey("Abstract")) {
                         System.out.println("GROBID: Abstract " + infoMap.get("Abstract"));
+                        emptyAbstract = false;
+                    } else {
+                        emptyAbstract = true;
+                    }
                     if (infoMap.containsKey("Keywords"))
                         System.out.println("GROBID: Keywords = " + infoMap.get("Keywords"));
                     if (infoMap.containsKey("Authors"))
                         System.out.println("GROBID: Authors = " + infoMap.get("Authors"));
                 } else {
+                    emptyAbstract = true;
+                }
+
+                if (emptyAbstract) {
                     System.out.println("ERROR:: GROBID results not available for "+filePath);
 
                     /*
