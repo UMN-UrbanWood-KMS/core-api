@@ -279,17 +279,17 @@ public class UW_Knowledgebase {
                 throw new URL_ProcessException("URL encountered with trailing slash before save:");
 
             if (!isExistingLink()) {
-                System.out.println("UW_Knowledgebase:: executing save");
+                //System.out.println("UW_Knowledgebase:: executing save");
                 this.control.getDataInjector().saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                         this.secondaryCategory, this.discovered, this.lastExplored, keywordCount, status,
                         keywordList, authors, category, goLive, isRelevant, this.linkType, year);
-                System.out.println("UW_Knowledgebase:: save complete");
+                //System.out.println("UW_Knowledgebase:: save complete");
             } else {
-                System.out.println("UW_Knowledgebase:: executing update");
+                //System.out.println("UW_Knowledgebase:: executing update");
                 this.control.getDataInjector().updateLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                         this.secondaryCategory, this.discovered, this.lastExplored, keywordCount, status,
                         keywordList, authors, category, goLive, isRelevant, this.linkType, year);
-                 System.out.println("UW_Knowledgebase:: update complete");
+                //System.out.println("UW_Knowledgebase:: update complete");
             }
         } catch (URL_ProcessException e) {
             control.getMonitor().appendToProcessLog("TRAILING SLASH ERROR!\n");
@@ -331,7 +331,7 @@ public class UW_Knowledgebase {
 
         String URL = getURL().getURL();
 
-        System.out.println("findlinkID:: searching for <<"+URL+">>");
+        //System.out.println("findlinkID:: searching for <<"+URL+">>");
 
         try {
             st = connection.prepareStatement(query);
@@ -343,8 +343,8 @@ public class UW_Knowledgebase {
 
             st.close();
         } catch (Exception ignore) {
-            System.out.println(ignore.getMessage());
-            ignore.printStackTrace();
+            //System.out.println(ignore.getMessage());
+            //ignore.printStackTrace();
             linkID = -1;
         } // try/catch block
 
