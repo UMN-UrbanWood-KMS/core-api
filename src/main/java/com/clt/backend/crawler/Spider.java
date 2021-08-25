@@ -879,6 +879,13 @@ public class Spider extends Thread {
                 }
             }
 
+            if (linkTitle != null) {
+                if (linkTitle.contains(". com /") || linkTitle.contains(". org /") ||
+                    linkTitle.contains("<lastBuildDate>") || linkTitle.contains("<description>") ||
+                    linkTitle.contains("<pubDate>"))
+                    return 0;
+            }
+
             if (bodyText == null)
                 throw new URL_ProcessException("Scraper Control returned null documents, download failure!");
 
