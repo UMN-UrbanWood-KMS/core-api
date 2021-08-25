@@ -265,7 +265,6 @@ public class StatusMonitor extends Thread {
                 return ".gov Site Search";
             case UPDATE_MODE:
                 return "High Yield Update";
-                case
             case ERROR_CORRECT_MODE:
                 return "Error Correct";
         }
