@@ -21,7 +21,7 @@ package com.clt.backend.crawler;
  *
  */
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+//import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
@@ -677,7 +677,7 @@ public class Spider extends Thread {
         FindKeywords finder;
         FindExclusionKeywords excluder;
         boolean junkLink = false, cannedSearch = false;
-        ObjectMapper mapper = new ObjectMapper();
+        //ObjectMapper mapper = new ObjectMapper();
 
         if (excelData !=null)
             adminOveride = true;
