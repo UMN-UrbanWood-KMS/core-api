@@ -44,6 +44,7 @@ public class StatusMonitor extends Thread {
     private static final int UNEXPLORED_MODE    = 2;
     private static final int HIGH_YIELD_MODE    = 3;
     private static final int ERROR_CORRECT_MODE = 4;
+    private static final int GOV_LINK_MODE      = 6;
     private static final int UPDATE_MODE        = 8;
     //public static final int UNKNOWN            = 5;
 
@@ -260,8 +261,11 @@ public class StatusMonitor extends Thread {
                 return "General Purpose";
             case HIGH_YIELD_MODE:
                 return "High Yield";
+            case GOV_LINK_MODE:
+                return ".gov Site Search";
             case UPDATE_MODE:
                 return "High Yield Update";
+                case
             case ERROR_CORRECT_MODE:
                 return "Error Correct";
         }
