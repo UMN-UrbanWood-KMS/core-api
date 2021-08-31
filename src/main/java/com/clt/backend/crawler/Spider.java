@@ -577,7 +577,7 @@ public class Spider extends Thread {
                     this.statusMonitor.appendToErrorLog("---------Unrecognized Crawler Mode!!!-----------");
             } // database exploration mode
 
-            System.out.println("Number of links in database to crawl: " + queryCount+"\n")
+            System.out.println("Number of links in database to crawl: " + queryCount+"\n");
 
             this.statusMonitor.appendToProcessLog("Number of links in database to crawl: " + queryCount+"\n");
             this.statusMonitor.appendToProcessLog("Maximum number of links this crawl: " + control.getLINK_LIMIT()+"\n");
