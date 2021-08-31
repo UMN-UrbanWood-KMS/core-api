@@ -17,7 +17,7 @@ package com.clt.backend.crawler;
  * @// TODO: 10/31/19 synopsis, title, and author list is not currently being performed.
  * @class Spider
  * @author Ed Thomas
- * @version 1.0, 23-October-2019
+ * @version 1.5, 31-August-2021
  *
  */
 
@@ -94,7 +94,7 @@ public class Spider extends Thread {
 
     public Spider(int mode, int option, String path, HibernateDataInjector di) {
         control = new CrawlerControl();
-        control.setLINK_LIMIT(1000);
+        control.setLINK_LIMIT(10000);
         control.setDataInjector(di);
 
         this.runMode = mode;
@@ -123,7 +123,7 @@ public class Spider extends Thread {
         this.statusMonitor.reportAliveStatus();
 
         this.control = new CrawlerControl(monitorThread);
-        this.control.setLINK_LIMIT(1000);
+        this.control.setLINK_LIMIT(10000);
         this.control.setDataInjector(di);
 
         this.statusMonitor.reportAliveStatus();
@@ -202,11 +202,11 @@ public class Spider extends Thread {
         System.out.println("addLink:: Processing URL " + URL_Path);
 
         crawlerURL url = new crawlerURL(URL_Path, spiderLib, control);
-        System.out.println("addLink:: "+url.getURL());
+        //System.out.println("addLink:: "+url.getURL());
 
         UW_Knowledgebase link = new UW_Knowledgebase(url, control, spiderLib);
-        System.out.println("addLink:: link: " + link.getURL().getURL());
-        System.out.println("addLink:: link: " + link.getLinkID());
+        //System.out.println("addLink:: link: " + link.getURL().getURL());
+        //System.out.println("addLink:: link: " + link.getLinkID());
 
         if (!link.isDuplicateLink()) {  // link doesn't exist in the database
             link.getNewLinkID();
@@ -392,11 +392,7 @@ public class Spider extends Thread {
                                     if (addedLinks > 1)
                                         this.statusMonitor.incrementUnexploredLinkDiscoveredCount(addedLinks - 1);
                                 }
-                            } else {
-                                System.out.print("Excluded URL!  Skipping....\r\n");
                             }
-                        } else {
-                            System.out.print("Duplicate URL!  Skipping....\r\n");
                         }
                     }
                     this.statusMonitor.reportAliveStatus();
@@ -1439,7 +1435,6 @@ public class Spider extends Thread {
         int matchKeywordCount = finder.find();
 
         this.statusMonitor.appendToProcessLog("ResourceInterceptor::KeywordMatchCount = "+matchKeywordCount);
-
         this.statusMonitor.appendToProcessLog("ResourceInterceptor::isExtendedMatch = "+link.getKeywords().isExtendedMatch());
 
         if (excelData != null) { // Search Admin supplied fields for addition keywords
