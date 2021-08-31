@@ -146,6 +146,9 @@ public class Spider extends Thread {
 
     @Override
     public void run() {
+
+        System.out.println("RUN method");
+
         switch(this.runMode) {
             case CrawlerControl.CRAWL:
                 crawlInformationLinks(this.crawlOption);
@@ -434,7 +437,7 @@ public class Spider extends Thread {
         crawlerURL url;
 
         String UnexploredQuery = "select linkID, linkURL, level from KnowledgeBase " +
-                "where status = 30 and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" +// added gov site exclusion
+                "where status = 30 " + // and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" +// added gov site exclusion
                 " ORDER BY RAND() LIMIT ?";
 
         String ExpiredQuery = "select linkID, linkURL, level from KnowledgeBase " +
@@ -460,8 +463,8 @@ public class Spider extends Thread {
         String ErrorCorrectCountQuery = "select count(*) from KnowledgeBase " +
                 "where status = 50";
 
-        String UnexploredCountQuery = "select count(*) from KnowledgeBase where status = 30"+
-                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\""; // added gov site exclusion
+        String UnexploredCountQuery = "select count(*) from KnowledgeBase where status = 30"; //+
+                //" and mainURL not like \"%.gov\" and mainURL not like \"%.us\""; // added gov site exclusion
 
         String ExpiredCountQuery = "select count(*) from KnowledgeBase " +
                 "where to_days(now()) - to_days(discovered) > 30";
@@ -486,6 +489,8 @@ public class Spider extends Thread {
         control.setMySQLConnect(dBase);
         spiderLib = new spiderData(control);
         crawlerDB = new DB_Interface(control);
+
+        System.out.println("crawlInformationLinks!");
 
         try {
             switch (mode) {
@@ -571,6 +576,8 @@ public class Spider extends Thread {
                     //System.out.println("---------Unrecognized Crawler Mode!!!-----------");
                     this.statusMonitor.appendToErrorLog("---------Unrecognized Crawler Mode!!!-----------");
             } // database exploration mode
+
+            System.out.println("Number of links in database to crawl: " + queryCount+"\n")
 
             this.statusMonitor.appendToProcessLog("Number of links in database to crawl: " + queryCount+"\n");
             this.statusMonitor.appendToProcessLog("Maximum number of links this crawl: " + control.getLINK_LIMIT()+"\n");
