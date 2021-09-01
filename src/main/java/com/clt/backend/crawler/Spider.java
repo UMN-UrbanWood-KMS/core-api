@@ -438,7 +438,7 @@ public class Spider extends Thread {
 
         String UnexploredQuery = "select linkID, linkURL, level from KnowledgeBase " +
                 "where status = 30 " + // and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" +// added gov site exclusion
-                " ORDER BY RAND() LIMIT ?";
+                " ORDER BY linkID LIMIT ?";
 
         String ExpiredQuery = "select linkID, linkURL, level from KnowledgeBase " +
                 "where to_days(now())- to_days(discovered) > 30 ORDER BY RAND() LIMIT ?";
