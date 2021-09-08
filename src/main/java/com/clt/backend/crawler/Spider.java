@@ -437,8 +437,8 @@ public class Spider extends Thread {
         crawlerURL url;
 
         String UnexploredQuery = "select linkID, linkURL, level from KnowledgeBase " +
-                "where status = 30 " + // and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" +// added gov site exclusion
-                " ORDER BY linkID LIMIT ?";
+                "where status = 30 and mainURL not like \"%.gov\" and mainURL not like \"%.us\"" + // added gov site exclusion
+                " ORDER BY RAND() LIMIT ?";
 
         String ExpiredQuery = "select linkID, linkURL, level from KnowledgeBase " +
                 "where to_days(now())- to_days(discovered) > 30 ORDER BY RAND() LIMIT ?";
@@ -463,8 +463,8 @@ public class Spider extends Thread {
         String ErrorCorrectCountQuery = "select count(*) from KnowledgeBase " +
                 "where status = 50";
 
-        String UnexploredCountQuery = "select count(*) from KnowledgeBase where status = 30"; //+
-                //" and mainURL not like \"%.gov\" and mainURL not like \"%.us\""; // added gov site exclusion
+        String UnexploredCountQuery = "select count(*) from KnowledgeBase where status = 30" +
+                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\""; // added gov site exclusion
 
         String ExpiredCountQuery = "select count(*) from KnowledgeBase " +
                 "where to_days(now()) - to_days(discovered) > 30";
@@ -472,7 +472,7 @@ public class Spider extends Thread {
         String HighYieldCountQuery = "select count(linkID) from KnowledgeBase "+
                 "where status = 30 and mainURL in "+
                 "(select mainURL from KnowledgeBase where golive is true)" +
-                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\" ";
+                " and mainURL not like \"%.gov\" and mainURL not like \"%.us\" "; // added gov site exclusion
 
 
         String GovSiteCountQuery = "Select count(linkID) from KnowledgeBase "+
