@@ -187,8 +187,8 @@ public class StatusMonitor extends Thread {
 
 
     void incrementExploredLinkCount(int incr) {
-        System.out.println("Incremented explored link discovery count "+incr);
-        this.ProcessLog.append("Incremented explored link discovery count "+incr);
+        //System.out.println("Incremented explored link discovery count "+incr);
+        //this.ProcessLog.append("Incremented explored link discovery count "+incr);
         this.LinksExplored += incr;
         lastUpdated = Instant.now();
     }

@@ -958,8 +958,8 @@ public class Spider extends Thread {
             link.setLinkTitle(linkTitle);
             link.setSynopsis(synopsis);
 
-            control.getMonitor().appendToProcessLog("SynopsisExtraction:");
-            control.getMonitor().appendToProcessLog(synopsis);
+            //control.getMonitor().appendToProcessLog("SynopsisExtraction:");
+            //control.getMonitor().appendToProcessLog(synopsis);
 
             if (matchKeywordCount > 0) {
                 link.buildKeywordList();
@@ -1057,8 +1057,8 @@ public class Spider extends Thread {
             if (pdfLinks == null)  // no additional links to examine
                 return(1);
 
-            this.statusMonitor.appendToProcessLog("Processing pdfLinks...");
-            this.statusMonitor.appendToProcessLog(pdfLinks.size() + " links to process");
+            this.statusMonitor.appendToProcessLog("Processing pdfLinks...\n");
+            this.statusMonitor.appendToProcessLog(pdfLinks.size() + " links to process\n");
 
             /*
              * After the main link has been explored. AdminOveride is no longer in effect.
