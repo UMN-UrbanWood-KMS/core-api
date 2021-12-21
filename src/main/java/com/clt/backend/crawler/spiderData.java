@@ -18,7 +18,7 @@ public class spiderData {
 
     private static final int MAX_SEARCH_KEYWORDS = 500;
     private static final int MAX_EXCLUDE_KEYWORDS = 250;
-    private static final int MAX_EXCLUDE_SITES = 750;
+    private static final int MAX_EXCLUDE_SITES = 1000;
     private static final int MAX_SUB_URL_EXCLUDES = 500;
     private static final int MAX_TLD_CODES = 250;
 
