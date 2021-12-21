@@ -699,10 +699,14 @@ public class Spider extends Thread {
                 printToExcelLog("Malformed or admin excluded URL/Site link specified.\n");
                 printToExcelLog("Link not processed to maintain database integrity.\n");
             }
-            if (link.getLinkID() > 0)
-                link.delete();
-            return -1;
-        }
+
+            if (!adminOveride) {
+                if (link.getLinkID() > 0)
+                    link.delete();
+
+                return -1;
+            }
+        } // invalid or excluded URL
 
         /*
          * see if the link's information is still up to date.  if so, halt processing of the link.
