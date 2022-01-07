@@ -91,7 +91,7 @@ public interface KnowledgeBase_Repository extends CrudRepository<KnowledgeBase, 
     @Query("SELECT link from KnowledgeBase link where link.category is not null and link.keywordCount > 0 and link.isRelevant = true and link.goLive = true order by link.lastExplored desc")
     List<KnowledgeBase> getLivePapers();
 
-    @Query("SELECT link from KnowledgeBase link where link.category is not null and link.keywordCount > 0 and link.isRelevant = false order by link.lastExplored desc")
+    @Query("SELECT link from KnowledgeBase link where link.category is not null and link.keywordCount > 1 and link.isRelevant = false order by link.lastExplored desc")
     @Cacheable("junk")
     List<KnowledgeBase> getAllJunkPapers();
 
