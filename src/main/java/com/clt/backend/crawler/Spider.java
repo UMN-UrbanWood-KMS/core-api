@@ -23,11 +23,11 @@ package com.clt.backend.crawler;
 
 //import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.apache.tika.exception.TikaException;
+//import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.sax.BodyContentHandler;
-import org.apache.tika.parser.html.HtmlParser;
+//import org.apache.tika.parser.html.HtmlParser;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -63,7 +63,6 @@ import java.util.regex.Pattern;
 import com.clt.restlayer.dao.KnowledgeBase_Repository;
 import com.clt.restlayer.model.KnowledgeBase;
 //import org.springframework.beans.factory.annotation.Autowired;
-
 //import javax.swing.text.Document;
 
 public class Spider extends Thread {
@@ -1163,92 +1162,6 @@ public class Spider extends Thread {
         return linkList;
     } // extractLinks
 
-
-    /**
-     * Removes incomplete sentences at the top of a web document. Including, menu text, titles, and slogans. This
-     * results in a much cleaner text body. This also removes keywords that are present in the menu text that can
-     * cause false positives and mis categorization of the web page.
-     * @since 11, June 2021
-     * @return String contents of website
-
-    public String extractBody(String resourceText) {
-        String htmlBody =null;
-
-        try {
-            Metadata metadata = new Metadata();
-            BodyContentHandler handler = new BodyContentHandler();
-            ParseContext pcontext = new ParseContext();
-
-            InputStream is = new ByteArrayInputStream(resourceText.getBytes(StandardCharsets.UTF_8));
-
-            HtmlParser htmlparser = new HtmlParser();
-            htmlparser.parse(is, handler, metadata, pcontext);
-            htmlBody = handler.toString();
-            is.close();
-        } catch (Exception e) {
-            System.out.println("extraction of html body failed!");
-        }
-
-        //remove incomplete sentences
-        int i = 0;
-        int wordCount = 0;
-        int wordlength = 0;
-        int whitespaceCount = 0;
-
-        StringBuilder paragraph = new StringBuilder();
-        StringBuilder sentence = new StringBuilder();
-        StringBuilder word = new StringBuilder();
-
-        while (i < htmlBody.length()) {
-            char c = htmlBody.charAt(i);
-            if (c > 32 && c < 127) { // valid character;
-                if (wordlength == 0)
-                    word = new StringBuilder();
-                word.append(c);
-                whitespaceCount = 0;
-                wordlength++;
-            } else {				// whitespace
-                if (whitespaceCount == 0) {
-                    // first whitespace
-                    if (wordlength >= 1) {
-                        // whitespace marks the end of a word.
-                        sentence.append(" ");
-                        sentence.append(word);
-                        wordlength = 0;
-                        wordCount++;
-                    }
-                } else if (whitespaceCount >=1) {
-                    // > 1 consecutive whitespace
-                    if (wordCount > 5) {  // min of 4 words needed to make a sentence
-                        String tempSentence = sentence.toString();
-                        if (!(tempSentence.equalsIgnoreCase(" Caring for the land and serving people"))) { // filter out the FS slogan
-                            paragraph.append(" ");
-                            paragraph.append(sentence);
-                        } // Not the FS slogan.  Will other common slogans be added.
-                    }
-                    sentence.delete(0, sentence.length());
-                    wordCount = 0;
-                }
-                whitespaceCount++;
-            }
-            i++;
-            //System.out.println("[["+c+"]] <"+word.toString()+"> <"+sentence.toString()+">");
-        } // while
-        if (wordCount > 5) {
-            paragraph.append(" ");
-            paragraph.append(sentence);
-        }
-
-		System.out.println("========================================================================================");
-		System.out.println("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ");
-		System.out.println(paragraph.toString().trim());
-		System.out.println("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ");
-		System.out.println("========================================================================================");
-
-        return paragraph.toString().trim();
-    } // extractBody
-
- */
 
 
     /**
