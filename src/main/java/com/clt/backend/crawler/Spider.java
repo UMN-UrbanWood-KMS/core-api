@@ -3,7 +3,7 @@ package com.clt.backend.crawler;
 
 /**
  * Spider: the main controller class for the crawler processes that seed and crawl
- *  the web for web for information related to urban wood.
+ *  the web for information related to urban wood.
  * <p>
  * Note, references to the dataInjector have been commented out in this source code.
  * The dataInjector class is used to update the running springboot framework with
@@ -11,47 +11,47 @@ package com.clt.backend.crawler;
  * between react/javascript and mysql, but it is not certain at project start.
  * </p><p>
  * Also commented out are uses of the CLTFilteredClassifier & BinaryFilteredClassifier
- * Code Last Modified: 31-October-2019
+ * Code Last Modified: 17-June-2022
  * </p>
- * @// TODO: 10/31/19 in processURL, the type of link, the information category, and the extraction of the links
- * @// TODO: 10/31/19 synopsis, title, and author list is not currently being performed.
+ * @TODO: keyword linkage with url is not currently tracking for all urls explored.
  * @class Spider
  * @author Ed Thomas
- * @version 1.5, 31-August-2021
+ * @version 2.0a  17-June-2022
  *
  */
 
-//import com.fasterxml.jackson.databind.ObjectMapper;
 
-//import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.sax.BodyContentHandler;
-//import org.apache.tika.parser.html.HtmlParser;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
-//import org.xml.sax.SAXException;
 import com.clt.backend.ClassifyService.ClassifyService;
 import com.clt.backend.ClassifyService.Predict.Prediction;
 import com.clt.backend.ClassifyService.Predict.Response;
 import com.clt.backend.ClassifyService.Util;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PrintWriter;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.sql.*;
 
 import java.net.URL;
 import java.net.HttpURLConnection;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,11 +59,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import com.clt.restlayer.dao.KnowledgeBase_Repository;
-import com.clt.restlayer.model.KnowledgeBase;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import javax.swing.text.Document;
 
 public class Spider extends Thread {
     private mysqlConnect dBase;
@@ -76,13 +71,10 @@ public class Spider extends Thread {
     private  HibernateDataInjector dataInjector;
 
 
-    //private static final int STATUS_EXPLORED_F   =  0; // no product keywords found
-    //private static final int STATUS_EXPLORED_J   =  5; // Junk/exclusion keyword found
+    private static final int STATUS_EXPLORED_F   =  0; // no product keywords found
+    private static final int STATUS_EXPLORED_J   =  5; // Junk/exclusion keyword found
     private static final int STATUS_EXPLORED_A   = 10; // CLT Product/species keywords found
     private static final int STATUS_UNEXPLORED   = 30;
-    //private static final int STATUS_INCOMPLETE   = 35;
-    //private static final int STATUS_DISALLOWED   = 40;
-    //private static final int STATUS_NOT_FOUND    = 44;
     private static final int STATUS_WEB_ERROR    = 50;
 
     private FileWriter write;
@@ -152,9 +144,6 @@ public class Spider extends Thread {
             case CrawlerControl.CRAWL:
                 crawlInformationLinks(this.crawlOption);
                 break;
-            case CrawlerControl.LINK_FILE:
-                fileExplore(this.Path);
-                break;
             case CrawlerControl.EXCEL_FILE:
                 crawlExcel(this.Path);
                 break;
@@ -162,6 +151,9 @@ public class Spider extends Thread {
                 addLink(this.Path);
                 break;
         /*
+            case CrawlerControl.LINK_FILE:
+                fileExplore(this.Path);
+                break;
             case CrawlerStatus.UPDATE:
                 Update_CrawlerDB updateDB = new Update_CrawlerDB(this.dataInjector, statusMonitor);
                 updateDB.RemoveUNCrawledDuplicates();
@@ -326,8 +318,8 @@ public class Spider extends Thread {
      * that can be explored to rapidly build the database.  Once we get database initialized, we will want
      * to pursue a more tradition web crawl approach.
      * @since Version 1. Modified 16-October-2019
-     * @param Path String contain an absolute file path to an html file containing a set of links.
-     */
+     * @param Path String contain an absolute file path to a html file containing a set of links.
+
     private void fileExplore(String Path) {
         Document doc=null;
         int linkCount=0, addedLinks;
@@ -415,7 +407,7 @@ public class Spider extends Thread {
 
         dBase.dbClose();
     } // fileExplore
-
+    */
 
 
     /**
@@ -658,28 +650,26 @@ public class Spider extends Thread {
 
 
     /**
-     *  Crawls the the UW_Knowledgebase link specified in the parameter list and stores all
+     *  Crawls the UW_Knowledgebase link specified in the parameter list and stores all
      *  keyword and sub-url links.
      *
-     * @since  Version 1, modified: 24-November-2020
+     * @since  Version 1, modified: 16-June-2022
      * @param link UW_Knowledgebase link to be explored.
      * @param excelData optional excel data element containg admin supplied data to supplant the crawled link data.
      * @param adminOveride Indicated if this link is being directly supplied by the admin for addition to the database.
      *
-     * @// TODO: 10/31/19 Incorporate text extraction call/methods to extract synopsis of the link.
+     * @TODO: 10/31/19 Incorporate text extraction call/methods to extract synopsis of the link.
+     * @TODO: 16/JUN/22 Note that the canned search determination is performed, but not used in this version.
      */
     private int processURL(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride)
     {
         int matchKeywordCount=0, linkCount=0;
-        Document doc;
         String linkTitle = "";
         String category="undetermined", bodyText="", synopsis="";
-        Elements doclinks = null;
         List<String> pdfLinks = null;
         FindKeywords finder;
         FindExclusionKeywords excluder;
-        boolean junkLink = false, cannedSearch = false;
-        //ObjectMapper mapper = new ObjectMapper();
+        boolean junkLink = false;
 
         if (excelData !=null)
             adminOveride = true;
@@ -834,7 +824,7 @@ public class Spider extends Thread {
                     link.buildKeywordList();
                     link.updateLastExplored();
                     link.DataArbitration(excelData, null);
-                    link.setStatus(control.STATUS_EXPLORED_A);
+                    link.setStatus(STATUS_EXPLORED_A);
                     link.setGoLive(true);
                     link.setLevel(1);
                     link.save();
@@ -850,14 +840,9 @@ public class Spider extends Thread {
 
 
         try {
-            doc = null;
-            bodyText = null;
-
-            ScraperControl scraper = new ScraperControl(link, adminOveride, this.threadID);
-            if (scraper.isErrorCondition()) {
-                System.out.println("Scraper encountered an error! throwing local exception");
-                throw new URL_ProcessException("Scraper Control failed to connect and download link!");
-            }
+            httpScraper scraper = new httpScraper(link.getURL().getURL());
+            if (scraper.isErrorCondition())
+                throw new URL_ProcessException("Scraper Control failed to connect and download link! ErrorCode = "+scraper.getErrorCode());
 
             /*
              * The explored link was actually a 'hidden' link to a resource (.pdf, .ppt, doc, etc.). Need to
@@ -869,49 +854,41 @@ public class Spider extends Thread {
                 return 1;
             }
 
-            if (scraper.isChromeDownload()) {
-                bodyText = scraper.getBodyText();
-                pdfLinks = scraper.getLinks();
-                linkTitle = scraper.getPageTitle();
-            } else {
-                doc = scraper.gethttpDoc();
-                if (doc != null) {
-                   doclinks = doc.select("a[href]");
-                   linkTitle = doc.title();
-                   bodyText = doc.body().text();
+            bodyText = scraper.getBodyText();
+            pdfLinks = scraper.getLinks();
+            linkTitle = scraper.getPageTitle();
 
-                   if (bodyText.contains("Abstract"))
-                       bodyText= bodyText.substring(bodyText.indexOf("Abstract", bodyText.length()));
-                }
-            }
+            if (bodyText.contains("Abstract"))
+                bodyText= bodyText.substring(bodyText.indexOf("Abstract", bodyText.length()));
 
             if (linkTitle != null) {
+                // see if linkTitle indicates a junk record.
                 if (linkTitle.contains(". com /") || linkTitle.contains(". org /") ||
                     linkTitle.contains("<lastBuildDate>") || linkTitle.contains("<description>") ||
                     linkTitle.contains("<pubDate>"))
-                    return 0;
+
+                    junkLink = true;
             }
 
-            if (bodyText == null)
-                throw new URL_ProcessException("Scraper Control returned null documents, download failure!");
-
             excluder = new FindExclusionKeywords(bodyText, spiderLib);
-            junkLink = excluder.find();
+            if (!junkLink)
+                junkLink = excluder.find();
 
-            // see if the link is a permanent search / canned results/search page
+            /* see if the link is a permanent search / canned results/search page
             if (linkTitle.toLowerCase().contains(" search") ||
                     linkTitle.toLowerCase().contains("search results") ||
                     linkTitle.equalsIgnoreCase("search") ||
                     link.getURL().getURL().toLowerCase().contains("dosearch"))
                 cannedSearch = true;
+            */
 
             if (adminOveride) {// for admin supplied links all links are assumed good...
                 junkLink = false;
-                cannedSearch = false;
+                //cannedSearch = false;
             }
 
             if (junkLink) {
-                link.setStatus(control.STATUS_EXPLORED_J);
+                link.setStatus(STATUS_EXPLORED_J);
                 link.updateLastExplored();
                 link.save();
                 System.out.println("Back from save 893");
@@ -941,37 +918,23 @@ public class Spider extends Thread {
             }
             this.statusMonitor.appendToProcessLog("keyword Count: "+ matchKeywordCount + "\n");
 
-            /* Typically, the bodyText has html menu/header text at the beginning. Attempt to
-             * Remove this by stripping away all text up to the first period. Note, this will
-             * remove the first sentence, but results in overall a clean synopsis.
-             */
-            if (bodyText.length() > 1) {
-                int periodPos = bodyText.indexOf('.');
-                if (periodPos < 0) periodPos = 0;
-                String strippedBodyText = bodyText.substring(periodPos, bodyText.length());
-
-                // See if there is potentially enough information in the stripped text body...
-                if (strippedBodyText.length() > 128)
-                    bodyText = strippedBodyText;
-            }
-
             SynopsisExtraction extractor = new SynopsisExtraction(control, link.getURL());
             synopsis = extractor.process(bodyText, 1024);
-            synopsis = synopsis.substring(0, Math.min(1024, synopsis.length()));
-            link.setLinkTitle(linkTitle);
             link.setSynopsis(synopsis);
+            link.setLinkTitle(linkTitle);
+
 
             //control.getMonitor().appendToProcessLog("SynopsisExtraction:");
             //control.getMonitor().appendToProcessLog(synopsis);
 
             if (matchKeywordCount > 0) {
                 link.buildKeywordList();
-                link.setStatus(control.STATUS_EXPLORED_A);
+                link.setStatus(STATUS_EXPLORED_A);
 
                 /*
                  * If at least one keyword was found, then attempt classification.
                  */
-                if (bodyText != null) {
+                if (bodyText.length() > 10) {
                     ClassifyService cs = new ClassifyService();
                     Response response = new Response();
                     try {
@@ -1003,7 +966,7 @@ public class Spider extends Thread {
                 if (excelData != null)
                     printToExcelLog("| Crawler determined category: "+link.getCategory()+"\r\n");
             } else { // no keywords found
-                link.setStatus(control.STATUS_EXPLORED_F);
+                link.setStatus(STATUS_EXPLORED_F);
                 link.setCategory(category);
             }
 
@@ -1025,9 +988,9 @@ public class Spider extends Thread {
             if (excelData != null) {
                 printToExcelLog("Error: Exception encountered retrieving web document. Document not stored!");
                 link.DataArbitration(excelData, null);
-                link.setStatus(control.STATUS_EXPLORED_A);
+                link.setStatus(STATUS_EXPLORED_A);
             } else {
-                link.setStatus(control.STATUS_WEB_ERROR);
+                link.setStatus(STATUS_WEB_ERROR);
             }
             link.updateLastExplored();
             link.save(adminOveride);
@@ -1035,33 +998,14 @@ public class Spider extends Thread {
             return 0;
         }
 
-        try {
+        try { // Examine any links found at the current URL
             if (matchKeywordCount < 1 && link.getLevel() >= control.getNO_KEYWORD_SEARCH_DEPTH())
                 return 1; // we have reached max traverse depth for links that have no relevant keywords
 
-            /*
-             * Convert the JSoup Element list to a proper String ArrayList -- the same storage container
-             * as used for links discovered in the chrome pdf file. Allows use of same code to process
-             * the list of links, below.
-             */
-            if (doclinks != null) {
-                String tempLink;
-                pdfLinks = new ArrayList<String>();
-                for (Element dlink : doclinks) {
-                    tempLink = dlink.attr("abs:href");
-                    if (tempLink.length() > 8) // exclude too short, erroneous links
-                        pdfLinks.add(tempLink);
-                }
-            }
-
-            /*
-             *  examine any links found at the current URL
-             */
             if (pdfLinks == null)  // no additional links to examine
                 return(1);
 
-            this.statusMonitor.appendToProcessLog("Processing pdfLinks...\n");
-            this.statusMonitor.appendToProcessLog(pdfLinks.size() + " links to process\n");
+            this.statusMonitor.appendToProcessLog("Processing "+pdfLinks.size()+" Links...\n");
 
             /*
              * After the main link has been explored. AdminOveride is no longer in effect.
@@ -1100,7 +1044,7 @@ public class Spider extends Thread {
                             //this.statusMonitor.appendToProcessLog(" * a: <" + subLink.getURL().getURL() + "> \n");
                             //isRelevant is set to false as they are unexplored child links
                             subLink.setDiscovered();
-                            subLink.setStatus(control.STATUS_UNEXPLORED);
+                            subLink.setStatus(STATUS_UNEXPLORED);
                             subLink.getNewLinkID();
                             if (subLink.getURL().getURL().equals(link.getURL().getURL()))
                                 subLink.setLevel(link.getLevel());
@@ -1253,7 +1197,7 @@ public class Spider extends Thread {
                                 Path resourcePath, int level) {
         FindKeywords finder;
         String category = "undetermined";
-        boolean junk = false, isRelevant = false;
+        boolean junk = false; //, isRelevant = false;
         TikaParse tikaparser;
         String resourceText = "";
         Keywords keywords = link.getKeywords();
@@ -1346,8 +1290,8 @@ public class Spider extends Thread {
          * if not an admin supplied link, and junk or exclusionary keywords found,
          * store the link and its status in the database
          */
-        if (!adminOveride && excelData == null && junk==true) {
-            link.setStatus(control.STATUS_EXPLORED_J);
+        if (!adminOveride && excelData == null && junk) {
+            link.setStatus(STATUS_EXPLORED_J);
             link.updateLastExplored();
             link.save();
             System.out.println("Back from save 1404");
@@ -1366,7 +1310,7 @@ public class Spider extends Thread {
             matchKeywordCount = finder.find2();
         }
 
-        if (adminOveride == true || excelData != null) {
+        if (adminOveride|| excelData != null) {
             link.setGoLive(true);
             if (matchKeywordCount == 0) {
                 matchKeywordCount = 5;
@@ -1382,7 +1326,7 @@ public class Spider extends Thread {
 
         if (matchKeywordCount > 0) {
             link.buildKeywordList();
-            link.setStatus(control.STATUS_EXPLORED_A);
+            link.setStatus(STATUS_EXPLORED_A);
             if (link.getKeywords().isExtendedMatch()) {
                 statusMonitor.appendToProcessLog("---> Keyword matches: " + matchKeywordCount + "\n");
 
@@ -1439,50 +1383,27 @@ public class Spider extends Thread {
                 }
 
                 if (emptyAbstract) {
-                    System.out.println("ERROR:: GROBID results not available for "+filePath);
+                    //System.out.println("ERROR:: GROBID results not available for "+filePath);
 
                     /*
-                     * Just in case the grobid synopsis extraction fails, attempt to do a pure
+                     * Just in case the GROBID synopsis extraction fails, attempt to do a pure
                      * text synopsis extraction and save the results to the Link synopsis element.
                      */
                     SynopsisExtraction extractor = new SynopsisExtraction(control, link.getURL());
                     String tempSynopsis = extractor.process(resourceText, 1024);
-                    tempSynopsis = tempSynopsis.substring(0, Math.min(1024, tempSynopsis.length()));
+                    //tempSynopsis = tempSynopsis.substring(0, Math.min(1024, tempSynopsis.length()));
 
                     link.setSynopsis(tempSynopsis);
                 }
             }
         } else {
-            link.setStatus(control.STATUS_EXPLORED_F);
+            link.setStatus(STATUS_EXPLORED_F);
             link.setCategory(category);
         }
 
         link.updateLastExplored();
         link.DataArbitration(excelData, infoMap);
         link.save(adminOveride);
-        System.out.println("Back from save 1507");
-
-        /*
-         * Store the downloaded document in the Downloads Table. Note, the document is added to the
-         * Downloads table if it contains keywords.
-
-        try {
-            Connection connection = control.getMySQLConnect().getConnection();
-            String UploadDocument = "insert into Downloads (linkID, filename, document) values (?, ?, ?)";
-            PreparedStatement ps =  connection.prepareStatement(UploadDocument);
-            ps.setInt(1, link.getLinkID());
-            ps.setString(2, filePath);
-            ps.setString(3, resourceText);
-            ps.executeUpdate();
-            ps.close();
-
-            statusMonitor.appendToProcessLog("File: "+filePath+" Stored in UrbanWoodDN.Downloads\n");
-
-        } catch (Exception e) {
-            statusMonitor.appendToProcessLog(e.getMessage());
-            e.printStackTrace();
-        }
-        */
 
         if (excelData != null) {
             printToExcelLog("| Keywords found:" + matchKeywordCount + "\r\n");
@@ -1530,7 +1451,7 @@ public class Spider extends Thread {
                             control.CourtesyPause();
                             resourceInterceptor(subLink, null, false, null,level+1);
                         } else {                       // Standard web page link
-                            subLink.setStatus(control.STATUS_UNEXPLORED);
+                            subLink.setStatus(STATUS_UNEXPLORED);
                             subLink.save();
                             System.out.println("Back from save 1574");
                         } // link type
