@@ -1,10 +1,10 @@
 package com.clt.backend.crawler;
 
-/**
- * SynopsisExtraction
- *
- * Based upon source code from Karim Oumghar
- *       https://github.com/karimo94/Text-Summarizer
+/*
+  SynopsisExtraction
+
+  Based upon source code from Karim Oumghar
+        https://github.com/karimo94/Text-Summarizer
  */
 
 import java.util.Map;
@@ -30,6 +30,7 @@ public class SynopsisExtraction {
         this.mainURL = url.getMainURL();
     }
 
+    @SuppressWarnings("ControlFlowStatementWithoutBraces")
     private Map<String, Integer> getWordCounts(String text)
     {
         Map<String,Integer> allWords = new HashMap<String, Integer>();
@@ -39,21 +40,14 @@ public class SynopsisExtraction {
          * so if a word appears multiple times, increment the word count for that particular word
          * if a word appears only once, add the new word to the Map
          */
-        text.trim();
 
-        String[] words = text.split("\\s+");//split with white space delimiters
+        String[] words = text.split("\\s+"); //split with white space delimiters
 
-        for(int i = 0; i < words.length; i++)
-        {
-
-            if(allWords.containsKey(words[i]))//do a check to see if a word already exists in the collection
-            {
-                allWords.put(words[i], allWords.get(words[i]) + 2);
-            }
+        for (String word : words) {
+            if (allWords.containsKey(word)) //do a check to see if a word already exists in the collection
+                allWords.put(word, allWords.get(word) + 2);
             else
-            {
-                allWords.put(words[i], 1);
-            }
+                allWords.put(word, 1);
         }
         return allWords;
     }
@@ -74,12 +68,9 @@ public class SynopsisExtraction {
                 "what","when","where","which","while","who","whom","why","will","with",
                 "would","yet","you","your", "you're" };
 
-        for(int i= 0; i < stop_words.length; i++)
-        {
-            if(d.containsKey(stop_words[i]))
-            {
+        for (int i= 0; i < stop_words.length; i++) {
+            if (d.containsKey(stop_words[i]))
                 d.remove(stop_words[i]);
-            }
         }
 
         return d;
@@ -104,8 +95,10 @@ public class SynopsisExtraction {
         String pattern = "(?<!\\d)\\.(?!\\d)|(?<=\\d)\\.(?!\\d)|(?<!\\d)\\.(?=\\d)";
         Pattern pt = Pattern.compile(pattern);
 
-        String[] sentences = pt.split(text);
-        return sentences;
+        //String[] sentences = pt.split(text);
+        //return sentences;
+
+        return pt.split(text);
     }
 
 
@@ -242,8 +235,7 @@ public class SynopsisExtraction {
         text = text.replace("  ", " ");
 
         if (text.equals("") || text.equals(" ") || text.equals("\n")) {
-            String msg = "Nothing to summarize...";
-            return msg;
+            return "Nothing to summarize...";
         }
 
         //start with raw freqs
@@ -291,13 +283,10 @@ public class SynopsisExtraction {
         //construct the summary size out of select sentences
         StringBuilder summary = new StringBuilder();
 
-        for(String Sentence : sentences)//foreach string sentence in sentences list
-        {
-            if(setSummarySentences.contains(Sentence))
-            {
+        for (String Sentence : sentences) { //foreach string sentence in sentences list
+            if (setSummarySentences.contains(Sentence))
                 //produce each sentence with a bullet point and good amounts of spacing
                 summary.append(Sentence +  ". ");
-            }
         }
 
         //  s = s.replaceAll("[^a-zA-Z0-9] ,.", "");
