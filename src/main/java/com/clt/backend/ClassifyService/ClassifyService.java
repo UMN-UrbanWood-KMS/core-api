@@ -7,14 +7,13 @@ import com.clt.backend.ClassifyService.Predict.Params;
 import com.clt.backend.ClassifyService.Predict.Response;
 
 import java.net.URI;
-import java.net.http.HttpClient;  // java.net phased out in 2017.
-import java.net.http.HttpRequest; // java.net not present in Java 14.
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 
 
 public class ClassifyService {
-
     private HttpClient httpClient;
     private ObjectMapper mapper;
     private final String ENDPOINT = "http://127.0.0.1:8000/";
