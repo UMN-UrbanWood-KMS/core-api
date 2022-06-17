@@ -686,7 +686,7 @@ public class Spider extends Thread {
         } // invalid or excluded URL
 
         /*
-         * see if the link's information is still up to date.  if so, halt processing of the link.
+         * see if the link's information is still up-to-date.  if so, halt processing of the link.
          */
         if (!adminOveride || excelData != null) {
             if (link.isExpired())
@@ -786,10 +786,7 @@ public class Spider extends Thread {
 
         /*
          * Intercept links to web documents, download and index them to the link
-         * in the database. if the URL host reports 301: moved permanently error or
-         * a 303 redirection request.  Don't use the resource interceptor. let the
-         * resource fall through and let the chromium browser attempt to handle the
-         * resource
+         * in the database.
          */
         if (link.getURL().isResource() &&
                 !(link.getURL().getURLStatusCode() == 301 ||
@@ -823,7 +820,7 @@ public class Spider extends Thread {
                 }
                 return 0;
             }
-            return 1;  // Resource file is a terminate, so no further links were added.
+            return 1;  // The link was a resource file, so no further links were added.
         } // trap pdf and other content files of interest
 
 
@@ -834,7 +831,7 @@ public class Spider extends Thread {
 
             /*
              * The explored link was actually a 'hidden' link to a resource (.pdf, .ppt, doc, etc.). Need to
-             * pass the link object and the path to the downloaded file off the to resource interceptor.
+             * pass the link object and the path to the downloaded file to the resource interceptor.
              */
             if (scraper.isResourceFileDownloaded()) {
                 Path resourceFile = scraper.getResourceFilePath();
@@ -1190,7 +1187,7 @@ public class Spider extends Thread {
         String resourceText = "";
         Keywords keywords = link.getKeywords();
         Map<String, String> infoMap = new HashMap<String, String>();
-        String fileTitle, filePath = "";
+        String fileTitle, filePath;
 
         System.out.println("ResourceInterceptor starting...");
 
@@ -1218,7 +1215,7 @@ public class Spider extends Thread {
                 if (ResourceDownloader(link.getURL().getURL(), filePath)) {
                     /*
                      * If the resource still exists under the same name, it likely has not been
-                     * changed, therefore update the explore date of the resource and return.
+                     * changed, therefore update the explored date of the resource and return.
                      * However, if excelData is set, then the user is wanting to update an
                      * existing record in the database, with user-supplied info.
                      */
