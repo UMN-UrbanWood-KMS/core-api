@@ -7,7 +7,11 @@ package com.clt.backend.crawler;
  *       https://github.com/karimo94/Text-Summarizer
  */
 
-import java.util.*;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.regex.Pattern;
 
 public class SynopsisExtraction {
@@ -15,9 +19,9 @@ public class SynopsisExtraction {
     StatusMonitor monitor;
     String mainURL;
 
-    public SynopsisExtraction(CrawlerControl control) {
-        this.control = control;
-        this.monitor = control.getMonitor();
+    public SynopsisExtraction() {
+        this.control = null;
+        this.mainURL = null;
     }
 
     public SynopsisExtraction(CrawlerControl control, crawlerURL url) {
@@ -25,7 +29,6 @@ public class SynopsisExtraction {
         this.monitor = control.getMonitor();
         this.mainURL = url.getMainURL();
     }
-
 
     private Map<String, Integer> getWordCounts(String text)
     {
@@ -81,7 +84,6 @@ public class SynopsisExtraction {
 
         return d;
     }
-
 
     private String[] getSentences(String text)
     {
@@ -175,46 +177,60 @@ public class SynopsisExtraction {
 		StringBuilder sentence = new StringBuilder();
 		StringBuilder word = new StringBuilder();
 
-		while (i < text.length()) {
-			char c = text.charAt(i);
-			if (c > 32 && c < 127) { // valid character;
-				if (wordlength == 0)
-					word = new StringBuilder();
-				word.append(c);
-				whitespaceCount = 0;
-				wordlength++;
-			} else {				// whitespace
-				if (whitespaceCount == 0) {
-					// first whitespace
-					if (wordlength >= 1) {
-						// whitespace marks the end of a word.
-						sentence.append(" ");
-						sentence.append(word);
-						wordlength = 0;
-						wordCount++;
-					}
-				} else if (whitespaceCount >=1) {
-					// > 1 consecutive whitespace
-					if (wordCount > 5) {  // min of 4 words needed to make a sentence
-						String tempSentence = sentence.toString();
-						if (!(tempSentence.trim().equalsIgnoreCase("Caring for the land and serving people")) &&
-                                !(tempSentence.trim().equalsIgnoreCase("National Genomics Center for Wildlife and Fish")) &&
-                                !(tempSentence.trim().equalsIgnoreCase("Wildlife and Terrestrial Ecosystems Research Centers and Groups")) &&
-                                !(tempSentence.trim().equalsIgnoreCase("Rocky Mountain Research Station ")) &&
-                                !(tempSentence.trim().equalsIgnoreCase("United States Department of Agriculture Search"))) {
-							paragraph.append(" ");
-							paragraph.append(sentence);
-							//paragraph.append(". ");
-						}
-					}
-					sentence.delete(0, sentence.length());
-					wordCount = 0;
-				}
-				whitespaceCount++;
-			}
-			i++;
-			//System.out.println("[["+c+"]] <"+word.toString()+"> <"+sentence.toString()+">");
-		} // while
+        while (i < text.length()) {
+            char c = text.charAt(i);
+            if (c > 32 && c < 127) { // valid character;
+                if (wordlength == 0)
+                    word = new StringBuilder();
+                word.append(c);
+                whitespaceCount = 0;
+                wordlength++;
+            } else {				// whitespace
+                if (whitespaceCount == 0) {
+                    // first whitespace
+                    if (wordlength >= 1) {
+                        // whitespace marks the end of a word.
+                        sentence.append(" ");
+                        sentence.append(word);
+                        wordlength = 0;
+                        wordCount++;
+                    }
+                } else if (whitespaceCount >=1) {
+                    // > 1 consecutive whitespace
+
+                    if (wordCount > 5) {  // min of 4 words needed to make a sentence
+                        String tempSentence = sentence.toString();
+                        tempSentence.trim(); // didn't remove beginning spaces...
+                        tempSentence.startsWith(" ");
+                            tempSentence = tempSentence.substring(1,tempSentence.length());
+                        if (tempSentence.endsWith("."))
+                            tempSentence = tempSentence.substring(0,tempSentence.length()-1);
+
+                        //System.out.println("<<"+tempSentence+">>");
+
+                        if (!(tempSentence.equalsIgnoreCase("Caring for the land and serving people")) &&
+                            !(tempSentence.equalsIgnoreCase("A .gov website belongs to an official government organization in the United States")) &&
+                            !(tempSentence.equalsIgnoreCase("An official website of the United States government")) &&
+                            !(tempSentence.trim().equalsIgnoreCase("National Genomics Center for Wildlife and Fish")) &&
+                            !(tempSentence.trim().equalsIgnoreCase("Wildlife and Terrestrial Ecosystems Research Centers and Groups")) &&
+                            !(tempSentence.trim().equalsIgnoreCase("Rocky Mountain Research Station ")) &&
+                            !(tempSentence.trim().equalsIgnoreCase("United States Department of Agriculture Search")) &
+                            !(tempSentence.equalsIgnoreCase(") or https:// means you ve safely connected to the .gov website. Share sensitive information only on official, secure websites"))
+                        ) { // filter out the FS slogan
+                            paragraph.append(" ");
+                            paragraph.append(tempSentence);
+                            paragraph.append(".");
+                        } // Not FS slogan or other common sentence/slogan.
+                    }
+                    sentence.delete(0, sentence.length());
+                    wordCount = 0;
+                }
+                whitespaceCount++;
+            }
+            i++;
+            //System.out.println("[["+c+"]] <"+word.toString()+"> <"+sentence.toString()+">");
+        } // while
+
 		if (wordCount > 5) {
 			paragraph.append(" ");
 			paragraph.append(sentence);
@@ -222,18 +238,10 @@ public class SynopsisExtraction {
 		}
 
         text = paragraph.toString().trim();
-
         text = text.trim();
-
-        // remove new lines (Windows and Unix)
-        //text = text.replace("\r\n", " ").replace("\n", " ");
-        // remove tabs
-        //text = text.replace("\t", " ");
-
-        // remove extra spaces
         text = text.replace("  ", " ");
 
-        if(text.equals("") || text.equals(" ") || text.equals("\n")) {
+        if (text.equals("") || text.equals(" ") || text.equals("\n")) {
             String msg = "Nothing to summarize...";
             return msg;
         }
