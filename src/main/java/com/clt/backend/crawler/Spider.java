@@ -13,7 +13,7 @@ package com.clt.backend.crawler;
  * Also commented out are uses of the CLTFilteredClassifier & BinaryFilteredClassifier
  * Code Last Modified: 17-June-2022
  * </p>
- * @TODO: keyword linkage with url is not currently tracking for all urls explored.
+ * //TODO: keyword linkage with url is not currently tracking for all urls explored.
  * @class Spider
  * @author Ed Thomas
  * @version 2.0a  17-June-2022
@@ -70,31 +70,16 @@ public class Spider extends Thread {
     private String Path; //path to file or URL to be processed and loaded
     private  HibernateDataInjector dataInjector;
 
-
     private static final int STATUS_EXPLORED_F   =  0; // no product keywords found
     private static final int STATUS_EXPLORED_J   =  5; // Junk/exclusion keyword found
     private static final int STATUS_EXPLORED_A   = 10; // CLT Product/species keywords found
     private static final int STATUS_UNEXPLORED   = 30;
     private static final int STATUS_WEB_ERROR    = 50;
 
-    private FileWriter write;
     private PrintWriter excelOutput;
     private spiderData spiderLib;
     private CrawlerControl control;
 
-
-    public Spider(int mode, int option, String path, HibernateDataInjector di) {
-        control = new CrawlerControl();
-        control.setLINK_LIMIT(10000);
-        control.setDataInjector(di);
-
-        this.runMode = mode;
-        this.crawlOption = option;
-        this.Path = path;
-        this.statusMonitor = null;
-        this.dataInjector = di;
-        this.threadID = 999;
-    }
 
     /**
      * Depending on operating mode, Path can be one of the following
@@ -170,16 +155,17 @@ public class Spider extends Thread {
                 DB_Stats stats = new DB_Stats();
                 break;
         */
-            default:
         }
+
         this.stop();
     } // run
 
 
-
     /**
-     * method allows an admin supplied URL to be directly passed to the crawler and processed immediately.
-     *
+     * <p>
+     * addLink: Gateway to load an admin supplied URL be directly into the crawler and \
+     *          have it processed immediately.
+     * </p>
      * @since version 1.0, Modified 16-October-2019
      * @param URL_Path string containing url to be processed
      */
@@ -241,6 +227,7 @@ public class Spider extends Thread {
         int addedLinks;
         boolean fatalError = false;
         String excelURL;
+        FileWriter write;
 
         dBase = new mysqlConnect();
         dBase.dbConnect();
@@ -311,7 +298,7 @@ public class Spider extends Thread {
     } // crawlExcel
 
 
-    /**
+    /*
      * Reads the data seeding information from an initialization html file. Each URL is passed to processURL
      * where it reads the web page, searches for keywords and stores links for future examination by the spider.
      * Note: While this isn't a true search engine approach, it gives the database a set of high-yield links
@@ -418,6 +405,7 @@ public class Spider extends Thread {
      * @param mode integer specifying operation mode. Valid options are: UPDATE_MODE, UNEXPLORED_MODE,
      * EXPIRED_MODE, and HIGH_YIELD_MODE
      */
+    @SuppressWarnings({"SqlNoDataSourceInspection", "SqlDialectInspection"})
     private void crawlInformationLinks(int mode) {
         int linkID,  count, queryCount=0, addedLinks;
         int updateDB_Counter;
@@ -658,15 +646,15 @@ public class Spider extends Thread {
      * @param excelData optional excel data element containg admin supplied data to supplant the crawled link data.
      * @param adminOveride Indicated if this link is being directly supplied by the admin for addition to the database.
      *
-     * @TODO: 10/31/19 Incorporate text extraction call/methods to extract synopsis of the link.
-     * @TODO: 16/JUN/22 Note that the canned search determination is performed, but not used in this version.
+     * //TODO 10/31/19 Incorporate text extraction call/methods to extract synopsis of the link.
+     * //TODO 16/JUN/22 Note that the canned search determination is performed, but not used in this version.
      */
     private int processURL(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride)
     {
         int matchKeywordCount=0, linkCount=0;
         String linkTitle = "";
         String category="undetermined", bodyText="", synopsis="";
-        List<String> pdfLinks = null;
+        List<String> pdfLinks;
         FindKeywords finder;
         FindExclusionKeywords excluder;
         boolean junkLink = false;
@@ -1086,8 +1074,8 @@ public class Spider extends Thread {
      *
      * @since 21-December-2018
      * @modified 10-June-2021; revised method to more efficient regular expresssion approach.
-     * @param resourceText
-     * @return String list of links
+     * @param: String containing information body with possibly embedded links.
+     * @return: String list of links
      */
     private List extractLinks(String resourceText) {
         String regex = "href\\s?=\\s?\"([^\"]+)\">";
