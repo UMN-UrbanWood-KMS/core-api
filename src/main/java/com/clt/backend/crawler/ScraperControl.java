@@ -18,7 +18,7 @@ package com.clt.backend.crawler;
  * @author Ed Thomas
  */
 
-import org.jsoup.nodes.Document;
+//import org.jsoup.nodes.Document;
 import java.nio.file.Path;
 import java.io.*;
 import java.net.*;
@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ScraperControl {
-    Document doc;
+    //Document doc;
     //String pdfdoc;
     jsScraper jsScraperThread;
     int threadID;
@@ -55,7 +55,7 @@ public class ScraperControl {
         chromeDownload = false;
         resourceFileDownloaded = false;
         int count, jsoupBodyLength=0;
-        this.doc=null;
+        //this.doc=null;
         this.threadID = threadID;
         this.ErrorMessage = "";
         jsScraperError = false;
@@ -87,7 +87,7 @@ public class ScraperControl {
 
                 if (!jsScraperError) {
                     if (jsScraperThread.isContentLoaded() && !jsScraperThread.isErrorCondition()) {
-                        doc = jsScraperThread.getSoupDoc();
+                        //doc = jsScraperThread.getSoupDoc();
                         //this.content = doc.body().text();
                     } else {
                         jsScraperError = true;
@@ -105,7 +105,7 @@ public class ScraperControl {
          * If document load via jsoup failed or uses https, then try to obtain the file using the
          * Selenium ChromeDriver.
          */
-        if (jsScraperError || link.getURL().isSSL() || chromeOnly || doc == null || jsoupBodyLength < 1024) {
+        if (jsScraperError || link.getURL().isSSL() || chromeOnly || /*doc == null || */jsoupBodyLength < 1024) {
             String fromServer;
 
             chromeDownload = true;
@@ -226,14 +226,14 @@ public class ScraperControl {
         return this.ErrorMessage;
     }
 
-    public Document gethttpDoc() {
+    /*public Document gethttpDoc() {
         return this.doc;
     }
 
     public boolean isChromeDownload() {
         return chromeDownload;
     }
-
+*/
     public String getBodyText() {
         return this.content;
     }
