@@ -279,17 +279,13 @@ public class UW_Knowledgebase {
                 throw new URL_ProcessException("URL encountered with trailing slash before save:");
 
             if (!isExistingLink()) {
-                //System.out.println("UW_Knowledgebase:: executing save");
                 this.control.getDataInjector().saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                         this.secondaryCategory, this.discovered, this.lastExplored, keywordCount, status,
                         keywordList, authors, category, goLive, isRelevant, this.linkType, year);
-                //System.out.println("UW_Knowledgebase:: save complete");
             } else {
-                //System.out.println("UW_Knowledgebase:: executing update");
                 this.control.getDataInjector().updateLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                         this.secondaryCategory, this.discovered, this.lastExplored, keywordCount, status,
                         keywordList, authors, category, goLive, isRelevant, this.linkType, year);
-                //System.out.println("UW_Knowledgebase:: update complete");
             }
         } catch (URL_ProcessException e) {
             control.getMonitor().appendToProcessLog("TRAILING SLASH ERROR!\n");
@@ -299,8 +295,13 @@ public class UW_Knowledgebase {
             return -1;
         }
 
-        keywords.delete(linkID);
-        keywords.save(linkID);
+        if (!keywords.delete(linkID)) {
+            control.getMonitor().appendToErrorLog("Error occurred in UW_knowledgebase.save when attempting to delete old keyword linkages.");
+        }
+
+        if (!keywords.save(linkID)) {
+            control.getMonitor().appendToErrorLog("Error occurred in UW_knowledgebase.save when attempting to save keyword linkages.");
+        }
 
         control.getMonitor().appendToProcessLog("LINK " + linkID + " UPDATED to Database!\n");
 

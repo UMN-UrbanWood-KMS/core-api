@@ -3,7 +3,7 @@ package com.clt.backend.crawler;
 /**
  * Urban product and species keyword storage and operations
  * <p>
- *   code last modified: 6-November-2020
+ *   code last modified: 21-June-2022
  * </p
  * @author Ed Thomas
  * @version 1.0
@@ -17,6 +17,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
+@SuppressWarnings({"SqlDialectInspection", "SqlNoDataSourceInspection"})
 public class Keywords {
     private int[] species, keywords;
     private int speciesCount, keywordCount;
