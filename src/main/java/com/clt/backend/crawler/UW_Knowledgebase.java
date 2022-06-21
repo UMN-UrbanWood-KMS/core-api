@@ -298,14 +298,6 @@ public class UW_Knowledgebase {
             e.printStackTrace();
             return -1;
         }
-        /*catch (SQLException e) {
-            e.printStackTrace();
-
-            control.getLogger().WriteErrMsg(e, url.getURL(), linkID, "KnowledgeBase:save (Error) Exception encountered during",
-                    "KnowledgeBase data insert!", true);
-            return -1;
-        }
-        */
 
         keywords.delete(linkID);
         keywords.save(linkID);

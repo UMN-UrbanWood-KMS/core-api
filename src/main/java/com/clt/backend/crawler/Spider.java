@@ -655,7 +655,7 @@ public class Spider extends Thread {
         String linkTitle = "";
         String category="undetermined", bodyText="", synopsis="";
         List<String> pdfLinks;
-        FindKeywords finder;
+        FindKeywords finder=null;
         FindExclusionKeywords excluder;
         boolean junkLink = false;
 
@@ -979,7 +979,6 @@ public class Spider extends Thread {
             }
             link.updateLastExplored();
             link.save(adminOveride);
-            System.out.println("Back from save 1009");
             return 0;
         }
 
@@ -1284,7 +1283,7 @@ public class Spider extends Thread {
             return true;
         }
 
-        finder = new FindKeywords(resourceText, spiderLib, link.getKeywords());
+        finder = new FindKeywords(resourceText, spiderLib, keywords);
         int matchKeywordCount = finder.find();
 
         this.statusMonitor.appendToProcessLog("ResourceInterceptor::KeywordMatchCount = "+matchKeywordCount);
