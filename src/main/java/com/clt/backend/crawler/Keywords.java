@@ -133,7 +133,6 @@ public class Keywords {
         for (i=0; i<keywordCount; i++) {
             j=0;
             done = false;
-
             while (!done && j<searchKeywordIDs.length) {
                 if (keywords[i] == searchKeywordIDs[j]) {
                     KeywordList += searchKeywords[j] +",";
@@ -227,6 +226,7 @@ public class Keywords {
             String keywordInsert = "insert into KeywordLinkage values (?, ?)";  // linkID, keywordID
 
             for (i=0; i<keywordCount; i++) {
+                this.control.getLogger().statusMonitor.appendToProcessLog("Saving keyword "+keywords[i]+ " for " + linkID);
                 try {
                     st = connection.prepareStatement(keywordInsert);
                     st.setInt(1, linkID);
@@ -244,6 +244,7 @@ public class Keywords {
 
             String speciesInsert = "insert into SpeciesLinkage values (?, ?)";  // linkID, keywordID
             for (i=0; i<speciesCount; i++) {
+                this.control.getLogger().statusMonitor.appendToProcessLog("Saving species "+species[i]+ " for " + linkID);
                 try {
                     st = connection.prepareStatement(speciesInsert);
                     st.setInt(1, linkID);
@@ -257,14 +258,12 @@ public class Keywords {
                             "tree species set related to specified linkID.", true);
                     return false;
                 } // try/catch
-
             } // speciesCount
-        } else {
+        } else { // linkID valid?
             this.control.getLogger().WriteErrMsg(null, "N/A", linkID,
                     "saveKeywords: Crawler attempted to save keyword and species associations",
-                    "for an invalid linkID.", true);
+                    "for an invalid linkID: "+linkID, true);
             return false;
-            // linkID valid?
         }
 
         return true;
