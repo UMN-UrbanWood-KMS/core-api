@@ -17,6 +17,7 @@ package com.clt.backend.crawler;
  * @// TODO: 10/25/19 Update/complete class documentation.
  */
 
+@SuppressWarnings("CStyleArrayDeclaration")
 public class FindKeywords
 {
     private String Text;
@@ -91,8 +92,7 @@ public class FindKeywords
      * @return int Total number of matching keywords found in phase 1 and phase 2 searches.
      */
     int find2() {
-        int i, j;
-        boolean duplicate, done = false;
+        int i;
 
         String keyword[] = searchLib.getKeywords();
         int keyID[] = searchLib.getKeyIDs();
@@ -112,4 +112,14 @@ public class FindKeywords
         return keywords.getKeywordCount() + keywords.getSpeciesCount();
     } // find2
 
+
+    /**
+     * getKeywords: returns the keywords object with the associated product and
+     *              species keywords.  This provides a means of directly saving
+     *              the keywords list and tracking any resulting error codes.
+     * @return  Keywords
+     */
+    public Keywords getKeywords() {
+        return this.keywords;
+    }
 } // class FindKeywords
