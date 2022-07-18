@@ -835,6 +835,10 @@ public class Spider extends Thread {
              */
             if (scraper.isResourceFileDownloaded()) {
                 Path resourceFile = scraper.getResourceFilePath();
+
+                this.statusMonitor.appendToProcessLog("httpScraper discovered a resource file:: "+resourceFile.toString()+"\n");
+                this.statusMonitor.appendToProcessLog("Passing resource file to resourceInterceptor!\n");
+
                 resourceInterceptor(link, excelData, adminOveride, resourceFile, 1);
                 return 1;
             }
@@ -1105,6 +1109,9 @@ public class Spider extends Thread {
         InputStream input = null;
         OutputStream output = null;
         HttpURLConnection connection = null;
+
+        this.statusMonitor.appendToProcessLog("ResourceDownloader::  URL: " + strURL +"\n");
+        this.statusMonitor.appendToProcessLog("                     path: " + path +"\n");
 
         try {
             if (!Files.exists(Paths.get("Download")))
