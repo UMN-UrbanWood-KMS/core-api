@@ -102,8 +102,8 @@ public class httpScraper {
         System.out.println(this.PageTitle);
         System.out.println("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ");
         System.out.println(this.body);
-        System.out.println("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ");
-        System.out.println(this.links);
+        //System.out.println("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ");
+        //System.out.println(this.links);
         System.out.println("========================================================================================");
 
     } //downloadWebPage
