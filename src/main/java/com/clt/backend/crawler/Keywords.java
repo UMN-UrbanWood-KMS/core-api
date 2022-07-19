@@ -227,7 +227,7 @@ public class Keywords {
             String keywordInsert = "insert into KeywordLinkage values (?, ?)";  // linkID, keywordID
 
             for (i=0; i<keywordCount; i++) {
-                this.control.getLogger().statusMonitor.appendToProcessLog("Saving keyword "+keywords[i]+ " for " + linkID);
+                //this.control.getLogger().statusMonitor.appendToProcessLog("Saving keyword "+keywords[i]+ " for " + linkID);
                 try {
                     st = connection.prepareStatement(keywordInsert);
                     st.setInt(1, linkID);
@@ -245,7 +245,7 @@ public class Keywords {
 
             String speciesInsert = "insert into SpeciesLinkage values (?, ?)";  // linkID, keywordID
             for (i=0; i<speciesCount; i++) {
-                this.control.getLogger().statusMonitor.appendToProcessLog("Saving species "+species[i]+ " for " + linkID);
+                //this.control.getLogger().statusMonitor.appendToProcessLog("Saving species "+species[i]+ " for " + linkID);
                 try {
                     st = connection.prepareStatement(speciesInsert);
                     st.setInt(1, linkID);
