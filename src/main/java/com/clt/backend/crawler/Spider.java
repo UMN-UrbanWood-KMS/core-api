@@ -16,7 +16,7 @@ package com.clt.backend.crawler;
  * //TODO: keyword linkage with url is not currently tracking for all urls explored.
  * @class Spider
  * @author Ed Thomas
- * @version 2.0a  17-June-2022
+ * @version 2.0a  19-July-2022
  *
  */
 
@@ -641,20 +641,22 @@ public class Spider extends Thread {
      *  Crawls the UW_Knowledgebase link specified in the parameter list and stores all
      *  keyword and sub-url links.
      *
-     * @since  Version 1, modified: 16-June-2022
+     *  Note: If the page has any exclude keywords, then any links on that page will NOT be
+     *  processed.
+     *  Note: The canned search determination is performed, but not used in this version of
+     *  the code.
+     *
+     * @since  Version 1, modified: 19-July-2022
      * @param link UW_Knowledgebase link to be explored.
      * @param excelData optional excel data element containg admin supplied data to supplant the crawled link data.
      * @param adminOveride Indicated if this link is being directly supplied by the admin for addition to the database.
-     *
-     * //TODO 10/31/19 Incorporate text extraction call/methods to extract synopsis of the link.
-     * //TODO 16/JUN/22 Note that the canned search determination is performed, but not used in this version.
      */
     private int processURL(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride)
     {
         int matchKeywordCount=0, linkCount=0;
         String linkTitle = "";
         String category="undetermined", bodyText="", synopsis="";
-        List<String> pdfLinks;
+        List<String> pdfLinks=null;
         FindKeywords finder=null;
         FindExclusionKeywords excluder;
         boolean junkLink = false;
@@ -913,7 +915,6 @@ public class Spider extends Thread {
             link.setSynopsis(synopsis);
             link.setLinkTitle(linkTitle);
 
-
             //control.getMonitor().appendToProcessLog("SynopsisExtraction:");
             //control.getMonitor().appendToProcessLog(synopsis);
 
@@ -983,7 +984,13 @@ public class Spider extends Thread {
             }
             link.updateLastExplored();
             link.save(adminOveride);
-            return 0;
+            /*
+             * code used to stop and return if an error was encountered while saving/processing the current
+             * link.  This is a bad practice as any links on that page are lost.  By removing the return, we
+             * try to process any links and get what we can from the web page.
+             *
+             *  return 0;
+             */
         }
 
         try { // Examine any links found at the current URL
