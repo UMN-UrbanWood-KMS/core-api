@@ -2,8 +2,7 @@ package com.clt.backend.crawler;
 
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.List;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.io.File;
@@ -12,10 +11,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Scanner;
+
 import org.apache.http.HttpResponse;
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.ParseContext;
@@ -47,8 +48,10 @@ public class httpScraper {
     private Path   downloadedFilePath;
     private int errorCode = NO_ERROR_CONDITION;
 
-    private static final int CONNECTION_TIMEOUT = 5000;   // 5 seconds
-    private static final int READ_TIMEOUT       = 150000; // 2 minute 30 Seconds
+    private static final int CONNECTION_TIMEOUT         =   5000; // 5 seconds
+    private static final int CONNECTION_REQUEST_TIMEOUT = 120000; // 2 minutes
+    private static final int SOCKET_TIMEOUT             =   5000; // 5 seconds
+    private static final int HARD_TIMEOUT               = 150000; // 2.5 minutes
 
     private static final String[] validResourceType = {".pdf", ".xls", ".doc", ".docx", ".rtf",
                                                         ".csv", ".ppt", ".xml", ".pptx", ".xlsx", ".ps"};
@@ -66,31 +69,58 @@ public class httpScraper {
         }
      }
 
-      @SuppressWarnings("CommentedOutCode")
+
+    /**
+     * downloadWebPage: method uses the Apache httpClient classes to connect to a web server and
+     *     download the webpage pointed to by the url argument.
+     * Note, the timeout procedures used in the method are based on the examples found at
+     * https://www.baeldung.com/httpclient-timeout
+     * @param url String: address of web page to attempt to download.
+     */
       public void downloadWebPage(String url) {
-        CloseableHttpClient httpclient = HttpClients.createDefault(); // Create HttpClient object
-        HttpGet httpget = new HttpGet(url); // Create HttpGet object
-        System.out.println("Request Type: "+httpget.getMethod()); // Echo get method used
+            try {
+                RequestConfig config = RequestConfig.custom()
+                                                    .setConnectTimeout(CONNECTION_TIMEOUT)
+                                                    .setConnectionRequestTimeout(CONNECTION_REQUEST_TIMEOUT)
+                                                    .setSocketTimeout(SOCKET_TIMEOUT).build();
+                CloseableHttpClient httpclient =  HttpClientBuilder.create().setDefaultRequestConfig(config).build();
 
-        try {
-            HttpResponse httpresponse = httpclient.execute(httpget);
-            Scanner sc = new Scanner(httpresponse.getEntity().getContent());
+                //CloseableHttpClient httpclient = HttpClients.createDefault(); // Create HttpClient object
+                HttpGet httpget = new HttpGet(url); // Create HttpGet object
+/*
+                HttpGet getMethod = new HttpGet(url); // Create HttpGet object
+                TimerTask task = new TimerTask() {
+                    @Override
+                    public void run() {
+                        if (getMethod != null) {
+                            getMethod.abort();
+                        }
+                    }
+                };
+                new Timer(true).schedule(task, HARD_TIMEOUT);
 
-            System.out.println(httpresponse.getStatusLine());
-            while (sc.hasNext()) {
-                this.ResourceText+=sc.nextLine();
+                HttpResponse response = httpClient.execute(getMethod);
+*/
+                System.out.println("Request Type: "+httpget.getMethod()); // Echo get method used
+                HttpResponse httpresponse = httpclient.execute(httpget);
+                Scanner sc = new Scanner(httpresponse.getEntity().getContent());
+
+                System.out.println("HTTP Status Response: " + httpresponse.getStatusLine());
+                System.out.println("HTTP Status Code: " + httpresponse.getStatusLine().getStatusCode());
+                while (sc.hasNext()) {
+                    this.ResourceText+=sc.nextLine();
+                }
+            } catch (java.io.IOException e) {
+                System.out.println(e.getMessage());
+                this.errorCode = IO_EXCEPTION_CODE;
+            } catch (java.util.NoSuchElementException e) {
+                System.out.println(e.getMessage());
+                this.errorCode = NO_SUCH_ELEMENT_CODE;
+                //e.printStackTrace();
             }
-        } catch (java.io.IOException e) {
-            System.out.println(e.getMessage());
-            this.errorCode = IO_EXCEPTION_CODE;
-        } catch (java.util.NoSuchElementException e) {
-            System.out.println(e.getMessage());
-            this.errorCode = NO_SUCH_ELEMENT_CODE;
-            //e.printStackTrace();
-        }
 
-        //System.out.println("======================\n=============================\n=================\n");
-        //System.out.println(this.ResourceText);
+            //System.out.println("======================\n=============================\n=================\n");
+            //System.out.println(this.ResourceText);
 
         this.ResourceText = this.ResourceText.replaceAll("[\\n\\t]", " ");
         this.links = extractLinks();
@@ -120,7 +150,7 @@ public class httpScraper {
     public int downloadWebResourceFile(String url, String filePath)  {
 
         try {
-            FileUtils.copyURLToFile(new URL(url), new File(filePath), CONNECTION_TIMEOUT, READ_TIMEOUT);
+            FileUtils.copyURLToFile(new URL(url), new File(filePath), CONNECTION_TIMEOUT, CONNECTION_REQUEST_TIMEOUT);
         } catch (MalformedURLException ex) {
             System.out.println(ex.getMessage());
             return MALFORMED_URL_CODE;
