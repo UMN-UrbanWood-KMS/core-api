@@ -75,6 +75,7 @@ public class httpScraper {
      *     download the webpage pointed to by the url argument.
      * Note, the timeout procedures used in the method are based on the examples found at
      * https://www.baeldung.com/httpclient-timeout
+     * May also want to add features from: https://www.baeldung.com/httpclient-connection-management
      * @param url String: address of web page to attempt to download.
      */
       public void downloadWebPage(String url) {
