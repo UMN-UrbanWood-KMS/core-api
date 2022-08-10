@@ -582,7 +582,7 @@ public class Spider extends Thread {
 
                             addedLinks = processURL(link, null, false);
 
-                            if (addedLinks >= 1) {
+                            if (addedLinks >= 0) {
                                 this.statusMonitor.appendToProcessLog(addedLinks + " Links added\n");
                                 this.statusMonitor.incrementExploredLinkCount(1);
                                 if (addedLinks > 1)
@@ -697,6 +697,16 @@ public class Spider extends Thread {
 
         //link.getURL().updateRedirection();
         //link.getURL().standardizeURL();
+
+        if (link.getURL().isRedirected()) {
+            /*
+             * Need to see if there is already a link in the DB for the re-directed URL.
+             */
+            if (link.isDuplicatedRedirectedURL()) {
+                link.saveRedirectedDuplicateStatus();
+                return 1;
+            }
+        }
 
         if (link.getURL().accessErrorEncountered()) {
             if (excelData != null) {
