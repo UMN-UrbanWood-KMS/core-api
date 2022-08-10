@@ -389,6 +389,58 @@ public class UW_Knowledgebase {
         return linkID;
     } // getLinkID
 
+    /**
+     * isDuplicatedRedirectedURL: determines if the url after redirection already exists in the
+     *     database.  If it does, then additional operations will be required.
+     * @since 10-August-2022
+     * @return true if the redirected URL already exists in the knowledgebase
+     */
+    public boolean isDuplicatedRedirectedURL() {
+        PreparedStatement st;
+        ResultSet rs;
+        Connection connection = control.getMySQLConnect().getConnection();
+        String query = "SELECT linkID FROM KnowledgeBase where linkURL = ?";
+
+        String URL = getURL().getURL();
+
+        System.out.println("isDuplicatedRedirectedURL:: searching for <<"+URL+">>");
+
+        try {
+            st = connection.prepareStatement(query);
+            st.setString(1, url.getURL());
+            rs = st.executeQuery();
+            rs.next();
+
+            linkID = rs.getInt(1);
+
+            st.close();
+        } catch (Exception ignore) {
+            System.out.println(ignore.getMessage());
+            //ignore.printStackTrace();
+            return false;
+        } // try/catch block
+
+        System.out.println("URL is duplicated at linkID = "+linkID);
+
+        return true;
+    } // isDuplicatedRedirectedURL
+
+    public boolean saveRedirectedDuplicateStatus() {
+        try {
+            Connection connection = control.getMySQLConnect().getConnection();
+            String update = "update KnowledgeBase set status = 50 where linkID = ?";
+
+            PreparedStatement prepStmt = connection.prepareStatement(update);
+            prepStmt.setInt(1, linkID);
+            prepStmt.executeUpdate();
+            prepStmt.close();
+        } catch (Exception e) {
+            control.getMonitor().appendToProcessLog("ERROR updating status of link to 50 (REDIRECTED_DUPLICATE)");
+            return true;
+        }
+
+        return false;
+    } // saveRedirectedDuplicateStatus
 
     /**
      * Get the next available link number
