@@ -428,14 +428,14 @@ public class UW_Knowledgebase {
     public boolean saveRedirectedDuplicateStatus() {
         try {
             Connection connection = control.getMySQLConnect().getConnection();
-            String update = "update KnowledgeBase set status = 50 where linkID = ?";
+            String update = "update KnowledgeBase set status = 60 where linkID = ?";
 
             PreparedStatement prepStmt = connection.prepareStatement(update);
             prepStmt.setInt(1, linkID);
             prepStmt.executeUpdate();
             prepStmt.close();
         } catch (Exception e) {
-            control.getMonitor().appendToProcessLog("ERROR updating status of link to 50 (REDIRECTED_DUPLICATE)");
+            control.getMonitor().appendToProcessLog("ERROR updating status of link to 60 (REDIRECTED_DUPLICATE)");
             return true;
         }
 

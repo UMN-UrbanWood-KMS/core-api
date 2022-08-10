@@ -57,14 +57,15 @@ public class CrawlerControl {
     public static final int UNKNOWN            = 5;
 
     // link status
-    public static final int STATUS_EXPLORED_F   =  0; // no product keywords found
-    public static final int STATUS_EXPLORED_J   =  5; // Junk/exclusion keyword found
-    public static final int STATUS_EXPLORED_A   = 10; // Urban wood and species keywords found
-    public static final int STATUS_UNEXPLORED   = 30;
-    public static final int STATUS_INCOMPLETE   = 35;
-    public static final int STATUS_DISALLOWED   = 40;
-    public static final int STATUS_NOT_FOUND    = 44;
-    public static final int STATUS_WEB_ERROR    = 50;
+    public static final int STATUS_EXPLORED_F    =  0; // no product keywords found
+    public static final int STATUS_EXPLORED_J    =  5; // Junk/exclusion keyword found
+    public static final int STATUS_EXPLORED_A    = 10; // Urban wood and species keywords found
+    public static final int STATUS_UNEXPLORED    = 30;
+    public static final int STATUS_INCOMPLETE    = 35;
+    public static final int STATUS_DISALLOWED    = 40;
+    public static final int STATUS_NOT_FOUND     = 44;
+    public static final int STATUS_WEB_ERROR     = 50;
+    public static final int REDIRECTED_DUPLICATE = 60;
 
     // link failure management settings
     public static final int EXPIRED_LIVE_LINK = 888;
