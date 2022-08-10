@@ -65,7 +65,8 @@ public class crawlerURL {
         }
 
         //control.monitor.appendToProcessLog("crawlerURL (constructor) original url: <<"+url+">>");
-        updateRedirection();
+        if (updateRedirection())
+            this.redirected = true;
         standardizeURL();
         //control.monitor.appendToProcessLog("crawlerURL (constructor) standardized url: <<"+this.URL+">>");
         this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
@@ -78,6 +79,9 @@ public class crawlerURL {
         return this.URL;
     }
 
+    public boolean isRedirected() {
+        return this.redirected;
+    }
 
     public String getRootURL() {
         return this.rootURL;
@@ -122,7 +126,8 @@ public class crawlerURL {
         }
 
         //control.monitor.appendToProcessLog("crawlerURL.setURL: original url: <<"+url+">>");
-        updateRedirection();
+        if (updateRedirection())
+            this.redirected = true;
         standardizeURL();
         this.lcURL = URL.toLowerCase(); // valid URL, update lcURL after standardization
         //control.monitor.appendToProcessLog("crawlerURL.setURL: standardized url: <<"+this.URL+">>");
@@ -240,18 +245,18 @@ public class crawlerURL {
             } else if (URL_StatusCode == 301 ||
                     URL_StatusCode == 302) { // URL was redirected
                 if (redirectedURL.equals(this.URL)) { //URLS are the same, Server is always reported
-                    redirected = false;               // an updated URL to all connections, Ignore!
+                    //redirected = false;               // an updated URL to all connections, Ignore!
                     return redirected;
                 }
 
                 if (redirectedURL.startsWith("/")) { // Catch erroneous/misleading redirections
-                    redirected = false;
+                    //redirected = false;
                     return redirected;
                 }
 
 
-                //System.out.println("<302> URL was redirected!");
-                //System.out.println("--->"+redirectedURL);
+                System.out.println("<302> URL was redirected!");
+                System.out.println("--->"+redirectedURL);
 
                 redirected = true;
                 this.URL = redirectedURL;
