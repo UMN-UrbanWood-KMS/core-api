@@ -49,9 +49,9 @@ public class httpScraper {
     private int errorCode = NO_ERROR_CONDITION;
 
     private static final int CONNECTION_TIMEOUT         =   5000; // 5 seconds
-    private static final int CONNECTION_REQUEST_TIMEOUT = 120000; // 2 minutes
+    private static final int CONNECTION_REQUEST_TIMEOUT =  10000; // 10 seconds
     private static final int SOCKET_TIMEOUT             =   5000; // 5 seconds
-    private static final int HARD_TIMEOUT               = 150000; // 2.5 minutes
+    private static final int HARD_TIMEOUT               =  60000; // 1 minute
 
     private static final String[] validResourceType = {".pdf", ".xls", ".doc", ".docx", ".rtf",
                                                         ".csv", ".ppt", ".xml", ".pptx", ".xlsx", ".ps"};
@@ -84,11 +84,10 @@ public class httpScraper {
                                                     .setConnectTimeout(CONNECTION_TIMEOUT)
                                                     .setConnectionRequestTimeout(CONNECTION_REQUEST_TIMEOUT)
                                                     .setSocketTimeout(SOCKET_TIMEOUT).build();
-                CloseableHttpClient httpclient =  HttpClientBuilder.create().setDefaultRequestConfig(config).build();
 
-                //CloseableHttpClient httpclient = HttpClients.createDefault(); // Create HttpClient object
-                HttpGet httpget = new HttpGet(url); // Create HttpGet object
-/*
+                /* start of attempt to bound total time using a thread */
+                CloseableHttpClient httpclient = HttpClients.createDefault(); // Create HttpClient object
+
                 HttpGet getMethod = new HttpGet(url); // Create HttpGet object
                 TimerTask task = new TimerTask() {
                     @Override
@@ -100,11 +99,18 @@ public class httpScraper {
                 };
                 new Timer(true).schedule(task, HARD_TIMEOUT);
 
-                HttpResponse response = httpClient.execute(getMethod);
-*/
+                HttpResponse httpresponse = httpclient.execute(getMethod);
+                Scanner sc = new Scanner(httpresponse.getEntity().getContent());
+                /* end of thread specific code */
+
+                /* non-threaded approach
+                CloseableHttpClient httpclient =  HttpClientBuilder.create().setDefaultRequestConfig(config).build();
+                HttpGet httpget = new HttpGet(url); // Create HttpGet object
                 System.out.println("Request Type: "+httpget.getMethod()); // Echo get method used
                 HttpResponse httpresponse = httpclient.execute(httpget);
                 Scanner sc = new Scanner(httpresponse.getEntity().getContent());
+
+                *** end non-threaded approach */
 
                 System.out.println("HTTP Status Response: " + httpresponse.getStatusLine());
                 System.out.println("HTTP Status Code: " + httpresponse.getStatusLine().getStatusCode());
@@ -118,15 +124,19 @@ public class httpScraper {
                 System.out.println(e.getMessage());
                 this.errorCode = NO_SUCH_ELEMENT_CODE;
                 //e.printStackTrace();
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+                this.errorCode = GENERAL_EXCEPTION_CODE;
+                System.out.println("GENERIC httpConnection failure: Check preceding log messages!");
             }
 
             //System.out.println("======================\n=============================\n=================\n");
             //System.out.println(this.ResourceText);
 
-        this.ResourceText = this.ResourceText.replaceAll("[\\n\\t]", " ");
-        this.links = extractLinks();
-        this.PageTitle = extractPageTitle();
-        this.body = extractBody();
+            this.ResourceText = this.ResourceText.replaceAll("[\\n\\t]", " ");
+            this.links = extractLinks();
+            this.PageTitle = extractPageTitle();
+            this.body = extractBody();
 
 
         System.out.println("========================================================================================");
