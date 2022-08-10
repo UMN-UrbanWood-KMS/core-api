@@ -217,7 +217,7 @@ public class crawlerURL {
      * @returns boolean true if url is redirected by the host server, false otherwise.
      */
     boolean updateRedirection() {
-        String redirectedURL, ServerMessage;
+        String redirectedURL;
         HttpURLConnection con;
 
         notFound = false;
@@ -288,7 +288,7 @@ public class crawlerURL {
             System.out.println("IO Exception encountered when attempting Redirection follow.");
             accessError = true;
         } catch (StringIndexOutOfBoundsException | NullPointerException S) {
-            if (URL_StatusCode == 302 || URL_StatusCode == 301) { // this happens when we recieve a null redirection message from the server
+            if (URL_StatusCode == 302 || URL_StatusCode == 301) { // this happens when we receive a null redirection message from the server
                 redirected = false;
                 accessError = true;
             } else {
