@@ -393,11 +393,12 @@ public class UW_Knowledgebase {
      * isDuplicatedRedirectedURL: determines if the url after redirection already exists in the
      *     database.  If it does, then additional operations will be required.
      * @since 10-August-2022
-     * @return true if the redirected URL already exists in the knowledgebase
+     * @return int link number of the duplicated link, if found in the knowledgebase.
      */
-    public boolean isDuplicatedRedirectedURL() {
+    public int isDuplicatedRedirectedURL() {
         PreparedStatement st;
         ResultSet rs;
+        int dupLinkID;
         Connection connection = control.getMySQLConnect().getConnection();
         String query = "SELECT linkID FROM KnowledgeBase where linkURL = ?";
 
@@ -411,19 +412,20 @@ public class UW_Knowledgebase {
             rs = st.executeQuery();
             rs.next();
 
-            linkID = rs.getInt(1);
+            dupLinkID = rs.getInt(1);
 
             st.close();
         } catch (Exception ignore) {
             System.out.println(ignore.getMessage());
             //ignore.printStackTrace();
-            return false;
+            return 0;
         } // try/catch block
 
         System.out.println("URL is duplicated at linkID = "+linkID);
 
-        return true;
+        return dupLinkID;
     } // isDuplicatedRedirectedURL
+
 
     public boolean saveRedirectedDuplicateStatus() {
         try {
@@ -978,7 +980,7 @@ public class UW_Knowledgebase {
 
 
     /**
-     * Tests to see if the url path of already exists in the database.  This method is used to test newly
+     * Tests to see if the url path already exists in the database.  This method is used to test newly
      * created urls against the contents of the database.
      *
      * @return boolean, true if link is already in the database, false if the link is not in the database.
