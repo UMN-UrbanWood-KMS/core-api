@@ -1011,7 +1011,7 @@ public class Spider extends Thread {
             if (pdfLinks == null)  // no additional links to examine
                 return(1);
 
-            this.statusMonitor.appendToProcessLog("Processing "+pdfLinks.size()+" Links...\n");
+            this.statusMonitor.appendToProcessLog("Processing "+pdfLinks.size()+" Links...");
 
             /*
              * After the main link has been explored. AdminOveride is no longer in effect.
@@ -1023,7 +1023,7 @@ public class Spider extends Thread {
                 UW_Knowledgebase subLink = new UW_Knowledgebase(subLinkURL, control, spiderLib);
                 excluder = new FindExclusionKeywords(subLink.getURL().getURL(), spiderLib);
 
-                this.statusMonitor.appendToProcessLog("<<"+subLink.getURL().getURL()+">>\n");
+                this.statusMonitor.appendToProcessLog("<<"+subLink.getURL().getURL()+">>");
 
                 if (!subLink.getURL().isMalformed() &&
                         !excluder.find() &&
@@ -1040,7 +1040,7 @@ public class Spider extends Thread {
                             control.CourtesyPause();
                             if (!resourceInterceptor(subLink, excelData, adminOveride, null, 1)) {
                                 //System.out.print("Error handling resource at: " + linkURL+"\r\n");
-                                this.statusMonitor.appendToProcessLog("Error handling resource at: " + subLink.getURL().getURL() + "\n");
+                                this.statusMonitor.appendToProcessLog("Error handling resource at: " + subLink.getURL().getURL());
                                 ErrorLog.WriteErrMsg(null, subLink.getURL().getURL(), subLink.getLinkID(),
                                         "ProcessURL (Error) Problems encountered handling resource at URL!", "", true);
                             } else {
@@ -1090,7 +1090,7 @@ public class Spider extends Thread {
      * and returns them
      *
      * @since 21-December-2018
-     * @modified 10-June-2021; revised method to more efficient regular expresssion approach.
+     * @modified 10-June-2021; revised method to more efficient regular expression approach.
      * @param: String containing information body with possibly embedded links.
      * @return: String list of links
      */
