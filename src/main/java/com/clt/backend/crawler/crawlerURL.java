@@ -4,7 +4,7 @@ package com.clt.backend.crawler;
 /**
  *
  * @Author Ed Thomas
- * @Version 1.0 1-October-2019
+ * @Version 1.0 1-February-2023
  *
  */
 
@@ -29,6 +29,7 @@ public class crawlerURL {
     private boolean redirected;
     private boolean notFound;
     private boolean accessError;
+    private boolean serviceDenied;
     private Date DiscoverDate;
 
     private CrawlerControl control;
@@ -83,10 +84,13 @@ public class crawlerURL {
         return this.redirected;
     }
 
+    public boolean isServiceDenied() {
+        return this.serviceDenied;
+    }
+
     public String getRootURL() {
         return this.rootURL;
     }
-
 
     public String getMainURL() {
         return this.mainURL;
@@ -228,6 +232,7 @@ public class crawlerURL {
         notFound = false;
         redirected = false;
         accessError = false;
+        serviceDenied = false;
 
         try {
             con = (HttpURLConnection) (new URL(this.URL).openConnection());
@@ -264,9 +269,14 @@ public class crawlerURL {
             } else if (URL_StatusCode == 404 ||
                        URL_StatusCode == 410) {
                 notFound = true;
+            } else if (URL_StatusCode == 403 ||  // Access forbidden
+                       URL_StatusCode == 402)    // Payment required
+            {
+                this.serviceDenied = true;
+                this.accessError = true; // set this error as well to signal general access issue
+                System.out.println("Status Code: "+ URL_StatusCode+ " Access forbidden / paywall restricted access.");
             } else if (URL_StatusCode == 400 ||
                        URL_StatusCode == 401 ||
-                       URL_StatusCode == 403 ||
                        URL_StatusCode == 405 ||
                        URL_StatusCode == 406 ||
                        URL_StatusCode == 407 ||
@@ -665,6 +675,7 @@ public class crawlerURL {
         }
         return true;
     } // getURLStatus
+
 
     public String[] getInvalidResourceTypes() {
         return this.invalidResourceType;

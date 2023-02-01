@@ -709,11 +709,19 @@ public class Spider extends Thread {
             }
         }
 
-        if (link.getURL().accessErrorEncountered()) {
-            if (excelData != null) {
-                printToExcelLog("| Server ACCESS Error encountered when crawling specified link!\r\n");
+        if (link.getURL().accessErrorEncountered() ||
+            link.getURL().isServiceDenied()) {
+            if (excelData != null || adminOveride) {
+                if (adminOveride) {
+                    this.statusMonitor.appendToProcessLog("Access denied for document at server. Forbidden/paywall access.");
+                    this.statusMonitor.appendToProcessLog("Placeholder entry created for link on KMS.");
+                } else {
+                    printToExcelLog("| Server ACCESS Error encountered when crawling specified link!\r\n");
+                    this.statusMonitor.appendToProcessLog("Access denied for document at server. Forbidden/paywall access.");
+                    this.statusMonitor.appendToProcessLog("Placeholder entry created for link on KMS.");
+                }
 
-                // Crawl of excel link failed, add generic keywords to xref entry in database
+                // Crawl of Excel link failed, add generic keywords to xref entry in database
                 link.getKeywords().addKeyword(100); // URBAN FOREST
                 link.getKeywords().addKeyword(104); // COMMUNITY FORESTRY
                 link.getKeywords().addKeyword(200); // BENEFITS
@@ -735,7 +743,9 @@ public class Spider extends Thread {
                 link.save();
                 return 0;
             }
-        } // accessError
+        } // accessError || serviceDenied
+
+
 
         if (link.getURL().isNotLocatable()) {
             /*
@@ -746,7 +756,7 @@ public class Spider extends Thread {
             if (link.getLinkID() > -1)
                 link.updateFailureStatus();
 
-            // if excel or admin overide, need to notify user that the URL was invalid
+            // if excel or admin over-ride, need to notify user that the URL was invalid
             if (excelData != null) {
                 printToExcelLog("The URL: "+ link.getURL().getURL() + "is not valid");
                 printToExcelLog("Either the link URL is incorrect, or the server name is invalid!");
