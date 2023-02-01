@@ -218,7 +218,7 @@ public class crawlerURL {
      * This method  also checks to see that the URL is valid and sets a flag if the URL is
      * invalid/not found/ unreachable.
      *
-     * @since version 1.0 Updated 16-October-2019
+     * @since version 1.0 Updated 1-February-23
      * @returns boolean true if url is redirected by the host server, false otherwise.
      */
     boolean updateRedirection() {
@@ -239,23 +239,22 @@ public class crawlerURL {
             con.disconnect();
 
             if (URL_StatusCode == 200 ||   // URL is valid and server responding
-                    URL_StatusCode == 201 ||
-                    URL_StatusCode == 202) {
+                URL_StatusCode == 201 ||
+                URL_StatusCode == 202) {
                 notFound = false;
-            } else if (URL_StatusCode == 301 ||
-                    URL_StatusCode == 302) { // URL was redirected
-                if (redirectedURL.equals(this.URL)) { //URLS are the same, Server is always reported
-                    //redirected = false;               // an updated URL to all connections, Ignore!
+            } else if (URL_StatusCode == 301 ||  // Moved Permanently
+                       URL_StatusCode == 302 ||  // Web page temporarily unavailable
+                       URL_StatusCode == 303 ||  // Temporary redirection
+                       URL_StatusCode == 307 ||  // Temporary redirection, Web page unavailable
+                       URL_StatusCode == 308)    // Permanent Redirect
+            { // URL was redirected
+                if (redirectedURL.equals(this.URL))  // URLS are the same, Server is always reported
+                    return redirected;               // an updated URL to all connections, Ignore!
+
+                if (redirectedURL.startsWith("/"))  // Catch erroneous/misleading redirections
                     return redirected;
-                }
 
-                if (redirectedURL.startsWith("/")) { // Catch erroneous/misleading redirections
-                    //redirected = false;
-                    return redirected;
-                }
-
-
-                System.out.println("<302> URL was redirected!");
+                System.out.println("<"+URL_StatusCode+"> URL was redirected!");
                 System.out.println("--->"+redirectedURL);
 
                 redirected = true;
@@ -263,26 +262,26 @@ public class crawlerURL {
                 determineRootURL(); // update the root and mainURL's to reflect the redirection
                 determineMainURL();
             } else if (URL_StatusCode == 404 ||
-                    URL_StatusCode == 410) {
+                       URL_StatusCode == 410) {
                 notFound = true;
             } else if (URL_StatusCode == 400 ||
-                    URL_StatusCode == 401 ||
-                    URL_StatusCode == 403 ||
-                    URL_StatusCode == 405 ||
-                    URL_StatusCode == 406 ||
-                    URL_StatusCode == 407 ||
-                    URL_StatusCode == 408 ||
-                    URL_StatusCode == 500 ||
-                    URL_StatusCode == 501 ||
-                    URL_StatusCode == 502 ||
-                    URL_StatusCode == 503 ||
-                    URL_StatusCode == 504) {
+                       URL_StatusCode == 401 ||
+                       URL_StatusCode == 403 ||
+                       URL_StatusCode == 405 ||
+                       URL_StatusCode == 406 ||
+                       URL_StatusCode == 407 ||
+                       URL_StatusCode == 408 ||
+                       URL_StatusCode == 500 ||
+                       URL_StatusCode == 501 ||
+                       URL_StatusCode == 502 ||
+                       URL_StatusCode == 503 ||
+                       URL_StatusCode == 504) {
 
                 System.out.println("Status Code: "+ URL_StatusCode+ " returned by Server for URL");
 
                 this.accessError = true;
             } else {
-                System.out.println("In isRedirected, Crawler received an untrapped " +
+                System.out.println("In updateRedirection, Crawler received an un-trapped " +
                         "error response code from the server: " + URL_StatusCode);
             }
         } catch (MalformedURLException E) {
