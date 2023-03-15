@@ -61,7 +61,7 @@ public class FindKeywords
             i++;
         } // while
 
-        if (primaryCount > 3) { // ensures Urban Wood specific keyword(s) found before performing remaining search.
+        //if (primaryCount > 3) { // ensures Urban Wood specific keyword(s) found before performing remaining search.
             while (i < searchLib.getKeywordCount()) {
                 if (Text.contains(keyword[i])) {
                     keywords.addKeyword(keyID[i]);
@@ -76,7 +76,7 @@ public class FindKeywords
                     extendedCount++;
                 }
             } // for
-        } // primaryCount > 0
+        //} // primaryCount > 0
 
         if (extendedCount > 0)
             keywords.setExtendedMatch();
