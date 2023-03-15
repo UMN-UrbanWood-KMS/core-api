@@ -507,7 +507,7 @@ public class UW_Knowledgebase {
 
     /**
      * Class method arbitrates among the data contained in the class variables and data supplied from
-     * crawling a link, and data supplied supplied by the administrator via an excel file. If data is
+     * crawling a link, and data supplied by the administrator via an Excel file. If data is
      * available from the administrator, it has preference and will replace any comparable data currently
      * possessed by the class.  If new data has been crawled, it will replace any missing data in the
      * class.  Crawled data will not replace any existing data, due to the possibility of over-writing

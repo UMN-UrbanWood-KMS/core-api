@@ -83,13 +83,13 @@ public class Spider extends Thread {
 
     /**
      * Depending on operating mode, Path can be one of the following
-     *      1) Path to an html file to be loaded for seeding/link initialization
-     *      2) Path to an excel file containing links and data to be loaded
+     *      1) Path to a html file to be loaded for seeding/link initialization
+     *      2) Path to an Excel file containing links and data to be loaded
      *      3) A URL to be explored and loaded immediately.
      *
      * @param mode int specifying the processing mode, defined in CrawlerControl
      * @param option int specifying the optional setting for the processing mode, defined in CrawlerControl
-     * @param path String, used to either specify a URL, an excel file, or a file of seed links to be processed.
+     * @param path String, used to either specify a URL, an Excel file, or a file of seed links to be processed.
      * @param monitorThread pointer to the StatusMonitor thread used to monitor the health of each crawler thread.
      */
     public Spider(int mode, int option, String path, StatusMonitor monitorThread, HibernateDataInjector di) {
@@ -648,7 +648,7 @@ public class Spider extends Thread {
      *
      * @since  Version 1, modified: 19-July-2022
      * @param link UW_Knowledgebase link to be explored.
-     * @param excelData optional excel data element containg admin supplied data to supplant the crawled link data.
+     * @param excelData optional excel data element containing admin supplied data to supplant the crawled link data.
      * @param adminOveride Indicated if this link is being directly supplied by the admin for addition to the database.
      */
     private int processURL(UW_Knowledgebase link, ExcelImport excelData, boolean adminOveride)
@@ -1101,8 +1101,8 @@ public class Spider extends Thread {
      *
      * @since 21-December-2018
      * @modified 10-June-2021; revised method to more efficient regular expression approach.
-     * @param: String containing information body with possibly embedded links.
-     * @return: String list of links
+     * {@code @param:} String containing information body with possibly embedded links.
+     * {@code @returns:} String list of links
      */
     private List extractLinks(String resourceText) {
         String regex = "href\\s?=\\s?\"([^\"]+)\">";
@@ -1343,7 +1343,7 @@ public class Spider extends Thread {
         if (matchKeywordCount > 0) {
             link.buildKeywordList();
             link.setStatus(STATUS_EXPLORED_A);
-            if (link.getKeywords().isExtendedMatch()) {
+            //if (link.getKeywords().isExtendedMatch()) {
                 statusMonitor.appendToProcessLog("---> Keyword matches: " + matchKeywordCount + "\n");
 
                 ClassifyService cs = new ClassifyService();
@@ -1411,7 +1411,7 @@ public class Spider extends Thread {
 
                     link.setSynopsis(tempSynopsis);
                 }
-            }
+            //}
         } else {
             link.setStatus(STATUS_EXPLORED_F);
             link.setCategory(category);
