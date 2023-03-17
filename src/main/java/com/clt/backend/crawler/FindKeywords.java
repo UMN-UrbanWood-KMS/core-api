@@ -14,7 +14,6 @@ package com.clt.backend.crawler;
  * computed a weighted significance  for each web page visited.</p>
  * @author Ed Thomas
  * @version 1.0 2-October-2019
- * @// TODO: 10/25/19 Update/complete class documentation.
  */
 
 @SuppressWarnings("CStyleArrayDeclaration")
@@ -43,32 +42,37 @@ public class FindKeywords
      *  @return (int) Number of matching keywords.
      */
     int find() {
-        int i, extendedCount = 0, primaryCount = 0;
+        int i, extendedCount = 0;
         String keyword[] = searchLib.getKeywords();
         int keyID[] = searchLib.getKeyIDs();
         String speciesKeyword[] = searchLib.getSpecies();
         int speciesID[] = searchLib.getSpeciesIDs();
 
-        // On the first pass, we search only for Urban Wood specific keywords.  If none of these
+        // On the first pass, we search only for Urban Wood specific keywords.  Urban Wood
+        // specific keywords are contained in keywords with ID's < 200.  Re-utilization
+        // keywords are contained in keywords with ID's > 4000.  If none of these
         // are found, then there is no reason to search for any other keywords.
 
-        i = 0;
-        while (keyID[i] < 200 && i < searchLib.getKeywordCount()) {
-            if (Text.contains(keyword[i])) {
-                keywords.addKeyword(keyID[i]);
-                primaryCount++;
-            }
-            i++;
-        } // while
-
-        //if (primaryCount > 3) { // ensures Urban Wood specific keyword(s) found before performing remaining search.
-            while (i < searchLib.getKeywordCount()) {
+        int primaryCount = 0;
+        for (i=0; i<searchLib.getKeywordCount(); i++) {
+            if (keyID[i] < 200 || keyID[i] > 4000) {
                 if (Text.contains(keyword[i])) {
                     keywords.addKeyword(keyID[i]);
-                    extendedCount++;
+                    primaryCount++;
                 }
-                i++;
-            } // while
+            }
+        } // i
+
+        if (primaryCount > 2) { // ensures Urban Wood specific keyword(s) found before performing remaining search.
+            for (i=0; i<searchLib.getKeywordCount(); i++) {
+                if (keyID[i] > 200 && keyID[i] < 4000) {
+                    if (Text.contains(keyword[i])) {
+                        keywords.addKeyword(keyID[i]);
+                        extendedCount++;
+                    }
+                }
+            } // i
+
 
             for (i=0; i< searchLib.getSpeciesCount(); i++) {
                 if (Text.contains(speciesKeyword[i])) {
@@ -76,7 +80,7 @@ public class FindKeywords
                     extendedCount++;
                 }
             } // for
-        //} // primaryCount > 0
+        } // primaryCount > 0
 
         if (extendedCount > 0)
             keywords.setExtendedMatch();
