@@ -1343,7 +1343,7 @@ public class Spider extends Thread {
         if (matchKeywordCount > 0) {
             link.buildKeywordList();
             link.setStatus(STATUS_EXPLORED_A);
-            //if (link.getKeywords().isExtendedMatch()) {
+            if (link.getKeywords().isExtendedMatch()) {
                 statusMonitor.appendToProcessLog("---> Keyword matches: " + matchKeywordCount + "\n");
 
                 ClassifyService cs = new ClassifyService();
@@ -1411,7 +1411,7 @@ public class Spider extends Thread {
 
                     link.setSynopsis(tempSynopsis);
                 }
-            //}
+            }
         } else {
             link.setStatus(STATUS_EXPLORED_F);
             link.setCategory(category);
