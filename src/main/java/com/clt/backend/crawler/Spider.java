@@ -796,14 +796,14 @@ public class Spider extends Thread {
             }
         } // rootURL okay to probe
 
-
+/*
         if (excelData == null) {
             if (botCheck.isOffLimits(link.getURL().getURL())) { // not permitted to crawl this URL
                 System.out.println("Link listed as off limits in robots.txt!");
                 return 0;
             }
         }
-
+*/
         /*
          * Intercept links to web documents, download and index them to the link
          * in the database.
