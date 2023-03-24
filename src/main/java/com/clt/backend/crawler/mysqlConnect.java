@@ -21,7 +21,7 @@ public class mysqlConnect
 
     @Value("${spring.datasource.url}")
     //public static final String URL = "jdbc:mysql://cfans-oaespino-urbanwood.cafqkrtnkxou.us-west-2.rds.amazonaws.com/cfans_oaespino_urbanwood";
-    private static final String URL = "jdbc:mysql://mysql-prod3.oit.umn.edu/cfans_oaespino_urbanwood?useLegacyDatetimeCode=false&serverTimezone=America/Chicago";
+    private static final String URL = "jdbc:mysql://mysql-prod5.oit.umn.edu/cfans_oaespino_urbanwood?useLegacyDatetimeCode=false&serverTimezone=America/Chicago";
 
     @Value("${spring.datasource.user}")
     //private static String USER = "SpiderRoot";
