@@ -263,11 +263,12 @@ public class spiderData {
             } // rs.next()
 
         } catch (Exception e) {
-            ErrorLog.WriteErrMsg(null, null, 0,
-                    "loadExcluded (ERROR): Unable to load exclusion keywords and/or site names!", " ", true);
+            statusMonitor.appendToProcessLog("WARNING!:: Maximum specified keyword exclusions loaded.  Truncating list...\n");
+            //ErrorLog.WriteErrMsg(null, null, 0,
+            //        "loadExcluded (ERROR): Unable to load exclusion keywords and/or site names!", " ", true);
             return false;
         } // try/catch block
-        
+
         return true;
     }
 
