@@ -263,15 +263,11 @@ public class spiderData {
             } // rs.next()
 
         } catch (Exception e) {
-            //System.out.println("loadExcluded: Error loading exclusion keywords and site names");
-            //System.out.println(e.getMessage());
-
-            ErrorLog.WriteErrMsg(e, " ", 0, "loadExcluded (ERROR): Unable to load exclusion keywords and/or site names!", " ", true);
+            ErrorLog.WriteErrMsg(null, null, 0,
+                    "loadExcluded (ERROR): Unable to load exclusion keywords and/or site names!", " ", true);
             return false;
         } // try/catch block
-
-
-
+        
         return true;
     }
 
