@@ -703,9 +703,11 @@ public class Spider extends Thread {
              * Need to see if there is already a link in the DB for the re-directed URL.
              */
             int dupLinkID = link. isDuplicatedRedirectedURL();
-            if (link.getLinkID() != dupLinkID) {
-                link.saveRedirectedDuplicateStatus();
-                return 1;
+            if (dupLinkID != 0) {
+                if (link.getLinkID() != dupLinkID) {
+                    link.saveRedirectedDuplicateStatus();
+                    return 1;
+                }
             }
         }
 
