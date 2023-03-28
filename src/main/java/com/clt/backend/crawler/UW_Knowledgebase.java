@@ -416,8 +416,8 @@ public class UW_Knowledgebase {
 
             st.close();
         } catch (Exception ignore) {
-            System.out.println(ignore.getMessage());
-            //ignore.printStackTrace();
+            // An exception indicates a zero length search block. Which means the
+            // redirected link is not duplicated.
             return 0;
         } // try/catch block
 
