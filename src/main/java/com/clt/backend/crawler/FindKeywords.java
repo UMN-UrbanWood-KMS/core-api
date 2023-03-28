@@ -63,7 +63,7 @@ public class FindKeywords
             }
         } // i
 
-        if (primaryCount > 2) { // ensures Urban Wood specific keyword(s) found before performing remaining search.
+        if (primaryCount > 1) { // ensures an Urban Wood specific keyword(s) found before performing remaining search.
             for (i=0; i<searchLib.getKeywordCount(); i++) {
                 if (keyID[i] > 200 && keyID[i] < 4000) {
                     if (Text.contains(keyword[i])) {
@@ -72,7 +72,6 @@ public class FindKeywords
                     }
                 }
             } // i
-
 
             for (i=0; i< searchLib.getSpeciesCount(); i++) {
                 if (Text.contains(speciesKeyword[i])) {
