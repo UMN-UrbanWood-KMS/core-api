@@ -236,6 +236,8 @@ public class httpScraper {
             index = matcher.end();
         } // while
 
+        System.out.println(linkBuffer);
+        
         return linkBuffer.toString();
     } // extractLinks
 

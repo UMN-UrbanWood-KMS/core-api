@@ -867,7 +867,7 @@ public class Spider extends Thread {
             bodyText = scraper.getBodyText();
             pdfLinks = scraper.getLinks();
             this.statusMonitor.appendToProcessLog("httpScraper: links....\n");
-            this.statusMonitor.appendToProcessLog(pdfLinks);
+            //this.statusMonitor.appendToProcessLog(pdfLinks);
 
 
             linkTitle = scraper.getPageTitle();
