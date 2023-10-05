@@ -56,9 +56,18 @@ public class httpScraper {
     private static final String[] validResourceType = {".pdf", ".xls", ".doc", ".docx", ".rtf",
                                                         ".csv", ".ppt", ".xml", ".pptx", ".xlsx", ".ps"};
 
+    private String baseURL;
+
     public httpScraper(String url) {
         String filePath;
         String strippedURL = stripWebArgs(url.toLowerCase());
+
+        int Index = url.indexOf("/", url.indexOf("://") + 3); // Find the end of the root URL
+        if (Index <0)
+            baseURL = url;
+        else
+            baseURL = url.substring(0, Index);
+
         if (isResource(strippedURL)) {
             filePath = this.getResourceFileName(strippedURL);
             if (filePath == null)
@@ -219,7 +228,10 @@ public class httpScraper {
             if (matcher.group(1).startsWith("http")) {
                 linkBuffer.append(matcher.group(1));
                 linkBuffer.append(" | ");
-            }
+            } else if (matcher.group(1).startsWith("\\")) {
+                linkBuffer.append(baseURL);
+                linkBuffer.append(matcher.group(1));
+                linkBuffer.append(" | ");
             index = matcher.end();
         } // while
 
