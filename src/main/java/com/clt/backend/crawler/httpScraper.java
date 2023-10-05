@@ -232,6 +232,7 @@ public class httpScraper {
                 linkBuffer.append(baseURL);
                 linkBuffer.append(matcher.group(1));
                 linkBuffer.append(" | ");
+            }
             index = matcher.end();
         } // while
 
