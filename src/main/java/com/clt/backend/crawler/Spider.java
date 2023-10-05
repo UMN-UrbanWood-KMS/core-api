@@ -866,6 +866,10 @@ public class Spider extends Thread {
 
             bodyText = scraper.getBodyText();
             pdfLinks = scraper.getLinks();
+            this.statusMonitor.appendToProcessLog("httpScraper: links....\n");
+            this.statusMonitor.appendToProcessLog(pdfLinks);
+
+
             linkTitle = scraper.getPageTitle();
 
             if (bodyText.contains("Abstract")) {
@@ -1031,6 +1035,7 @@ public class Spider extends Thread {
             adminOveride = false;
 
             for (String dlink : pdfLinks) {
+                this.statusMonitor.appendToProcessLog("Processing: " + dlink +"\n");
                 crawlerURL subLinkURL = new crawlerURL(dlink, spiderLib, control);
                 UW_Knowledgebase subLink = new UW_Knowledgebase(subLinkURL, control, spiderLib);
                 excluder = new FindExclusionKeywords(subLink.getURL().getURL(), spiderLib);
