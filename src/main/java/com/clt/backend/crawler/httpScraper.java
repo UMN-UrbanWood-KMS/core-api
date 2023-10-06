@@ -126,6 +126,9 @@ public class httpScraper {
                 while (sc.hasNext()) {
                     this.ResourceText+=sc.nextLine();
                 }
+                System.out.println("vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv");
+                System.out.println(this.ResourceText);
+                System.out.println("^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
             } catch (java.io.IOException e) {
                 System.out.println(e.getMessage());
                 this.errorCode = IO_EXCEPTION_CODE;
@@ -218,6 +221,7 @@ public class httpScraper {
      * @since 9-June-2021
      */
     public String extractLinks() {
+        System.out.println("ExtractLinks");
         String regex = "href\\s?=\\s?\"([^\"]+)\">";
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(this.ResourceText);
@@ -237,7 +241,7 @@ public class httpScraper {
         } // while
 
         System.out.println(linkBuffer);
-        
+
         return linkBuffer.toString();
     } // extractLinks
 
