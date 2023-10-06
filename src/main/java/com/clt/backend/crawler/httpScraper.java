@@ -126,9 +126,6 @@ public class httpScraper {
                 while (sc.hasNext()) {
                     this.ResourceText+=sc.nextLine();
                 }
-                System.out.println("vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv");
-                System.out.println(this.ResourceText);
-                System.out.println("^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^");
             } catch (java.io.IOException e) {
                 System.out.println(e.getMessage());
                 this.errorCode = IO_EXCEPTION_CODE;
@@ -142,16 +139,19 @@ public class httpScraper {
                 System.out.println("GENERIC httpConnection failure: Check preceding log messages!");
             }
 
-            //System.out.println("======================\n=============================\n=================\n");
-            //System.out.println(this.ResourceText);
+            System.out.println("======================\n=============================\n=================\n");
+            System.out.println(this.ResourceText);
+            System.out.println("======================\n=============================\n=================\n");
 
             this.ResourceText = this.ResourceText.replaceAll("[\\n\\t]", " ");
-            this.links = extractLinks();
+
+
+            this.links = this.extractLinks();
             this.PageTitle = extractPageTitle();
             this.body = extractBody();
 
 
-        System.out.println("========================================================================================");
+        System.out.println("httpScraper::downloadWebPage============================================================");
         System.out.println(this.PageTitle);
         System.out.println("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - ");
         System.out.println(this.body);
