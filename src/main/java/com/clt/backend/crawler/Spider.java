@@ -1040,8 +1040,6 @@ public class Spider extends Thread {
                 UW_Knowledgebase subLink = new UW_Knowledgebase(subLinkURL, control, spiderLib);
                 excluder = new FindExclusionKeywords(subLink.getURL().getURL(), spiderLib);
 
-                this.statusMonitor.appendToProcessLog("<<"+subLink.getURL().getURL()+">>");
-
                 if (!subLink.getURL().isMalformed() &&
                         !excluder.find() &&
                         !subLink.getURL().isMailTo() &&
@@ -1084,6 +1082,7 @@ public class Spider extends Thread {
                          * reference to the link to show that an additional page/site is referencing the link.
                          */
                         subLink.findLinkID();
+                        this.statusMonitor.appendToProcessLog("\nDuplicate Link\n");
                         if (subLink.getLinkID() >= 100)
                             crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID());
                     }

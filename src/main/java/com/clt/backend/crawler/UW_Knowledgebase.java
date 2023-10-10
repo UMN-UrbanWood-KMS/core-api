@@ -279,10 +279,12 @@ public class UW_Knowledgebase {
                 throw new URL_ProcessException("URL encountered with trailing slash before save:");
 
             if (!isExistingLink()) {
+                control.getMonitor().appendToProcessLog("\nSaving Existing Link\n");
                 this.control.getDataInjector().saveLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                         this.secondaryCategory, this.discovered, this.lastExplored, keywordCount, status,
                         keywordList, authors, category, goLive, isRelevant, this.linkType, year);
             } else {
+                control.getMonitor().appendToProcessLog("\nSaving New Link\n");
                 this.control.getDataInjector().updateLink(linkID, url.getMainURL(), url.getURL(), this.linkTitle, synopsis, level,
                         this.secondaryCategory, this.discovered, this.lastExplored, keywordCount, status,
                         keywordList, authors, category, goLive, isRelevant, this.linkType, year);
