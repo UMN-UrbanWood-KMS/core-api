@@ -195,7 +195,7 @@ public class UW_Knowledgebase {
     /**
      * Stores the information currently contained in the class for the KnowledgeBase link.  If the
      * URL already exists, then the method updates the existing data.
-     * Need to merge out the excel data data arbitration out into a separate method, and use
+     * Need to merge out the excel data arbitration out into a separate method, and use
      * the storelink method ONLY for storing the link.
      *
      * @Version 1.0, 4-October-2019

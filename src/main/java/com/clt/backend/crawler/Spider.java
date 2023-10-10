@@ -1062,15 +1062,20 @@ public class Spider extends Thread {
                                 linkCount++;
                             }
                         } else {  // Standard web page link
+                            this.statusMonitor.appendToProcessLog("Standard Web Link");
                             //this.statusMonitor.appendToProcessLog(" * a: <" + subLink.getURL().getURL() + "> \n");
                             //isRelevant is set to false as they are unexplored child links
                             subLink.setDiscovered();
                             subLink.setStatus(STATUS_UNEXPLORED);
                             subLink.getNewLinkID();
-                            if (subLink.getURL().getURL().equals(link.getURL().getURL()))
+                            this.statusMonitor.appendToProcessLog("Acquired new linkID");
+
+                            if (subLink.getURL().getURL().equals(link.getURL().getURL())) {
                                 subLink.setLevel(link.getLevel());
                             else
                                 subLink.setLevel(link.getLevel() + 1);
+
+                            this.statusMonitor.appendToProcessLog("Calling Save....");
                             subLink.save();
                             if (subLink.isValidLink())
                                 crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID()); // source, Destination
