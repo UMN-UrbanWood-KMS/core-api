@@ -1070,7 +1070,7 @@ public class Spider extends Thread {
                             subLink.getNewLinkID();
                             this.statusMonitor.appendToProcessLog("Acquired new linkID");
 
-                            if (subLink.getURL().getURL().equals(link.getURL().getURL())) {
+                            if (subLink.getURL().getURL().equals(link.getURL().getURL()))
                                 subLink.setLevel(link.getLevel());
                             else
                                 subLink.setLevel(link.getLevel() + 1);
