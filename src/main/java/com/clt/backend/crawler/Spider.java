@@ -1043,7 +1043,7 @@ public class Spider extends Thread {
                 if (!subLink.getURL().isMalformed() &&
                         !excluder.find() &&
                         !subLink.getURL().isMailTo() &&
-                        !botCheck.isOffLimits(subLink.getURL().getURL()) &&
+                        //!botCheck.isOffLimits(subLink.getURL().getURL()) &&
                         !subLink.getURL().isExcludedSite() &&
                         !subLink.getURL().isExcludedURL() &&
                         !subLink.getURL().isInvalidResource() &&
@@ -1093,14 +1093,14 @@ public class Spider extends Thread {
                     }
                 } else { // malformed & Valid URL test
                     this.statusMonitor.appendToProcessLog("Link Malformed or excluded!");
-                    this.statusMonitor.appendToProcessLog("  IsMalformed       ::" + subLink.getURL().isMalformed());
-                    this.statusMonitor.appendToProcessLog("  Excluder.find     ::" + excluder.find());
-                    this.statusMonitor.appendToProcessLog("  isMailTo          ::" + subLink.getURL().isMailTo());
-                    this.statusMonitor.appendToProcessLog("  isOffLimits       ::" + botCheck.isOffLimits(subLink.getURL().getURL()));
-                    this.statusMonitor.appendToProcessLog("  isSiteExcluded    ::" + subLink.getURL().isExcludedSite());
-                    this.statusMonitor.appendToProcessLog("  isURLExcluded     ::" + subLink.getURL().isExcludedURL());
-                    this.statusMonitor.appendToProcessLog("  isInvalidResource ::" + subLink.getURL().isInvalidResource());
-                    this.statusMonitor.appendToProcessLog("  isSCaptcha        ::" + subLink.getURL().isCaptcha());
+                    //this.statusMonitor.appendToProcessLog("  IsMalformed       ::" + subLink.getURL().isMalformed());
+                    //this.statusMonitor.appendToProcessLog("  Excluder.find     ::" + excluder.find());
+                    //this.statusMonitor.appendToProcessLog("  isMailTo          ::" + subLink.getURL().isMailTo());
+                    //this.statusMonitor.appendToProcessLog("  isOffLimits       ::" + botCheck.isOffLimits(subLink.getURL().getURL()));
+                    //this.statusMonitor.appendToProcessLog("  isSiteExcluded    ::" + subLink.getURL().isExcludedSite());
+                    //this.statusMonitor.appendToProcessLog("  isURLExcluded     ::" + subLink.getURL().isExcludedURL());
+                    //this.statusMonitor.appendToProcessLog("  isInvalidResource ::" + subLink.getURL().isInvalidResource());
+                    //this.statusMonitor.appendToProcessLog("  isSCaptcha        ::" + subLink.getURL().isCaptcha());
                 }
                 this.statusMonitor.reportAliveStatus();
             } // link
