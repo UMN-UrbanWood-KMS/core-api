@@ -139,9 +139,9 @@ public class httpScraper {
                 System.out.println("GENERIC httpConnection failure: Check preceding log messages!");
             }
 
-            System.out.println("======================\n=============================\n=================\n");
-            System.out.println(this.ResourceText);
-            System.out.println("======================\n=============================\n=================\n");
+            //System.out.println("======================\n=============================\n=================\n");
+            //System.out.println(this.ResourceText);
+            //System.out.println("======================\n=============================\n=================\n");
 
             this.ResourceText = this.ResourceText.replaceAll("[\\n\\t]", " ");
 
