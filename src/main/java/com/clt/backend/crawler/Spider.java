@@ -1091,7 +1091,9 @@ public class Spider extends Thread {
                         if (subLink.getLinkID() >= 100)
                             crawlerDB.storeReferrerLink(link.getURL().getMainURL(), subLink.getLinkID());
                     }
-                } // malformed & Valid URL test
+                } else { // malformed & Valid URL test
+                    this.statusMonitor.appendToProcessLog("Link Malformed or excluded!");
+                }
                 this.statusMonitor.reportAliveStatus();
             } // link
         } catch ( NullPointerException E) {
