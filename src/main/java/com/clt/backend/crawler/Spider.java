@@ -1100,7 +1100,7 @@ public class Spider extends Thread {
                     this.statusMonitor.appendToProcessLog("  isSiteExcluded    ::" + subLink.getURL().isExcludedSite());
                     this.statusMonitor.appendToProcessLog("  isURLExcluded     ::" + subLink.getURL().isExcludedURL());
                     this.statusMonitor.appendToProcessLog("  isInvalidResource ::" + subLink.getURL().isInvalidResource());
-                    this.statusMonitor.appendToProcessLog("  isSCaptcha        ::" + subLink.getURL().isCaptcha()));
+                    this.statusMonitor.appendToProcessLog("  isSCaptcha        ::" + subLink.getURL().isCaptcha());
                 }
                 this.statusMonitor.reportAliveStatus();
             } // link
