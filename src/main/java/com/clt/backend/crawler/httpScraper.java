@@ -221,26 +221,68 @@ public class httpScraper {
      * @since 9-June-2021
      */
     public String extractLinks() {
-        System.out.println("ExtractLinks");
-        String regex = "href\\s?=\\s?\"([^\"]+)\">";
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(this.ResourceText);
-        StringBuilder linkBuffer = new StringBuilder(512);
+        int i, c=0, startPos, stopPos;
+        String S, link;
+        char C;
+        StringBuilder linkBuffer = new StringBuilder(32768);
 
-        int index = 0;
-        while (matcher.find(index)) {
-            if (matcher.group(1).startsWith("http")) {
-                linkBuffer.append(matcher.group(1));
-                linkBuffer.append(" | ");
-            } else if (matcher.group(1).startsWith("\\")) {
-                linkBuffer.append(baseURL);
-                linkBuffer.append(matcher.group(1));
-                linkBuffer.append(" | ");
+        System.out.println("ExtractLinks------> Searching!");
+
+        i = this.ResourceText.indexOf("href");
+        while (i > 0) {
+            c += 1;
+
+            S = this.ResourceText.substring(i, i+128);
+            //System.out.println(" ");
+
+            // given starting point of I, find the next " or '
+
+            C = this.ResourceText.charAt(i);
+            while (C != '\'' && C != '\"') {
+                i++;
+                C = this.ResourceText.charAt(i);
             }
-            index = matcher.end();
-        } // while
+            startPos = i+1;
+            i++;
+
+            // find the trailing " or '
+
+            C = this.ResourceText.charAt(i);
+            while (C != '>') {
+                i++;
+                C = this.ResourceText.charAt(i);
+            }
+            stopPos = i-1;
+
+            link = this.ResourceText.substring(startPos, stopPos);
+            //System.out.println(c+" :: " + link);
+
+            if (link.charAt(0) !='#' && link.charAt(0) !='?') {
+                if (link.charAt(0) == '/') {
+                    link = this.baseURL + link;
+                }
+
+                // back track through the link and clean spaces and extraneous arguments
+                // look for <<" >> Quote+Space character combination
+
+                int QS = link.indexOf("\" ");
+                if (QS > 0) {
+                    link = link.substring(0, QS);
+                } // QS
+
+                //System.out.println(link);
+                if (linkBuffer.length() + link.length() + 3 < 32768) {
+                    linkBuffer.append(link);
+                    linkBuffer.append(" | ");
+                } else {
+                    System.out.println("Error: linkbuffer overflow in httpScraper.extractLinks!");
+                }
+            }
+            i = this.ResourceText.indexOf("href", i+64);
+        } // i
 
         System.out.println(linkBuffer);
+        System.out.println("------> Done!");
 
         return linkBuffer.toString();
     } // extractLinks
