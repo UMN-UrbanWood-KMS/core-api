@@ -212,10 +212,25 @@ public class UW_Knowledgebase {
         if (discovered == null)
             setDiscovered();
 
-        if (level > control.getMAX_TRAVERSE_DEPTH() ||
-                url.isInvalidResource() || url.isMailTo() ||
-                url.getURL().contains("@"))
+        if (level > control.getMAX_TRAVERSE_DEPTH()) {
+            control.getMonitor().appendToProcessLog("Not saved:  Max traverse Depth Exceeded");
             return 0;
+        }
+
+        if (url.isInvalidResource()) {
+            control.getMonitor().appendToProcessLog("Not saved:  URL is an invalid resource file type");
+            return 0;
+        }
+
+        if (url.isMailTo()) {
+            control.getMonitor().appendToProcessLog("Not saved:  URL is a mailTo link");
+            return 0;
+        }
+
+        if (url.getURL().contains("@")) {
+            control.getMonitor().appendToProcessLog("Not saved:  URL contained @");
+            return 0;
+        }
 
         if (adminOveride == true) { // default relevancy & goLive to true for user-supplied data
             goLive = true;
@@ -234,8 +249,8 @@ public class UW_Knowledgebase {
          *  if title empty, but substring has content, use first part of substring
          *  to form a makeshift title.
          */
-        //System.out.println("title: <<"+linkTitle+">>");
-        //System.out.println("synopsis: <<"+synopsis+">>");
+        System.out.println("title: <<"+linkTitle+">>");
+        System.out.println("synopsis: <<"+synopsis+">>");
         try {
             if (linkTitle.length() < 5 && synopsis.length() > 20) {
                 int len = synopsis.length();
@@ -244,7 +259,7 @@ public class UW_Knowledgebase {
                 linkTitle = synopsis.substring(0, len);
             }
         } catch (Exception e) {
-
+            control.getMonitor().appendToProcessLog("LinkTitle length exception encountered");
         }
 
         keywordCount = keywords.getKeywordCount() + keywords.getSpeciesCount();
