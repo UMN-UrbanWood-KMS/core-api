@@ -3,8 +3,8 @@ package com.clt.backend.crawler;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+//import java.util.regex.Matcher;
+//import java.util.regex.Pattern;
 import java.io.File;
 import java.nio.file.Path;
 import java.io.IOException;
@@ -16,7 +16,7 @@ import org.apache.http.HttpResponse;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
+//import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.ParseContext;
@@ -221,8 +221,8 @@ public class httpScraper {
      * @since 9-June-2021
      */
     public String extractLinks() {
-        int i, c=0, startPos, stopPos;
-        String S, link;
+        int i, startPos, stopPos;
+        String link;
         char C;
         StringBuilder linkBuffer = new StringBuilder(32768);
 
@@ -230,9 +230,9 @@ public class httpScraper {
 
         i = this.ResourceText.indexOf("href");
         while (i > 0) {
-            c += 1;
+            //c += 1;
 
-            S = this.ResourceText.substring(i, i+128);
+            //S = this.ResourceText.substring(i, i+128);
             //System.out.println(" ");
 
             // given starting point of I, find the next " or '

@@ -1,8 +1,8 @@
 /**
  *Storage and manipulation class for KnowledgeBase data elements. The
- *           main reason for the the creation of this class was to facilitate 
+ *           main reason for the creation of this class was to facilitate
  *           arbitration between an existing link and a data update, be it from a 
- *           manual update via the excel interface, or from the crawler revisiting a
+ *           manual update via the Excel interface, or from the crawler revisiting a
  *           link and needing to revise or update it.
  * modified: 10-July-2018
  *

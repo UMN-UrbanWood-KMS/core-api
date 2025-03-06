@@ -122,14 +122,6 @@
             </exclusions>
         </dependency>
 
-        <!-- 1.9.2 is from 2016.  Latest version is 1.13.1 March 2020
-       <dependency>
-           <groupId>org.jsoup</groupId>
-           <artifactId>jsoup</artifactId>
-            <version>1.9.2</version>
-       </dependency>
-       -->
-
         <!-- https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml -->
         <dependency>
             <groupId>org.apache.poi</groupId>
@@ -151,14 +143,6 @@
                 <version>3.17</version>
             </dependency>
 
-        <!-- https://mvnrepository.com/artifact/org.apache.httpcomponents.client5/httpclient5
-             added 8-August-22
-        <dependency>
-            <groupId>org.apache.httpcomponents.client5</groupId>
-            <artifactId>httpclient5</artifactId>
-            <version>5.2-beta1</version>
-        </dependency>
-        -->
 
             <!-- https://mvnrepository.com/artifact/org.apache.httpcomponents/httpclient
                 added 8-August-22 -->
@@ -173,14 +157,6 @@
                 <groupId>org.apache.httpcomponents</groupId>
                 <artifactId>httpmime</artifactId>
                 <version>4.5.3</version>
-                <!-- commented out 8-Aug-22
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.apache.httpcomponents</groupId>
-                        <artifactId>httpclient</artifactId>
-                    </exclusion>
-                </exclusions>
-                -->
             </dependency>
 
             <dependency>
@@ -215,6 +191,13 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.5.0</version>
+            </plugin>
+
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
@@ -249,15 +232,26 @@
                     </execution>
                 </executions>
             </plugin>
-            <!--  set compiler directive for java 11 compatibility
+            <!--  set compiler directive for java 11 compatibility -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>11</source>
-                    <target>11</target>
+                    <source>19</source>
+                    <target>19</target>
                 </configuration>
-            </plugin> -->
+            </plugin>
+
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.0.0</version>
+                <configuration>
+                    <argLine>
+                        --add-opens=java.base/java.lang=ALL-UNNAMED
+                        --add-opens=java.base/java.util=ALL-UNNAMED
+                    </argLine>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
