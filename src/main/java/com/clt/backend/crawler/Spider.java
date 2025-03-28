@@ -1,6 +1,8 @@
 package com.clt.backend.crawler;
 //package umn.edu.urbandb.crawler;
 
+//JDK_JAVA_OPTIONS=--add-opens java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED
+
 /*
  * Spider: the main controller class for the crawler processes that seed and crawl
  *  the web for information related to urban wood.
